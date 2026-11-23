@@ -1005,6 +1005,9 @@
                 <button onclick="navigateTo('crm')" class="hover:text-amazon-yellow font-bold text-amazon-yellow flex items-center gap-1">
                     <i class="fa-solid fa-id-card"></i> لوحة العميل
                 </button>
+                <button type="button" onclick="openAdvertiserModal()" class="flex items-center gap-1 font-black text-emerald-300 hover:text-emerald-200">
+                    <i class="fa-solid fa-bullhorn"></i> أعلن معنا
+                </button>
                 <button id="adminNavButton" onclick="navigateTo('admin')" class="hidden hover:text-amazon-yellow font-bold text-emerald-300 flex items-center gap-1">
                     <i class="fa-solid fa-chart-line"></i> لوحة الإدارة
                 </button>
@@ -1043,6 +1046,7 @@
             <nav class="max-h-[calc(100dvh-5rem)] overflow-y-auto px-3 py-4">
                 <button type="button" onclick="navigateTo('home'); closeMobileMenu();" class="mb-2 flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold hover:bg-white/10"><i class="fa-solid fa-house w-5 text-amazon-yellow"></i>الرئيسية</button>
                 <button type="button" onclick="navigateTo('catalog'); closeMobileMenu();" class="mb-2 flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold hover:bg-white/10"><i class="fa-solid fa-layer-group w-5 text-amazon-yellow"></i>الكتالوج</button>
+                <button type="button" onclick="openAdvertiserModal(); closeMobileMenu();" class="mb-2 flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-black text-emerald-300 hover:bg-white/10"><i class="fa-solid fa-bullhorn w-5"></i>أعلن معنا</button>
                 <div class="mb-2 border-t border-white/10 pt-3 text-[11px] font-black text-gray-400">تصفح الأقسام</div>
                 <button type="button" data-category="laptops" onclick="setCategoryFilter('laptops'); closeMobileMenu();" class="category-nav-item flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold transition hover:bg-white/10 hover:text-amazon-yellow"><i class="fa-solid fa-chevron-left w-5 text-xs text-gray-500"></i>لابتوبات وكمبيوتر</button>
                 <button type="button" data-category="phones" onclick="setCategoryFilter('phones'); closeMobileMenu();" class="category-nav-item flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold transition hover:bg-white/10 hover:text-amazon-yellow"><i class="fa-solid fa-chevron-left w-5 text-xs text-gray-500"></i>هواتف وتابلت</button>
@@ -1108,6 +1112,18 @@
                     <div class="store-home-float-card store-home-float-card-bottom"><i class="fa-solid fa-shield-halved"></i><span>تسوّق بثقة<br><strong>واختر على راحتك</strong></span></div>
                 </div>
             </div>
+
+            <section id="sponsoredAdsSection" class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5" aria-label="إعلانات ممولة">
+                <div id="sponsoredAdsSlot" class="min-h-24" aria-live="polite">
+                    <div class="flex min-h-24 items-center justify-between gap-4 rounded-xl bg-slate-50 p-4">
+                        <div>
+                            <span class="text-xs font-black text-slate-700">مساحتك الإعلانية هنا — أعلن معنا</span>
+                            <p class="mt-1 text-[11px] text-slate-500">اعرض علامتك التجارية لزوار المتجر.</p>
+                        </div>
+                        <button type="button" onclick="openAdvertiserModal()" class="min-h-10 shrink-0 rounded-lg bg-amazon-navy px-4 text-xs font-black text-white hover:bg-amazon-lightNavy">أعلن معنا</button>
+                    </div>
+                </div>
+            </section>
 
             <!-- AI Product Recommendation Engine -->
             <section id="aiRecommendationsSection" class="rounded-lg border border-amber-500/40 bg-slate-950 p-5 shadow-[0_0_30px_rgba(245,158,11,.08)] sm:p-6" dir="rtl">
@@ -1645,6 +1661,10 @@
                         <p class="mt-2 max-w-xl text-sm leading-7 text-slate-300">نظرة موحّدة على أداء المتجر والكتالوج والطلبات وحسابات العملاء.</p>
                     </div>
                     <div class="flex flex-wrap gap-2">
+                        <a href="#adminAdsSection" onclick="loadAdminAds()" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-emerald-300/30 bg-emerald-400/10 px-4 text-sm font-bold text-emerald-200 transition hover:bg-emerald-400/20 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                            <i class="fa-solid fa-bullhorn" aria-hidden="true"></i>
+                            إدارة الإعلانات
+                        </a>
                         <a href="#adminCatalogSection" class="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/15 bg-white/[0.06] px-4 text-sm font-bold text-white transition hover:border-amber-300/50 hover:bg-white/10 focus:outline-none focus:ring-2 focus:ring-amber-300">
                             <i class="fa-solid fa-boxes-stacked text-amber-300" aria-hidden="true"></i>
                             إدارة الكتالوج
@@ -1782,9 +1802,12 @@
                     <span class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-700" aria-hidden="true">
                         <i class="fa-solid fa-circle-info"></i>
                     </span>
-                    <p class="text-xs leading-6 text-amber-950">الأسعار في المجموعة الافتراضية مرجعية بتاريخ ١٥ نوفمبر ٢٠٢٦، والمخزون صفر حتى يؤكده المدير. يمكن معاينة السجلات التجريبية ثم أرشفتها دون حذف الطلبات أو المراجعات.</p>
+                    <p class="text-xs leading-6 text-amber-950">أسعار المنتجات المضافة استرشادية وتحتاج إلى تأكيد المدير، والمخزون صفر حتى يؤكده. تُجهز المجموعة كاملة تلقائياً عند إنشاء قاعدة جديدة، ويمكن استيراد المنتجات الجديدة إلى قاعدة قائمة مرة واحدة.</p>
                 </div>
                 <div class="flex flex-wrap gap-2">
+                    <button type="button" onclick="importAdditionalCatalogProducts()" class="min-h-10 rounded-xl border border-emerald-200 bg-white px-4 py-2.5 text-xs font-black text-emerald-800 transition hover:border-emerald-300 hover:bg-emerald-50 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                        <i class="fa-solid fa-boxes-stacked ml-1"></i>استيراد المنتجات الجديدة
+                    </button>
                     <button type="button" onclick="previewAndMigrateLegacyCatalog()" class="min-h-10 rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-xs font-black text-rose-700 transition hover:border-rose-300 hover:bg-rose-50 focus:outline-none focus:ring-2 focus:ring-rose-300">
                         <i class="fa-solid fa-box-archive ml-1"></i>معاينة وأرشفة السجلات التجريبية
                     </button>
@@ -2029,6 +2052,23 @@
                     </div>
                 </section>
             </section>
+
+            <section id="adminAdsSection" aria-labelledby="adminAdsTitle" class="space-y-5 rounded-3xl border border-emerald-500/30 bg-[#0F172A] p-5 text-white shadow-xl shadow-black/20 sm:p-7">
+                <div class="flex flex-col gap-4 border-b border-gray-800 pb-5 sm:flex-row sm:items-end sm:justify-between">
+                    <div>
+                        <span class="mb-2 inline-flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/20 bg-emerald-500/10 text-emerald-300" aria-hidden="true">
+                            <i class="fa-solid fa-bullhorn"></i>
+                        </span>
+                        <h2 id="adminAdsTitle" class="text-lg font-black text-white">إدارة الإعلانات الممولة</h2>
+                        <p class="mt-1 max-w-3xl text-xs leading-6 text-slate-400">راجع بيانات المعلن والمواد الإعلانية والإحصاءات، ثم فعّل الطلب لبدء مدة الإعلان. لا يبدأ المؤقت قبل الموافقة.</p>
+                    </div>
+                    <button type="button" onclick="loadAdminAds()" class="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-gray-700 px-4 text-sm font-bold text-slate-200 transition hover:border-emerald-400 hover:text-emerald-200 focus:outline-none focus:ring-2 focus:ring-emerald-300">
+                        <i class="fa-solid fa-arrows-rotate" aria-hidden="true"></i>تحديث الطلبات
+                    </button>
+                </div>
+                <p id="adminAdsStatus" class="text-xs text-slate-300" role="status" aria-live="polite">اضغط على تحديث الطلبات لعرض الطلبات المسجلة.</p>
+                <div id="adminAdsRows" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
+            </section>
         </section>
 
         <div id="adminProductModal" class="fixed inset-0 z-[80] hidden items-center justify-center bg-black/60 p-4" onclick="if (event.target === this) closeAdminProductModal()">
@@ -2076,6 +2116,97 @@
         </div>
 
     </main>
+
+    <div id="advertiserModal" class="fixed inset-0 z-[90] hidden overflow-y-auto bg-black/70 p-4" role="dialog" aria-modal="true" aria-labelledby="advertiserModalTitle" onclick="if (event.target === this) closeAdvertiserModal()">
+        <section class="mx-auto my-6 w-full max-w-2xl overflow-hidden rounded-2xl bg-white text-gray-900 shadow-2xl">
+            <header class="flex items-start justify-between gap-4 border-b border-gray-200 px-5 py-4 sm:px-7">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-wider text-emerald-700">Advertise With Us</p>
+                    <h2 id="advertiserModalTitle" class="mt-1 text-xl font-black text-amazon-navy">أعلن معنا</h2>
+                    <p class="mt-1 text-xs leading-5 text-gray-500">أرسل بيانات الإعلان، وسيبدأ احتساب المدة بعد الموافقة فقط.</p>
+                </div>
+                <button type="button" onclick="closeAdvertiserModal()" class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-gray-500 hover:bg-gray-100" aria-label="إغلاق"><i class="fa-solid fa-xmark"></i></button>
+            </header>
+            <div id="advertiserFormView" class="p-5 sm:p-7">
+                <form id="advertiserForm" class="space-y-4" onsubmit="submitAdvertiserRequest(event)">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label class="block text-xs font-bold">اسم الشركة
+                            <input name="companyName" required maxlength="120" autocomplete="organization" class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                        </label>
+                        <label class="block text-xs font-bold">اسم مسؤول التواصل
+                            <input name="contactName" required maxlength="100" autocomplete="name" class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                        </label>
+                        <label class="block text-xs font-bold">رقم الهاتف
+                            <input name="phone" type="tel" required maxlength="32" autocomplete="tel" dir="ltr" class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 px-3 text-left text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                        </label>
+                        <label class="block text-xs font-bold">البريد الإلكتروني
+                            <input name="email" type="email" required maxlength="254" autocomplete="email" dir="ltr" class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 px-3 text-left text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                        </label>
+                    </div>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                        <label class="block text-xs font-bold sm:col-span-2">نوع المساحة
+                            <select name="packageType" required class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                                <option value="top_banner">شريط إعلاني علوي</option>
+                                <option value="featured_card">بطاقة مميزة</option>
+                            </select>
+                        </label>
+                        <label class="block text-xs font-bold">المدة
+                            <select name="durationDays" required class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 bg-white px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                                <option value="7">7 أيام</option>
+                                <option value="14">14 يوماً</option>
+                                <option value="30">30 يوماً</option>
+                            </select>
+                        </label>
+                    </div>
+                    <p class="rounded-lg bg-emerald-50 px-3 py-2 text-sm font-black text-emerald-900">السعر: <span id="adPackagePrice">جارٍ تحميل الأسعار...</span></p>
+                    <label class="block text-xs font-bold">عنوان الإعلان
+                        <input name="adTitle" required maxlength="100" class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 px-3 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                    </label>
+                    <label class="block text-xs font-bold">وصف الإعلان
+                        <textarea name="adDescription" required minlength="10" maxlength="800" rows="3" class="mt-1.5 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100"></textarea>
+                    </label>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                        <label class="block text-xs font-bold">رفع صورة PNG أو JPEG أو WebP أو GIF (حتى 1.5MB)
+                            <input id="adImageFile" type="file" accept="image/png,image/jpeg,image/jpg,image/webp,image/gif" class="mt-1.5 block min-h-11 w-full rounded-lg border border-gray-300 bg-white p-2 text-xs">
+                            <span class="mt-1 block font-normal leading-5 text-gray-500">ستُضغط الصورة تلقائياً إلى 360KB كحد أقصى وتُحفظ مع الطلب دون الحاجة إلى Firebase Storage.</span>
+                        </label>
+                        <label class="block text-xs font-bold">أو رابط صورة HTTPS مباشر
+                            <input id="adImageUrl" name="imageUrl" type="url" maxlength="2048" dir="ltr" placeholder="https://example.com/banner.jpg" class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 px-3 text-left text-xs outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                        </label>
+                    </div>
+                    <div id="adImagePreviewWrap" class="hidden overflow-hidden rounded-xl border border-gray-200 bg-slate-50 p-2">
+                        <img id="adImagePreview" alt="معاينة صورة الإعلان" class="max-h-56 w-full rounded-lg object-contain" loading="lazy">
+                    </div>
+                    <label class="block text-xs font-bold">رابط الوجهة HTTPS
+                        <input name="targetUrl" type="url" required maxlength="2048" dir="ltr" placeholder="https://example.com/offer" class="mt-1.5 min-h-11 w-full rounded-lg border border-gray-300 px-3 text-left text-sm outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-100">
+                    </label>
+                    <p id="advertiserFormMessage" class="min-h-5 text-xs" role="status" aria-live="polite"></p>
+                    <button id="advertiserSubmitButton" type="submit" class="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-5 text-sm font-black text-white transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2">
+                        <i class="fa-solid fa-paper-plane" aria-hidden="true"></i>إرسال طلب الإعلان
+                    </button>
+                </form>
+            </div>
+            <section id="adRequestConfirmation" class="hidden space-y-4 p-5 sm:p-7" aria-live="polite">
+                <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4">
+                    <h3 class="font-black text-emerald-900">تم تسجيل طلبك للمراجعة</h3>
+                    <p class="mt-1 text-xs leading-5 text-emerald-800">لا يبدأ عرض الإعلان أو احتساب مدته قبل موافقة الإدارة وتأكيد الدفع.</p>
+                </div>
+                <dl class="grid grid-cols-1 gap-3 rounded-xl border border-gray-200 p-4 text-sm sm:grid-cols-2">
+                    <div><dt class="text-xs text-gray-500">رقم الطلب</dt><dd id="adConfirmationRequestId" class="mt-1 break-all font-mono font-bold" dir="ltr"></dd></div>
+                    <div><dt class="text-xs text-gray-500">المبلغ المستحق</dt><dd id="adConfirmationAmount" class="mt-1 font-black text-amazon-navy"></dd></div>
+                </dl>
+                <div class="rounded-xl border border-gray-200 p-4">
+                    <h3 class="text-sm font-black">تعليمات الدفع</h3>
+                    <ul id="adPaymentInstructions" class="mt-2 space-y-2 text-xs leading-6 text-gray-700"></ul>
+                    <p id="adPaymentCopyStatus" class="mt-2 min-h-5 text-xs text-emerald-700" role="status" aria-live="polite"></p>
+                </div>
+                <a id="adPaymentWhatsApp" href="#" target="_blank" rel="noopener noreferrer" class="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-green-600 px-4 text-sm font-black text-white hover:bg-green-700">
+                    <i class="fa-brands fa-whatsapp text-lg" aria-hidden="true"></i>إرسال إيصال التحويل عبر واتساب
+                </a>
+                <button type="button" onclick="closeAdvertiserModal()" class="min-h-11 w-full rounded-xl border border-gray-300 px-4 text-sm font-bold text-gray-700 hover:bg-gray-50">إغلاق</button>
+            </section>
+        </section>
+    </div>
 
     <!-- ================= ADVANCED COMPARISON & AI RECOMMENDATION MODAL ================= -->
     <button id="mobileCompareTrigger" type="button" onclick="openCompareModal()" class="fixed bottom-20 left-3 z-[65] hidden min-h-12 items-center gap-2 rounded-full border-2 border-amazon-yellow bg-amazon-navy px-4 py-3 text-white shadow-2xl md:hidden" aria-label="فتح المقارنة والنتيجة الذكية">
@@ -2883,7 +3014,7 @@
 
     <!-- ================= بيانات الكتالوج الافتراضي ================= -->
     <script>
-        // أسعار مرجعية جُمعت من صفحات الموردين بتاريخ ١٥ نوفمبر ٢٠٢٦؛ المخزون يبدأ صفراً حتى يؤكده المدير.
+        // أسعار المجموعة الأصلية مرجعية؛ أسعار الإضافات استرشادية والمخزون يبدأ صفراً حتى يؤكده المدير.
         const defaultCatalogProducts = [
             {
                 id: 1,
@@ -2977,6 +3108,162 @@
             }
         ];
 
+        const additionalCatalogProducts = [
+            ['Lenovo IdeaPad Slim 3 15IRH10', 'laptops', 'Lenovo', 27999, 29999, 'معالج Intel Core i5 من الجيل الثالث عشر، ذاكرة 16GB DDR5، قرص 512GB SSD، شاشة 15.6 بوصة FHD.'],
+            ['Lenovo LOQ 15IAX9E', 'laptops', 'Lenovo', 42999, 44999, 'معالج Intel Core i5-12450HX، بطاقة NVIDIA GeForce RTX 4050، ذاكرة 16GB، قرص 512GB SSD، شاشة 144Hz.'],
+            ['Lenovo ThinkPad E14 Gen 6', 'laptops', 'Lenovo', 45999, 45999, 'معالج Intel Core Ultra 5، ذاكرة 16GB DDR5، قرص 512GB SSD، شاشة 14 بوصة WUXGA، قارئ بصمة.'],
+            ['ASUS Vivobook 15 X1504VA', 'laptops', 'ASUS', 31999, 33999, 'معالج Intel Core i5-1335U، ذاكرة 16GB، قرص 512GB SSD، شاشة 15.6 بوصة FHD مضادة للوهج.'],
+            ['ASUS TUF Gaming A15 FA506NCR', 'laptops', 'ASUS', 46999, 48999, 'معالج AMD Ryzen 7 7435HS، بطاقة RTX 4050، ذاكرة 16GB DDR5، قرص 512GB SSD، شاشة 144Hz.'],
+            ['HP Pavilion 15-eg3000', 'laptops', 'HP', 34999, 34999, 'معالج Intel Core i5-1335U، ذاكرة 16GB، قرص 512GB SSD، شاشة 15.6 بوصة FHD، كاميرا HD.'],
+            ['HP Victus 15-fa1093ne', 'laptops', 'HP', 44999, 46999, 'معالج Intel Core i5-13420H، بطاقة RTX 4050، ذاكرة 16GB، قرص 512GB SSD، شاشة 144Hz.'],
+            ['Dell Inspiron 15 3530', 'laptops', 'Dell', 29999, 31999, 'معالج Intel Core i5-1334U، ذاكرة 16GB، قرص 512GB SSD، شاشة 15.6 بوصة FHD، لوحة أرقام.'],
+            ['Dell G15 5530', 'laptops', 'Dell', 57999, 59999, 'معالج Intel Core i7-13650HX، بطاقة RTX 4060، ذاكرة 16GB DDR5، قرص 1TB SSD، شاشة 165Hz.'],
+            ['Acer Aspire 5 A515-58M', 'laptops', 'Acer', 32999, 32999, 'معالج Intel Core i5-1335U، ذاكرة 16GB، قرص 512GB SSD، شاشة IPS مقاس 15.6 بوصة FHD.'],
+            ['Acer Nitro V 15 ANV15-51', 'laptops', 'Acer', 48999, 50999, 'معالج Intel Core i7-13620H، بطاقة RTX 4050، ذاكرة 16GB DDR5، قرص 512GB SSD، شاشة 144Hz.'],
+            ['MSI Thin 15 B13VE', 'laptops', 'MSI', 45999, 47999, 'معالج Intel Core i7-13620H، بطاقة RTX 4050، ذاكرة 16GB، قرص 512GB SSD، شاشة 144Hz.'],
+            ['Apple MacBook Air 13-inch M3 16GB/512GB', 'laptops', 'Apple', 69999, 72999, 'شريحة Apple M3 بثمانية أنوية CPU، ذاكرة موحدة 16GB، تخزين 512GB، شاشة Liquid Retina مقاس 13.6 بوصة.'],
+            ['Apple MacBook Air 15-inch M3 16GB/512GB', 'laptops', 'Apple', 79999, 79999, 'شريحة Apple M3، ذاكرة موحدة 16GB، تخزين 512GB، شاشة Liquid Retina مقاس 15.3 بوصة، كاميرا 1080p.'],
+            ['Huawei MateBook D 16 2024', 'laptops', 'Huawei', 36999, 38999, 'معالج Intel Core i5-12450H، ذاكرة 16GB، قرص 512GB SSD، شاشة 16 بوصة FHD+، هيكل معدني.'],
+
+            ['Samsung Galaxy A26 5G 8GB/256GB', 'phones', 'Samsung', 13999, 14999, 'شاشة Super AMOLED مقاس 6.7 بوصة بتردد 120Hz، كاميرا رئيسية 50MP مع OIS، بطارية 5000mAh، مقاومة IP67.'],
+            ['Samsung Galaxy A36 5G 8GB/256GB', 'phones', 'Samsung', 18999, 19999, 'شاشة Super AMOLED مقاس 6.7 بوصة، معالج Snapdragon 6 Gen 3، كاميرا 50MP مع OIS، شحن 45W.'],
+            ['Samsung Galaxy A56 5G 8GB/256GB', 'phones', 'Samsung', 23999, 24999, 'معالج Exynos 1580، شاشة Super AMOLED 120Hz، كاميرا رئيسية 50MP مع OIS، مقاومة ماء وغبار IP67.'],
+            ['Samsung Galaxy S24 FE 8GB/256GB', 'phones', 'Samsung', 36999, 38999, 'معالج Exynos 2400e، شاشة Dynamic AMOLED 2X 120Hz، كاميرا 50MP مع تقريب بصري 3x، مقاومة IP68.'],
+            ['Samsung Galaxy S25 12GB/256GB', 'phones', 'Samsung', 52999, 54999, 'معالج Snapdragon 8 Elite for Galaxy، شاشة Dynamic AMOLED 2X مقاس 6.2 بوصة، كاميرا 50MP، تخزين 256GB.'],
+            ['Apple iPhone 16e 128GB', 'phones', 'Apple', 42999, 44999, 'شريحة A18، شاشة Super Retina XDR OLED مقاس 6.1 بوصة، كاميرا Fusion بدقة 48MP، منفذ USB-C.'],
+            ['Apple iPhone 16 Plus 128GB', 'phones', 'Apple', 59999, 61999, 'شريحة A18، شاشة Super Retina XDR مقاس 6.7 بوصة، كاميرا Fusion مزدوجة 48MP، بطارية طويلة العمر.'],
+            ['Xiaomi Redmi Note 14 8GB/256GB', 'phones', 'Xiaomi', 10999, 11999, 'شاشة AMOLED مقاس 6.67 بوصة بتردد 120Hz، كاميرا 108MP، بطارية 5500mAh، شحن سريع 33W.'],
+            ['Xiaomi Redmi Note 14 Pro 5G 12GB/512GB', 'phones', 'Xiaomi', 19999, 20999, 'شاشة AMOLED 1.5K بتردد 120Hz، معالج Dimensity 7300-Ultra، كاميرا 200MP مع OIS، مقاومة IP68.'],
+            ['POCO X7 Pro 12GB/512GB', 'phones', 'Xiaomi', 24999, 25999, 'معالج Dimensity 8400-Ultra، شاشة AMOLED 1.5K 120Hz، بطارية 6000mAh، شحن سريع 90W.'],
+            ['Xiaomi Redmi 14C 8GB/256GB', 'phones', 'Xiaomi', 7499, 7999, 'شاشة 6.88 بوصة بتردد 120Hz، معالج Helio G81-Ultra، كاميرا 50MP، بطارية 5160mAh، تخزين 256GB.'],
+            ['HONOR X9c 12GB/256GB', 'phones', 'HONOR', 21999, 22999, 'شاشة AMOLED منحنية 6.78 بوصة، كاميرا 108MP مع OIS، بطارية 6600mAh، مقاومة للصدمات والماء.'],
+            ['OPPO Reno13 F 5G 12GB/256GB', 'phones', 'OPPO', 23999, 24999, 'شاشة AMOLED 120Hz، معالج Snapdragon 6 Gen 1، كاميرا 50MP مع OIS، بطارية 5800mAh وشحن 45W.'],
+            ['OPPO A5 Pro 8GB/256GB', 'phones', 'OPPO', 11999, 12999, 'شاشة LCD مقاس 6.67 بوصة، معالج Dimensity 6300، كاميرا 50MP، بطارية 5800mAh، مقاومة IP69.'],
+            ['Infinix Note 50 Pro 12GB/256GB', 'phones', 'Infinix', 14999, 15999, 'شاشة AMOLED 144Hz، معالج Helio G100 Ultimate، كاميرا 50MP مع OIS، شحن سلكي 90W ولاسلكي 30W.'],
+
+            ['Dell 24 Plus P2425H', 'monitors', 'Dell', 9999, 10999, 'شاشة IPS مقاس 23.8 بوصة بدقة FHD وتردد 100Hz، تغطية sRGB بنسبة 99%، حامل قابل للتعديل ومنافذ DisplayPort وHDMI.'],
+            ['LG UltraGear 27GS60F-B', 'monitors', 'LG', 13999, 14999, 'شاشة IPS للألعاب مقاس 27 بوصة FHD بتردد 180Hz، زمن استجابة 1ms، دعم AMD FreeSync وNVIDIA G-SYNC Compatible.'],
+            ['Samsung Odyssey G5 27-inch G55C', 'monitors', 'Samsung', 16999, 17999, 'شاشة VA منحنية QHD مقاس 27 بوصة بتردد 165Hz، زمن استجابة 1ms، دعم HDR10 وAMD FreeSync.'],
+            ['ASUS TUF Gaming VG249Q3A', 'monitors', 'ASUS', 11999, 12999, 'شاشة Fast IPS مقاس 23.8 بوصة FHD بتردد 180Hz، استجابة 1ms، تقنيتا ELMB وFreeSync Premium.'],
+            ['MSI G274F 27-inch', 'monitors', 'MSI', 14999, 15999, 'شاشة Rapid IPS مقاس 27 بوصة FHD بتردد 180Hz، استجابة 1ms، تغطية ألوان واسعة وAdaptive-Sync.'],
+            ['AOC 24G4E 23.8-inch', 'monitors', 'AOC', 10499, 10999, 'شاشة Fast IPS للألعاب بدقة FHD وتردد 180Hz، زمن استجابة 1ms، دعم Adaptive-Sync ومنافذ HDMI وDisplayPort.'],
+            ['BenQ GW2790 27-inch', 'monitors', 'BenQ', 8999, 9499, 'شاشة IPS مقاس 27 بوصة FHD بتردد 100Hz، تقنيات Eye-Care وBrightness Intelligence، سماعتان مدمجتان.'],
+            ['LG UltraFine 27UP850-W', 'monitors', 'LG', 23999, 24999, 'شاشة IPS مقاس 27 بوصة بدقة 4K UHD، تغطية DCI-P3 بنسبة 95%، دعم HDR400 وUSB-C مع توصيل طاقة.'],
+            ['Samsung ViewFinity S6 32-inch S32D600', 'monitors', 'Samsung', 21999, 22999, 'شاشة IPS مقاس 32 بوصة بدقة QHD، تردد 100Hz، دعم HDR10 وUSB-C، حامل مريح قابل لضبط الارتفاع.'],
+            ['Dell UltraSharp U2723QE', 'monitors', 'Dell', 35999, 36999, 'شاشة IPS Black مقاس 27 بوصة بدقة 4K، تغطية DCI-P3 بنسبة 98%، موزع USB-C ومنافذ متعددة.'],
+            ['Philips 24E1N1100A 23.8-inch', 'monitors', 'Philips', 7499, 7999, 'شاشة IPS مقاس 23.8 بوصة FHD بتردد 100Hz، تقنية LowBlue، سماعات مدمجة ومنافذ HDMI وVGA.'],
+            ['Xiaomi Monitor A27i', 'monitors', 'Xiaomi', 7999, 8499, 'شاشة IPS مقاس 27 بوصة FHD بتردد 100Hz، تغطية sRGB بنسبة 99%، تصميم نحيف ومنافذ HDMI وDisplayPort.'],
+            ['Lenovo Legion R27q-30', 'monitors', 'Lenovo', 19999, 20999, 'شاشة IPS للألعاب مقاس 27 بوصة QHD بتردد 180Hz، زمن استجابة 0.5ms، دعم AMD FreeSync Premium.'],
+            ['ASUS ProArt PA278QV', 'monitors', 'ASUS', 22999, 23999, 'شاشة IPS احترافية مقاس 27 بوصة بدقة QHD، تغطية sRGB بنسبة 100%، معايرة ألوان وتقنيات ProArt Preset.'],
+            ['LG MyView Smart Monitor 27SR50F-W', 'monitors', 'LG', 14999, 15999, 'شاشة IPS ذكية مقاس 27 بوصة FHD، نظام webOS، اتصال Wi-Fi وBluetooth، دعم AirPlay 2 وMiracast.'],
+
+            ['Sony WH-1000XM5 Wireless Headphones', 'audio', 'Sony', 17999, 18999, 'سماعة رأس لاسلكية بإلغاء ضوضاء نشط، مشغلات 30mm، اتصال Bluetooth متعدد النقاط، تشغيل يصل إلى 30 ساعة.'],
+            ['Sony WH-1000XM4 Wireless Headphones', 'audio', 'Sony', 14999, 15999, 'إلغاء ضوضاء نشط مع معالج QN1، اتصال Bluetooth، ميزة Speak-to-Chat، بطارية تصل إلى 30 ساعة.'],
+            ['JBL Tune 770NC', 'audio', 'JBL', 5999, 6499, 'سماعة رأس فوق الأذن بإلغاء ضوضاء تكيفي، صوت JBL Pure Bass، Bluetooth 5.3، تشغيل يصل إلى 70 ساعة.'],
+            ['JBL Flip 6 Portable Speaker', 'audio', 'JBL', 5499, 5999, 'مكبر صوت محمول مقاوم للماء والغبار بمعيار IP67، صوت ثنائي الاتجاه، Bluetooth 5.1، تشغيل حتى 12 ساعة.'],
+            ['JBL Charge 5 Portable Speaker', 'audio', 'JBL', 7999, 8499, 'مكبر صوت محمول بمعيار IP67، بطارية تشغيل حتى 20 ساعة، منفذ شحن USB، اتصال JBL PartyBoost.'],
+            ['Anker Soundcore Life Q30', 'audio', 'Anker', 4299, 4599, 'سماعة رأس بإلغاء ضوضاء هجين متعدد الأوضاع، صوت عالي الدقة، اتصال مزدوج، تشغيل يصل إلى 40 ساعة.'],
+            ['Soundcore Liberty 4 NC', 'audio', 'Anker', 4999, 5499, 'سماعات أذن لاسلكية بإلغاء ضوضاء تكيفي، دعم LDAC، ستة ميكروفونات، علبة شحن وتشغيل إجمالي حتى 50 ساعة.'],
+            ['Samsung Galaxy Buds FE', 'audio', 'Samsung', 3999, 4299, 'سماعات أذن لاسلكية بإلغاء ضوضاء نشط، وضع صوت محيط، مقاومة IPX2، تكامل مع أجهزة Galaxy.'],
+            ['Samsung Galaxy Buds3', 'audio', 'Samsung', 6999, 7499, 'سماعات أذن مفتوحة بتصميم Blade، صوت 360، إلغاء ضوضاء نشط، اتصال Bluetooth ومقاومة IP57.'],
+            ['Sony WF-C700N', 'audio', 'Sony', 5499, 5999, 'سماعات أذن صغيرة بإلغاء ضوضاء نشط، صوت DSEE، اتصال متعدد النقاط، مقاومة رذاذ IPX4.'],
+            ['JBL Wave Buds 2', 'audio', 'JBL', 2499, 2799, 'سماعات أذن True Wireless بصوت JBL Pure Bass، إلغاء ضوضاء نشط، مقاومة IP54، تشغيل حتى 40 ساعة.'],
+            ['Sony SRS-XB100', 'audio', 'Sony', 2499, 2699, 'مكبر صوت Bluetooth صغير بصوت EXTRA BASS، مقاومة للماء والغبار IP67، ميكروفون للمكالمات وبطارية 16 ساعة.'],
+            ['Bose QuietComfort Ultra Headphones', 'audio', 'Bose', 24999, 25999, 'سماعة رأس بإلغاء ضوضاء من الفئة الممتازة، صوت غامر، أوضاع Quiet وAware، اتصال Bluetooth وبطارية 24 ساعة.'],
+            ['JBL PartyBox Encore Essential 2', 'audio', 'JBL', 14999, 15999, 'مكبر صوت للحفلات بقدرة 100W، إضاءة متزامنة مع الموسيقى، مقاومة IPX4، اتصال Bluetooth ومدخل ميكروفون.'],
+            ['Soundcore Motion+ Bluetooth Speaker', 'audio', 'Anker', 4499, 4899, 'مكبر صوت محمول عالي الدقة بقدرة 30W، دعم aptX، مقاومة IPX7، بطارية تشغيل تصل إلى 12 ساعة.'],
+
+            ['Sony PlayStation 5 Slim Disc Edition', 'gaming', 'Sony', 28999, 29999, 'وحدة ألعاب PlayStation 5 بتصميم Slim ومحرك أقراص، تخزين SSD بسعة 1TB، دعم 4K وHDR ووحدة DualSense.'],
+            ['Sony PlayStation 5 Slim Digital Edition', 'gaming', 'Sony', 25999, 26999, 'وحدة ألعاب رقمية بتصميم Slim، تخزين SSD بسعة 1TB، تشغيل ألعاب حتى 4K، وحدة تحكم DualSense مرفقة.'],
+            ['Microsoft Xbox Series S 1TB', 'gaming', 'Microsoft', 21999, 22999, 'وحدة ألعاب رقمية بتخزين SSD بسعة 1TB، أداء يصل إلى 120 إطاراً في الثانية، دعم Quick Resume وXbox Game Pass.'],
+            ['Microsoft Xbox Series X 1TB', 'gaming', 'Microsoft', 34999, 35999, 'وحدة ألعاب بدقة 4K أصلية، معالج رسومي 12 تيرافلوب، تخزين SSD بسعة 1TB، محرك أقراص Blu-ray.'],
+            ['Nintendo Switch OLED Model', 'gaming', 'Nintendo', 18999, 19999, 'جهاز ألعاب محمول بشاشة OLED مقاس 7 بوصات، ذاكرة داخلية 64GB، حامل عريض قابل للتعديل وقاعدة توصيل.'],
+            ['Nintendo Switch Lite', 'gaming', 'Nintendo', 11999, 12999, 'جهاز ألعاب محمول خفيف بشاشة 5.5 بوصة، تصميم موحد للألعاب المحمولة، بطارية تصل إلى 7 ساعات.'],
+            ['Valve Steam Deck OLED 512GB', 'gaming', 'Valve', 36999, 37999, 'حاسوب ألعاب محمول بشاشة OLED HDR مقاس 7.4 بوصة وتردد 90Hz، تخزين NVMe بسعة 512GB، اتصال Wi-Fi 6E.'],
+            ['ASUS ROG Ally Z1 Extreme 512GB', 'gaming', 'ASUS', 39999, 41999, 'جهاز ألعاب محمول بمعالج Ryzen Z1 Extreme، شاشة FHD بتردد 120Hz، ذاكرة 16GB LPDDR5، تخزين 512GB SSD.'],
+            ['Sony DualSense Edge Wireless Controller', 'gaming', 'Sony', 11999, 12499, 'وحدة تحكم لاسلكية قابلة للتخصيص لمنصة PS5، أزرار خلفية قابلة للتبديل، ملفات تحكم وأغطية عصا متعددة.'],
+            ['Sony DualSense Wireless Controller', 'gaming', 'Sony', 3999, 4299, 'وحدة تحكم PS5 لاسلكية بخصائص ردود الفعل اللمسية والمحفزات التكيفية، ميكروفون مدمج ومنفذ USB-C.'],
+            ['Xbox Wireless Controller Carbon Black', 'gaming', 'Microsoft', 3499, 3799, 'وحدة تحكم لاسلكية متوافقة مع Xbox وWindows، زر مشاركة مخصص، اتصال Bluetooth ومقبس سماعة 3.5mm.'],
+            ['Logitech G29 Driving Force', 'gaming', 'Logitech', 17999, 18999, 'عجلة قيادة للألعاب مع ردود فعل Force Feedback ثنائية المحرك، دواسات أرضية، متوافقة مع PS5 وPS4 وPC.'],
+            ['Logitech G923 TRUEFORCE', 'gaming', 'Logitech', 22999, 23999, 'عجلة قيادة بمحرك TRUEFORCE عالي الدقة، دواسات متدرجة، متوافقة مع PlayStation وPC.'],
+            ['Logitech G502 HERO Gaming Mouse', 'gaming', 'Logitech', 2499, 2699, 'فأرة ألعاب بمستشعر HERO بدقة تصل إلى 25600 DPI، أحد عشر زراً قابلاً للبرمجة وأوزان قابلة للتعديل.'],
+            ['Razer Basilisk V3', 'gaming', 'Razer', 3499, 3799, 'فأرة ألعاب سلكية بمستشعر Focus+ بدقة 26000 DPI، أحد عشر زراً قابلاً للبرمجة وإضاءة Chroma RGB.'],
+
+            ['Canon EOS R50 with RF-S 18-45mm Lens', 'cameras', 'Canon', 42999, 44999, 'كاميرا Mirrorless بمستشعر APS-C بدقة 24.2MP، تسجيل فيديو 4K، تركيز Dual Pixel CMOS AF II وعدسة 18-45mm.'],
+            ['Canon EOS R10 with RF-S 18-45mm Lens', 'cameras', 'Canon', 54999, 56999, 'كاميرا APS-C بدقة 24.2MP، تصوير متتابع حتى 15 إطاراً في الثانية، فيديو 4K وعدسة RF-S 18-45mm.'],
+            ['Sony Alpha a6400 with 16-50mm Lens', 'cameras', 'Sony', 44999, 46999, 'كاميرا Mirrorless بمستشعر APS-C بدقة 24.2MP، تركيز تلقائي سريع، فيديو 4K وعدسة Power Zoom 16-50mm.'],
+            ['Sony ZV-E10 with 16-50mm Lens', 'cameras', 'Sony', 39999, 41999, 'كاميرا مخصصة لصناع المحتوى بمستشعر APS-C بدقة 24.2MP، شاشة متحركة، ميكروفون اتجاهي وفيديو 4K.'],
+            ['Nikon Z50 II Body', 'cameras', 'Nikon', 59999, 61999, 'كاميرا Mirrorless بمستشعر DX بدقة 20.9MP، معالج EXPEED 7، تركيز ذكي متعدد الأهداف وفيديو 4K UHD.'],
+            ['Fujifilm X-S20 Body', 'cameras', 'Fujifilm', 74999, 77999, 'كاميرا APS-C بدقة 26.1MP، تثبيت صورة خماسي المحاور، تسجيل 6.2K و4K، بطارية عالية السعة.'],
+            ['Canon PowerShot V10 Vlogging Camera', 'cameras', 'Canon', 21999, 22999, 'كاميرا صغيرة لصناع المحتوى بمستشعر 1 بوصة، فيديو 4K، شاشة قابلة للإمالة، حامل مدمج وميكروفون ستيريو.'],
+            ['GoPro HERO13 Black', 'cameras', 'GoPro', 24999, 25999, 'كاميرا حركة مقاومة للماء، فيديو 5.3K60، تثبيت HyperSmooth 6.0، بطارية Enduro ودعم عدسات HB-Series.'],
+            ['DJI Osmo Pocket 3 Creator Combo', 'cameras', 'DJI', 32999, 33999, 'كاميرا محمولة بمستشعر CMOS مقاس 1 بوصة، تصوير 4K120، مثبت ثلاثي المحاور، شاشة OLED دوارة وميكروفون لاسلكي.'],
+            ['DJI Osmo Action 5 Pro Adventure Combo', 'cameras', 'DJI', 27999, 28999, 'كاميرا حركة بمستشعر 1/1.3 بوصة، تصوير 4K120، شاشتان OLED، مقاومة للماء حتى 20 متراً وبطاريتان.'],
+            ['Canon RF-S 18-45mm F4.5-6.3 IS STM', 'cameras', 'Canon', 9999, 10499, 'عدسة زوم خفيفة لكاميرات Canon RF-S، نطاق بؤري 18-45mm، تثبيت بصري للصورة ومحرك تركيز STM هادئ.'],
+            ['Sony FE 50mm F1.8', 'cameras', 'Sony', 12999, 13499, 'عدسة ثابتة لكاميرات Sony E كاملة الإطار، فتحة F1.8، محرك تركيز خطي وتصميم مدمج لصور البورتريه.'],
+            ['Sigma 18-50mm F2.8 DC DN Contemporary', 'cameras', 'Sigma', 27999, 28999, 'عدسة زوم APS-C بفتحة ثابتة F2.8، متاحة بتركيب Sony E، تركيز تلقائي هادئ وبنية مدمجة.'],
+            ['SanDisk Extreme PRO SDXC UHS-I 128GB', 'cameras', 'SanDisk', 1799, 1999, 'بطاقة ذاكرة SDXC بسعة 128GB، سرعة قراءة تصل إلى 200MB/s، مناسبة لتسجيل فيديو 4K UHD.'],
+            ['Godox TT685 II TTL Speedlite for Sony', 'cameras', 'Godox', 7999, 8499, 'فلاش TTL لكاميرات Sony، رقم دليل GN60، اتصال لاسلكي 2.4GHz، رأس قابل للتدوير ودعم مزامنة HSS.'],
+
+            ['Amazon Echo Dot 5th Gen', 'smarthome', 'Amazon', 3999, 4299, 'مكبر صوت ذكي مع Alexa، تحكم صوتي بالأجهزة المتوافقة، مستشعر حرارة مدمج واتصال Wi-Fi وBluetooth.'],
+            ['Amazon Echo Show 8 3rd Gen', 'smarthome', 'Amazon', 11999, 12499, 'شاشة ذكية مقاس 8 بوصات بدقة HD، Alexa مدمجة، كاميرا 13MP لمكالمات الفيديو ومحور تحكم للأجهزة المنزلية.'],
+            ['Google Nest Hub 2nd Gen', 'smarthome', 'Google', 8999, 9499, 'شاشة ذكية مقاس 7 بوصات مع Google Assistant، تحكم صوتي بالمنزل، اتصال Wi-Fi وBluetooth وتصميم بلا كاميرا.'],
+            ['Google Nest Mini 2nd Gen', 'smarthome', 'Google', 2999, 3299, 'مكبر صوت ذكي صغير مع Google Assistant، اتصال Wi-Fi وBluetooth، تحكم صوتي بالأجهزة المتوافقة.'],
+            ['Xiaomi Smart Speaker IR Control', 'smarthome', 'Xiaomi', 2499, 2699, 'مكبر صوت ذكي مع مساعد Google، باعث أشعة تحت الحمراء للتحكم بالتلفاز والمكيف، اتصال Wi-Fi وBluetooth.'],
+            ['TP-Link Tapo C220 Pan/Tilt Camera', 'smarthome', 'TP-Link', 2299, 2499, 'كاميرا مراقبة داخلية بدقة 2K QHD، دوران أفقي ورأسي، كشف الحركة والأشخاص، صوت ثنائي الاتجاه وتخزين microSD.'],
+            ['TP-Link Tapo C210 Pan/Tilt Camera', 'smarthome', 'TP-Link', 1799, 1999, 'كاميرا مراقبة داخلية بدقة 3MP، تغطية بانورامية وميل، رؤية ليلية، تنبيهات حركة وصوت ثنائي الاتجاه.'],
+            ['TP-Link Tapo C520WS Outdoor Camera', 'smarthome', 'TP-Link', 3999, 4299, 'كاميرا خارجية بدقة 2K QHD، دوران 360 درجة، رؤية ليلية ملونة، مقاومة للعوامل الجوية IP66 وكشف ذكي.'],
+            ['TP-Link Tapo P110 Mini Smart Plug', 'smarthome', 'TP-Link', 1199, 1299, 'مقبس ذكي مع قياس استهلاك الطاقة، جدولة التشغيل، تحكم عبر التطبيق أو المساعد الصوتي، اتصال Wi-Fi.'],
+            ['TP-Link Tapo P100 Mini Smart Plug', 'smarthome', 'TP-Link', 899, 999, 'مقبس ذكي صغير بجدولة ومؤقت، تحكم عن بعد عبر تطبيق Tapo، وضع الغياب، لا يحتاج إلى موزع إضافي.'],
+            ['TP-Link Tapo L530E Smart Bulb', 'smarthome', 'TP-Link', 899, 999, 'مصباح LED ذكي متعدد الألوان بقاعدة E27، تعتيم وجدولة، تحكم عبر Wi-Fi وتطبيق Tapo.'],
+            ['Philips Hue White and Color Ambiance Starter Kit', 'smarthome', 'Philips', 15999, 16999, 'طقم إضاءة ذكي يضم جسر Hue وثلاثة مصابيح ملونة، تحكم بالتطبيق، مشاهد ضوئية وتوافق مع المساعدات الصوتية.'],
+            ['Aqara Hub M2', 'smarthome', 'Aqara', 4999, 5299, 'محور تحكم للمنزل الذكي يدعم Zigbee 3.0، الأشعة تحت الحمراء، Ethernet، وتوافق Apple Home وGoogle Home.'],
+            ['Aqara Door and Window Sensor P2', 'smarthome', 'Aqara', 1999, 2199, 'مستشعر فتح وإغلاق بتقنية Thread وMatter، تنبيهات فورية، تصميم لاسلكي صغير وبطارية طويلة العمر.'],
+            ['SwitchBot Bot Smart Switch', 'smarthome', 'SwitchBot', 2499, 2699, 'مشغل ذكي يضغط الأزرار والمفاتيح التقليدية، تحكم عبر Bluetooth، جداول تشغيل وتوافق مع SwitchBot Hub.'],
+
+            ['Anker 333 USB-C to USB-C Cable 1.8m', 'cables', 'Anker', 699, 799, 'كابل USB-C إلى USB-C بطول 1.8 متر، شحن Power Delivery حتى 100W، غلاف مقوى للاستخدام اليومي.'],
+            ['Anker 543 Bio-Based USB-C Cable 1.8m', 'cables', 'Anker', 899, 999, 'كابل USB-C إلى USB-C بقدرة شحن تصل إلى 100W، بطول 1.8 متر، غلاف متين بمواد نباتية جزئياً.'],
+            ['Baseus Cafule USB-C to USB-C 2m', 'cables', 'Baseus', 399, 499, 'كابل USB-C بطول مترين، شحن سريع حتى 100W، موصلات مقواة ونقل بيانات للاستخدام مع الأجهزة المتوافقة.'],
+            ['UGREEN USB-C 100W Cable 2m', 'cables', 'UGREEN', 549, 649, 'كابل USB-C إلى USB-C بطول مترين، يدعم Power Delivery حتى 100W، غلاف مجدول وموصلات مقاومة للانثناء.'],
+            ['Anker 735 Nano II 65W Charger', 'cables', 'Anker', 2499, 2699, 'شاحن GaN بقدرة 65W وثلاثة منافذ، يشحن الحواسيب والهواتف المتوافقة، تصميم صغير مع حماية متعددة.'],
+            ['UGREEN Nexode 65W GaN Charger', 'cables', 'UGREEN', 2199, 2399, 'شاحن GaN بقدرة 65W مع منفذي USB-C ومنفذ USB-A، توزيع ذكي للطاقة وحماية من الحرارة والتيار الزائد.'],
+            ['Baseus GaN5 Pro 100W Charger', 'cables', 'Baseus', 2999, 3199, 'شاحن GaN بقدرة إجمالية 100W، ثلاثة منافذ USB-C وUSB-A، شاشة حالة صغيرة وحماية من زيادة التيار.'],
+            ['Apple 20W USB-C Power Adapter', 'cables', 'Apple', 1699, 1799, 'محول طاقة USB-C بقدرة 20W، يدعم الشحن السريع لأجهزة iPhone وiPad المتوافقة، يباع دون كابل.'],
+            ['Samsung 25W USB-C Power Adapter', 'cables', 'Samsung', 1399, 1499, 'محول طاقة USB-C بقدرة 25W مع Super Fast Charging، حماية من التيار والحرارة، يباع دون كابل.'],
+            ['Belkin BoostCharge 3-in-1 USB-C Cable', 'cables', 'Belkin', 999, 1099, 'كابل شحن متعدد الأطراف USB-C وLightning وMicro-USB، طول 1.2 متر، مناسب لشحن أجهزة متعددة متوافقة.']
+        ];
+        const defaultCatalogProductImages = {
+            laptops: 'https://images.unsplash.com/photo-1496181133206-80ce9b88a853?auto=format&fit=crop&w=800&q=80',
+            phones: 'https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?auto=format&fit=crop&w=800&q=80',
+            monitors: 'https://images.unsplash.com/photo-1527443224154-c4a3942d3acf?auto=format&fit=crop&w=800&q=80',
+            audio: 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?auto=format&fit=crop&w=800&q=80',
+            gaming: 'https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=800&q=80',
+            cameras: 'https://images.unsplash.com/photo-1516035069371-29a1b244cc32?auto=format&fit=crop&w=800&q=80',
+            smarthome: 'https://images.unsplash.com/photo-1558008258-3256797b43f3?auto=format&fit=crop&w=800&q=80',
+            cables: 'https://images.unsplash.com/photo-1583394838336-acd977736f90?auto=format&fit=crop&w=800&q=80'
+        };
+        defaultCatalogProducts.push(...additionalCatalogProducts.map(([name, category, brand, price, oldPrice, specs], index) => {
+            const id = index + 6;
+            return {
+                id,
+                name,
+                category,
+                brand,
+                price,
+                oldPrice,
+                rating: '0.0',
+                reviews: 0,
+                stock: 0,
+                img: defaultCatalogProductImages[category],
+                imageSourceUrl: defaultCatalogProductImages[category],
+                priceSourceUrl: `https://www.amazon.eg/s?k=${encodeURIComponent(name)}`,
+                specs,
+                score: 72 + (id * 7) % 27,
+                isDeal: oldPrice > price,
+                catalogSeedId: `default-v1-${id}`
+            };
+        }));
+
         const productsData = defaultCatalogProducts.map(product => ({ ...product }));
         window.getDefaultStoreCatalogForFirestore = () =>
             defaultCatalogProducts.map(product => ({ ...product }));
@@ -3059,6 +3346,8 @@
         let geminiQuotaCooldownUntil = 0;
         let firestoreOrders = [];
         let currentProductModalId = null;
+        let productSpeechRequestId = 0;
+        let activeProductSpeech = null;
         let currentInvoiceOrder = null;
         let activeCategory = 'all';
         let lastViewedCategory = '';
@@ -3323,7 +3612,7 @@
                 button.addEventListener('mouseenter', () => renderMegaMenuCategory(button.dataset.mainCategory));
                 button.addEventListener('click', () => renderMegaMenuCategory(button.dataset.mainCategory));
             });
-            syncCompareBadges();
+            syncCompareBadges();    
             let comparisonResizeTimer;
             window.addEventListener('resize', () => {
                 clearTimeout(comparisonResizeTimer);
@@ -3794,10 +4083,14 @@
                 showToast('تعذر فتح الصفحة المطلوبة.', 'error');
                 return;
             }
+            stopProductSpeech();
             document.body.classList.toggle('admin-mode', pageId === 'admin');
             page.classList.add('active');
             if (pageId === 'wishlist') renderWishlistPage();
-            if (pageId === 'admin') renderAdminDashboard();
+            if (pageId === 'admin') {
+                renderAdminDashboard();
+                window.loadAdminAds?.();
+            }
             window.scrollTo({ top: 0, behavior: 'smooth' });
         }
 
@@ -4583,6 +4876,201 @@
             return request;
         }
 
+        function getProductSpeechLocale() {
+            return String(document.documentElement.lang || 'ar').toLowerCase().startsWith('ar')
+                ? 'ar-SA'
+                : 'en-US';
+        }
+
+        function findProductSpeechVoice(synthesis, locale) {
+            try {
+                const voices = synthesis.getVoices();
+                const language = locale.split('-')[0].toLowerCase();
+                return voices.find(voice => voice.lang?.toLowerCase() === locale.toLowerCase()) ||
+                    voices.find(voice => voice.lang?.toLowerCase() === language) ||
+                    voices.find(voice => voice.lang?.toLowerCase().startsWith(`${language}-`)) ||
+                    null;
+            } catch (error) {
+                console.error('Installed speech voices could not be read:', error);
+                return null;
+            }
+        }
+
+        function waitForProductSpeechVoice(synthesis, locale) {
+            const voice = findProductSpeechVoice(synthesis, locale);
+            if (voice) return Promise.resolve(voice);
+
+            return new Promise(resolve => {
+                let timeoutId;
+                let settled = false;
+                const finish = () => {
+                    if (settled) return;
+                    settled = true;
+                    window.clearTimeout(timeoutId);
+                    synthesis.removeEventListener?.('voiceschanged', handleVoicesChanged);
+                    resolve(findProductSpeechVoice(synthesis, locale));
+                };
+                const handleVoicesChanged = () => {
+                    if (findProductSpeechVoice(synthesis, locale)) finish();
+                };
+                timeoutId = window.setTimeout(finish, 1500);
+                synthesis.addEventListener?.('voiceschanged', handleVoicesChanged);
+            });
+        }
+
+        function setProductSpeechButtonState(button, isSpeaking) {
+            if (!button) return;
+            const isArabic = getProductSpeechLocale() === 'ar-SA';
+            const label = isSpeaking
+                ? (isArabic ? 'إيقاف القراءة' : 'Stop reading')
+                : (isArabic ? 'استمع للتفاصيل' : 'Listen to details');
+            button.setAttribute('aria-pressed', String(isSpeaking));
+            button.setAttribute('aria-label', label);
+            button.classList.toggle('bg-amazon-navy', isSpeaking);
+            button.classList.toggle('text-white', isSpeaking);
+            button.classList.toggle('hover:bg-amazon-lightNavy', isSpeaking);
+            button.classList.toggle('bg-white', !isSpeaking);
+            button.classList.toggle('text-amazon-navy', !isSpeaking);
+            button.classList.toggle('hover:bg-amber-50', !isSpeaking);
+            button.innerHTML = `<i class="fa-solid ${isSpeaking ? 'fa-stop' : 'fa-volume-high'}" aria-hidden="true"></i>${label}`;
+        }
+
+        function finishProductSpeech(requestId, message = '') {
+            if (!activeProductSpeech || activeProductSpeech.requestId !== requestId) return;
+            setProductSpeechButtonState(activeProductSpeech.button, false);
+            activeProductSpeech = null;
+            const status = document.getElementById('productSpeechStatus');
+            if (status) status.textContent = message;
+        }
+
+        function stopProductSpeech() {
+            const activeSpeech = activeProductSpeech;
+            activeProductSpeech = null;
+            productSpeechRequestId++;
+            if (activeSpeech) setProductSpeechButtonState(activeSpeech.button, false);
+            const status = document.getElementById('productSpeechStatus');
+            if (status) status.textContent = '';
+            if (window.speechSynthesis && typeof window.speechSynthesis.cancel === 'function') {
+                try {
+                    window.speechSynthesis.cancel();
+                } catch (error) {
+                    console.error('Product speech could not be stopped:', error);
+                }
+            }
+        }
+
+        function getProductSpeechText(product, locale) {
+            const isArabic = locale === 'ar-SA';
+            const categoryLabels = {
+                laptops: 'Laptops and computers',
+                phones: 'Phones and tablets',
+                monitors: 'Monitors and TVs',
+                audio: 'Audio and wearables',
+                gaming: 'Gaming and accessories',
+                cameras: 'Cameras and photography',
+                smarthome: 'Smart home devices',
+                cables: 'Chargers and cables'
+            };
+            const category = isArabic
+                ? getCatalogCategoryLabel(product.category)
+                : (categoryLabels[product.category] || String(product.category || 'Product'));
+            const price = Number(product.price);
+            const currency = Object.prototype.hasOwnProperty.call(exchangeRates, selectedCurrency)
+                ? selectedCurrency
+                : 'EGP';
+            const exchangeRate = Number(exchangeRates[currency]) || 1;
+            const currencyNames = {
+                EGP: isArabic ? 'جنيه مصري' : 'Egyptian pounds',
+                SAR: isArabic ? 'ريال سعودي' : 'Saudi riyals',
+                USD: isArabic ? 'دولار أمريكي' : 'US dollars'
+            };
+            const formattedPrice = Number.isFinite(price)
+                ? `${(price * exchangeRate).toLocaleString(locale, {
+                    maximumFractionDigits: currency === 'EGP' ? 0 : 2
+                })} ${currencyNames[currency] || currency}`
+                : (isArabic ? 'السعر غير متاح' : 'Price unavailable');
+            const description = String(product.description || product.specs || '').trim();
+            return isArabic
+                ? `اسم المنتج: ${product.name}. الفئة: ${category}. السعر: ${formattedPrice}. المواصفات والتفاصيل: ${description}`
+                : `Product name: ${product.name}. Category: ${category}. Price: ${formattedPrice}. Specifications and details: ${description}`;
+        }
+
+        async function toggleProductSpeech(button) {
+            if (activeProductSpeech?.button === button) {
+                stopProductSpeech();
+                return;
+            }
+            const status = document.getElementById('productSpeechStatus');
+            const locale = getProductSpeechLocale();
+            const isArabic = locale === 'ar-SA';
+            const synthesis = window.speechSynthesis;
+            if (!synthesis || typeof synthesis.speak !== 'function' ||
+                typeof synthesis.getVoices !== 'function' ||
+                typeof window.SpeechSynthesisUtterance !== 'function') {
+                if (status) status.textContent = isArabic
+                    ? 'ميزة القراءة الصوتية غير مدعومة في هذا المتصفح.'
+                    : 'Read aloud is not supported in this browser.';
+                return;
+            }
+
+            const product = productsData.find(item => String(item.id) === button.dataset.readProductDetails);
+            if (!product) {
+                if (status) status.textContent = isArabic
+                    ? 'تعذر العثور على تفاصيل المنتج لقراءتها.'
+                    : 'Product details could not be found.';
+                return;
+            }
+
+            stopProductSpeech();
+            const requestId = productSpeechRequestId;
+            activeProductSpeech = { button, requestId, utterance: null };
+            setProductSpeechButtonState(button, true);
+            if (status) status.textContent = isArabic ? 'جارٍ إعداد القراءة الصوتية...' : 'Preparing read aloud...';
+
+            let voice;
+            try {
+                voice = await waitForProductSpeechVoice(synthesis, locale);
+            } catch (error) {
+                console.error('Product speech voice initialization failed:', error);
+            }
+            if (!activeProductSpeech || activeProductSpeech.requestId !== requestId) return;
+            if (!voice) {
+                finishProductSpeech(requestId, isArabic
+                    ? 'لم يتم العثور على صوت عربي مثبت. أضف صوتاً عربياً إلى إعدادات الجهاز ثم حاول مجدداً.'
+                    : 'No English voice is installed. Add an English voice in device settings and try again.');
+                return;
+            }
+
+            try {
+                const utterance = new window.SpeechSynthesisUtterance(getProductSpeechText(product, locale));
+                utterance.lang = locale;
+                utterance.voice = voice;
+                utterance.onstart = () => {
+                    if (activeProductSpeech?.requestId === requestId && status) {
+                        status.textContent = isArabic ? 'تتم قراءة تفاصيل المنتج.' : 'Reading product details.';
+                    }
+                };
+                utterance.onend = () => finishProductSpeech(requestId);
+                utterance.onerror = event => {
+                    finishProductSpeech(requestId, isArabic
+                        ? (event.error === 'voice-unavailable'
+                            ? 'الصوت المحدد غير متاح على هذا الجهاز.'
+                            : 'تعذرت قراءة تفاصيل المنتج.')
+                        : (event.error === 'voice-unavailable'
+                            ? 'The selected voice is unavailable on this device.'
+                            : 'Product details could not be read.'));
+                };
+                activeProductSpeech.utterance = utterance;
+                synthesis.cancel();
+                synthesis.speak(utterance);
+            } catch (error) {
+                console.error('Product speech could not be started:', error);
+                finishProductSpeech(requestId, isArabic
+                    ? 'تعذرت بدء القراءة الصوتية على هذا الجهاز.'
+                    : 'Read aloud could not be started on this device.');
+            }
+        }
+
         // فتح تفاصيل المنتج وربطها بنموذج المراجعات والتقييمات المحفوظة.
         function openProductModal(id) {
             const product = productsData.find(p => p.id === id);
@@ -4590,11 +5078,15 @@
                 showToast('تعذر العثور على المنتج المطلوب.', 'navy');
                 return;
             }
+            stopProductSpeech();
             currentProductModalId = id;
             if (productSalesRefreshTimer) clearInterval(productSalesRefreshTimer);
             lastViewedCategory = product.category;
             renderRecommendations();
             const content = document.getElementById('modalProductContent');
+            const speechButtonLabel = getProductSpeechLocale() === 'ar-SA'
+                ? 'استمع للتفاصيل'
+                : 'Listen to details';
 
             content.innerHTML = `
                 <div class="flex items-center justify-center bg-gray-50 p-6 rounded border">
@@ -4612,6 +5104,10 @@
                     </div>
                     <p data-product-sales-count="${product.id}" class="text-xs font-bold text-gray-500">${Number.isSafeInteger(productSalesById[product.id]) ? 'تم بيع ' + productSalesById[product.id] + '+' : productSalesFetchedAt[product.id] ? 'تعذر تحميل المبيعات' : 'جارٍ تحميل المبيعات...'}</p>
                     <p class="text-gray-600 text-xs">${escapeHtml(product.specs)}</p>
+                    <button type="button" data-read-product-details="${escapeHtml(product.id)}" aria-pressed="false" aria-label="${speechButtonLabel}" class="flex min-h-11 w-full items-center justify-center gap-2 rounded border border-amazon-navy bg-white px-4 py-2.5 text-xs font-black text-amazon-navy transition hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amazon-orange">
+                        <i class="fa-solid fa-volume-high" aria-hidden="true"></i>${speechButtonLabel}
+                    </button>
+                    <p id="productSpeechStatus" class="min-h-5 text-xs text-gray-600" role="status" aria-live="polite"></p>
                     <div>${renderPriceAlertButton(product.id)}</div>
                     ${renderProductPrice(product, 'text-xl')}
                     ${renderProductSourceDetails(product)}
@@ -4648,6 +5144,7 @@
 
         // إغلاق تفاصيل المنتج وإزالة معرّف المنتج المعروض حالياً.
         function closeProductModal() {
+            stopProductSpeech();
             document.getElementById('productModal').classList.add('hidden');
             currentProductModalId = null;
             if (productSalesRefreshTimer) clearInterval(productSalesRefreshTimer);
@@ -4655,6 +5152,15 @@
             if (typeof productRatingsUnsubscribe === 'function') productRatingsUnsubscribe();
             productRatingsUnsubscribe = null;
         }
+
+        document.getElementById('productModal').addEventListener('click', event => {
+            const button = event.target.closest('[data-read-product-details]');
+            if (button) void toggleProductSpeech(button);
+        });
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) stopProductSpeech();
+        });
+        window.addEventListener('beforeunload', stopProductSpeech);
 
         // تحميل التقييمات المشتركة والتحقق من بياناتها قبل عرضها.
         function loadProductReviews() {
@@ -8733,6 +9239,121 @@ function escapeHtml(text) {
             }, { merge: true });
         }
 
+        async function importAdditionalCatalogProducts() {
+            if (!isStoreAdmin()) throw new Error('تتطلب هذه العملية حساب مدير معتمداً.');
+            const defaults = window.getDefaultStoreCatalogForFirestore?.();
+            const additions = Array.isArray(defaults)
+                ? defaults.filter(product => typeof product.catalogSeedId === 'string')
+                : [];
+            if (!additions.length) throw new Error('تعذر تجهيز المنتجات الإضافية.');
+
+            const productSnapshot = await getDocs(productsCollection);
+            if (productSnapshot.empty) {
+                window.showToast?.('ستُجهز المنتجات تلقائياً عند إنشاء الكتالوج لأول مرة.', 'navy');
+                return;
+            }
+            const existingSeedIds = new Set(productSnapshot.docs
+                .map(productDoc => productDoc.data().catalogSeedId)
+                .filter(seedId => typeof seedId === 'string'));
+            const pendingProducts = additions.filter(product => !existingSeedIds.has(product.catalogSeedId));
+            if (!pendingProducts.length) {
+                window.showToast?.('المنتجات الإضافية موجودة بالفعل في قاعدة البيانات.', 'navy');
+                return;
+            }
+            if (!window.confirm(
+                `سيتم استيراد ${pendingProducts.length} منتجاً جديداً إلى Firestore. الأسعار استرشادية والمخزون صفر حتى يراجعهما المدير. هل تريد المتابعة؟`
+            )) return;
+
+            const highestKnownId = productSnapshot.docs.reduce((highest, productDoc) => {
+                const data = productDoc.data();
+                const productId = Number(data.id);
+                const documentId = Number(productDoc.id);
+                return Math.max(
+                    highest,
+                    Number.isSafeInteger(productId) && productId > 0 ? productId : 0,
+                    Number.isSafeInteger(documentId) && documentId > 0 ? documentId : 0
+                );
+            }, 0);
+            const productRefs = pendingProducts.map(product => ({
+                product,
+                ref: doc(productsCollection, `seed-${product.catalogSeedId}`)
+            }));
+            const categoryIds = [...new Set(pendingProducts.map(product => product.category))];
+            const categoryRefs = categoryIds.map(categoryId => doc(categoriesCollection, categoryId));
+
+            const result = await runTransaction(firestore, async transaction => {
+                const [counterSnapshot, productSnapshots, categorySnapshots] = await Promise.all([
+                    transaction.get(productCounterRef),
+                    Promise.all(productRefs.map(({ ref }) => transaction.get(ref))),
+                    Promise.all(categoryRefs.map(categoryRef => transaction.get(categoryRef)))
+                ]);
+                const productsToAdd = productRefs.filter((_, index) => !productSnapshots[index].exists());
+                if (!productsToAdd.length) return { count: 0 };
+
+                const nextCounter = counterSnapshot.exists()
+                    ? Number(counterSnapshot.data().nextId) || 0
+                    : 0;
+                let nextId = Math.max(highestKnownId + 1, nextCounter);
+                if (!Number.isSafeInteger(nextId) || nextId <= 0) {
+                    throw new Error('تعذر تخصيص معرّفات آمنة للمنتجات الجديدة.');
+                }
+                const addedByCategory = new Map();
+                productsToAdd.forEach(({ product, ref }) => {
+                    const productId = nextId++;
+                    if (!Number.isSafeInteger(productId)) {
+                        throw new Error('تجاوز معرّف المنتج الحد الآمن.');
+                    }
+                    transaction.set(ref, {
+                        ...product,
+                        id: productId,
+                        createdAt: serverTimestamp(),
+                        updatedAt: serverTimestamp()
+                    });
+                    addedByCategory.set(product.category, (addedByCategory.get(product.category) || 0) + 1);
+                });
+
+                categoryRefs.forEach((categoryRef, index) => {
+                    const categorySnapshot = categorySnapshots[index];
+                    const categoryId = categoryIds[index];
+                    const categoryData = {
+                        name: categorySnapshot.exists()
+                            ? categorySnapshot.data().name || defaultCategoryNames[categoryId] || categoryId
+                            : defaultCategoryNames[categoryId] || categoryId,
+                        productCount: (Number(categorySnapshot.data()?.productCount) || 0) +
+                            (addedByCategory.get(categoryId) || 0),
+                        updatedAt: serverTimestamp()
+                    };
+                    if (!categorySnapshot.exists()) categoryData.createdAt = serverTimestamp();
+                    transaction.set(categoryRef, categoryData, { merge: true });
+                });
+                transaction.set(productCounterRef, { nextId, updatedAt: serverTimestamp() }, { merge: true });
+                return {
+                    count: productsToAdd.length,
+                    addedByCategory: Object.fromEntries(addedByCategory)
+                };
+            });
+
+            if (!result.count) {
+                window.showToast?.('المنتجات الإضافية موجودة بالفعل في قاعدة البيانات.', 'navy');
+                return;
+            }
+            try {
+                await logAdminAction(
+                    'IMPORT_DEFAULT_CATALOG_ADDITIONS',
+                    `تم استيراد ${result.count} منتجاً إضافياً إلى الكتالوج.`
+                );
+            } catch (error) {
+                console.error('Catalog import audit logging failed:', error);
+                window.showToast?.('تم استيراد المنتجات، لكن تعذر تسجيل العملية في سجل الأنشطة.', 'error');
+                return;
+            }
+            window.showToast?.(`اكتمل الاستيراد: أضيف ${result.count} منتجاً إلى الكتالوج.`, 'success');
+        }
+        window.importAdditionalCatalogProducts = () => importAdditionalCatalogProducts().catch(error => {
+            console.error('Default catalog import failed:', error);
+            window.showToast?.(getFriendlyFirestoreError(error), 'error');
+        });
+
         // معاينة السجلات المولّدة القديمة وأرشفتها مع إضافة المجموعة الموثقة دون حذف الطلبات أو المراجعات.
         async function previewAndMigrateLegacyCatalog() {
             if (!isStoreAdmin()) throw new Error('تتطلب أرشفة المنتجات التجريبية حساب مدير معتمداً.');
@@ -10063,5 +10684,6 @@ function escapeHtml(text) {
         updateConnectionStatus();
     });
 </script>
+    <script src="/ads.js" defer></script>
 </body>
 </html>
