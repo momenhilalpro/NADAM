@@ -1,6 +1,4 @@
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
+@import "tailwindcss";
 
 :root {
   --bg-app: #f8fafc;
@@ -745,6 +743,7 @@ body {
   line-height: 1.8;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 2;
+  line-clamp: 2;
 }
 
 #productsGrid .catalog-product-price-row {
