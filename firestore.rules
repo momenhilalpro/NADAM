@@ -68,6 +68,22 @@ service cloud.firestore {
         && (resource.data.userId == request.auth.uid || isAdmin());
     }
 
+    match /subscriptions/{subscriptionId} {
+      allow read, write: if false;
+    }
+
+    match /referral_links/{referralId} {
+      allow read, write: if false;
+    }
+
+    match /newsletter_subscribers/{subscriberId} {
+      allow read, write: if false;
+    }
+
+    match /auctions/{auctionId} {
+      allow read, write: if false;
+    }
+
     match /users/{userId} {
       allow create: if signedIn()
         && request.auth.uid == userId

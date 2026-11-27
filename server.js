@@ -1,6 +1,6 @@
 import express from 'express';
 import admin from 'firebase-admin';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -41,6 +41,27 @@ if (!admin.apps.length) {
 const PRIMARY_ADMIN_EMAIL = 'momenhilal6942@gmail.com';
 const firestore = admin.firestore();
 const adsCollection = firestore.collection('ads');
+const subscriptionsCollection = firestore.collection('subscriptions');
+const referralLinksCollection = firestore.collection('referral_links');
+const newsletterSubscribersCollection = firestore.collection('newsletter_subscribers');
+const auctionsCollection = firestore.collection('auctions');
+const subscriptionPlans = Object.freeze({
+    monthly: Object.freeze({
+        planTitle: 'الباقة الشهرية VIP',
+        durationDays: 30,
+        priceEgp: 50,
+        discountPercent: 10,
+        freeShipping: true
+    }),
+    quarterly: Object.freeze({
+        planTitle: 'باقة النخبة الربع سنوية',
+        durationDays: 90,
+        priceEgp: 130,
+        discountPercent: 15,
+        freeShipping: true
+    })
+});
+const VIP_PAYMENT_NUMBER = '01096429739';
 const adPackages = Object.freeze({
     top_banner: Object.freeze({ label: 'شريط إعلاني علوي', prices: Object.freeze({ 7: 200, 14: 360, 30: 650 }) }),
     featured_card: Object.freeze({ label: 'بطاقة مميزة', prices: Object.freeze({ 7: 120, 14: 220, 30: 400 }) })
@@ -87,17 +108,44 @@ function adRateLimitMiddleware(action, limit, windowMs) {
     };
 }
 
+function auctionRateLimitMiddleware(action, limit, windowMs) {
+    return (request, response, next) => {
+        const retryAfterSeconds = consumeAdRequestLimit(request, `auction-${action}`, limit, windowMs);
+        if (retryAfterSeconds) {
+            response.set('Retry-After', String(retryAfterSeconds));
+            return response.status(429).json({ error: 'تم تجاوز محاولات المزاد. حاول مجدداً بعد قليل.' });
+        }
+        return next();
+    };
+}
+
 function cleanAdText(value, maxLength) {
     if (typeof value !== 'string') return null;
     const text = value.normalize('NFKC').replace(/[\u0000-\u001f\u007f]/g, '').trim();
     return text && text.length <= maxLength ? text : null;
 }
 
-function isSafeHttpsUrl(value, maxLength = 2048) {
-    if (typeof value !== 'string' || value.length > maxLength) return false;
+function normalizeEgyptianPhone(value) {
+    if (typeof value !== 'string') return null;
+    const digits = value.normalize('NFKC')
+        .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
+        .replace(/\D/g, '');
+    const localDigits = digits.startsWith('0020')
+        ? `0${digits.slice(4)}`
+        : digits.startsWith('20')
+            ? `0${digits.slice(2)}`
+            : digits;
+    const normalized = /^1[0125]\d{8}$/.test(localDigits)
+        ? `0${localDigits}`
+        : localDigits;
+    return /^01[0125]\d{8}$/.test(normalized) ? normalized : null;
+}
+
+function getSafeExternalUrl(value, allowedProtocols, maxLength = 2048) {
+    if (typeof value !== 'string' || value.length > maxLength) return null;
     try {
         const url = new URL(value);
-        const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, '');
+        const hostname = url.hostname.toLowerCase().replace(/^\[|\]$/g, '').replace(/\.$/, '');
         const ipv4 = hostname.split('.').map(Number);
         const isPrivateIpv4 = ipv4.length === 4 && ipv4.every(part => Number.isInteger(part) && part >= 0 && part <= 255) &&
             (ipv4[0] === 10 ||
@@ -106,9 +154,9 @@ function isSafeHttpsUrl(value, maxLength = 2048) {
                 (ipv4[0] === 172 && ipv4[1] >= 16 && ipv4[1] <= 31) ||
                 (ipv4[0] === 192 && ipv4[1] === 168));
         const isPrivateIpv6 = hostname.includes(':') &&
-            (hostname === '::1' || hostname.startsWith('::ffff:') ||
+            (hostname === '::' || hostname === '::1' || hostname.startsWith('::ffff:') ||
                 /^f[cd][0-9a-f]{2}:/i.test(hostname) || /^fe80:/i.test(hostname));
-        return url.protocol === 'https:' &&
+        const isSafe = allowedProtocols.includes(url.protocol) &&
             !url.username &&
             !url.password &&
             hostname !== 'localhost' &&
@@ -116,9 +164,18 @@ function isSafeHttpsUrl(value, maxLength = 2048) {
             !hostname.endsWith('.local') &&
             !isPrivateIpv4 &&
             !isPrivateIpv6;
+        return isSafe ? url : null;
     } catch {
-        return false;
+        return null;
     }
+}
+
+function isSafeHttpsUrl(value, maxLength = 2048) {
+    return Boolean(getSafeExternalUrl(value, ['https:'], maxLength));
+}
+
+function getSafeReferralTargetUrl(value) {
+    return getSafeExternalUrl(value, ['http:', 'https:'])?.href || null;
 }
 
 const MAX_AD_IMAGE_BYTES = 360 * 1024;
@@ -148,6 +205,49 @@ function isSafeAdImageUrl(value) {
     return isSafeHttpsUrl(value) || isValidAdImageDataUrl(value);
 }
 
+function getReferralLinkFields(body, partial = false) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+    const fields = {};
+    const hasField = key => Object.prototype.hasOwnProperty.call(body, key);
+    const textFields = [
+        ['title', 140, true],
+        ['partnerName', 100, true],
+        ['description', 1200, true],
+        ['commissionLabel', 80, false],
+        ['estimatedEarningPerClickOrSale', 160, false]
+    ];
+
+    for (const [key, maxLength, required] of textFields) {
+        if (partial && !hasField(key)) continue;
+        const value = body[key];
+        if (!required && typeof value === 'string' && !value.trim()) {
+            fields[key] = '';
+            continue;
+        }
+        const text = cleanAdText(value, maxLength);
+        if (!text && (required || value !== undefined)) return null;
+        if (text) fields[key] = text;
+    }
+
+    if (!partial || hasField('targetUrl')) {
+        const targetUrl = getSafeReferralTargetUrl(body.targetUrl);
+        if (!targetUrl) return null;
+        fields.targetUrl = targetUrl;
+    }
+    if (!partial || hasField('imageUrl')) {
+        if (!isSafeAdImageUrl(body.imageUrl)) return null;
+        fields.imageUrl = body.imageUrl;
+    }
+    if (!partial) {
+        fields.isActive = typeof body.isActive === 'boolean' ? body.isActive : true;
+    } else if (hasField('isActive')) {
+        if (typeof body.isActive !== 'boolean') return null;
+        fields.isActive = body.isActive;
+    }
+
+    return Object.keys(fields).length ? fields : null;
+}
+
 function getAdsPaymentInstructions() {
     const normalizePhone = value => {
         const phone = String(value || '').trim().replace(/[()\s-]/g, '');
@@ -165,6 +265,174 @@ function getAdsPaymentInstructions() {
 
 function timestampToIso(value) {
     return value && typeof value.toDate === 'function' ? value.toDate().toISOString() : null;
+}
+
+function serializeReferralLink(document) {
+    const data = document.data();
+    return {
+        id: document.id,
+        title: data.title,
+        partnerName: data.partnerName,
+        description: data.description || '',
+        imageUrl: data.imageUrl || '',
+        targetUrl: data.targetUrl,
+        commissionLabel: data.commissionLabel || '',
+        clicksCount: Number.isSafeInteger(data.clicksCount) && data.clicksCount >= 0 ? data.clicksCount : 0,
+        estimatedEarningPerClickOrSale: data.estimatedEarningPerClickOrSale || '',
+        isActive: data.isActive === true,
+        createdAt: timestampToIso(data.createdAt)
+    };
+}
+
+function serializeSubscription(document, now = Date.now()) {
+    const data = document.data();
+    const expiresAt = data.expiresAt;
+    const isExpired = data.status === 'active' &&
+        expiresAt &&
+        typeof expiresAt.toMillis === 'function' &&
+        expiresAt.toMillis() <= now;
+    return {
+        id: document.id,
+        customerName: data.customerName,
+        phone: data.phone,
+        planId: data.planId,
+        planTitle: data.planTitle,
+        priceEgp: data.priceEgp,
+        discountPercent: data.discountPercent,
+        freeShipping: data.freeShipping === true,
+        paymentMethod: data.paymentMethod,
+        receiptDataUrl: data.receiptDataUrl,
+        status: isExpired ? 'expired' : data.status,
+        createdAt: timestampToIso(data.createdAt),
+        activatedAt: timestampToIso(data.activatedAt),
+        expiresAt: timestampToIso(expiresAt)
+    };
+}
+
+function getAuctionTimestampMillis(value) {
+    if (value && typeof value.toMillis === 'function') return value.toMillis();
+    const parsed = typeof value === 'string' || value instanceof Date
+        ? Date.parse(value)
+        : NaN;
+    return Number.isFinite(parsed) ? parsed : null;
+}
+
+function auctionTimestampToIso(value) {
+    const milliseconds = getAuctionTimestampMillis(value);
+    return milliseconds === null ? null : new Date(milliseconds).toISOString();
+}
+
+function maskAuctionBidderName(value) {
+    const name = typeof value === 'string' ? value.trim() : '';
+    if (!name) return '';
+    const parts = name.split(/\s+/);
+    const firstName = Array.from(parts[0]).slice(0, 24).join('');
+    if (parts.length > 1) {
+        const secondInitial = Array.from(parts[1])[0] || '';
+        return `${firstName} ${secondInitial}***`;
+    }
+    return `${Array.from(firstName).slice(0, 2).join('')}***`;
+}
+
+function serializePublicAuction(document, now = Date.now()) {
+    const data = document.data();
+    const endsAtMillis = getAuctionTimestampMillis(data.endsAt);
+    const status = data.status === 'active' && endsAtMillis !== null && endsAtMillis <= now
+        ? 'ended'
+        : data.status;
+    const bidsHistory = Array.isArray(data.bidsHistory) ? data.bidsHistory : [];
+    return {
+        id: document.id,
+        title: data.title,
+        description: data.description || '',
+        condition: data.condition || '',
+        imageUrl: data.imageUrl || '',
+        startingPriceEgp: data.startingPriceEgp,
+        currentBidEgp: data.currentBidEgp,
+        minIncrementEgp: data.minIncrementEgp,
+        highestBidderName: maskAuctionBidderName(data.highestBidderName),
+        bidsCount: Number.isSafeInteger(data.bidsCount) && data.bidsCount >= 0
+            ? data.bidsCount
+            : bidsHistory.length,
+        bidsHistory: bidsHistory.slice(-30).map(bid => ({
+            maskedName: typeof bid.maskedName === 'string' ? bid.maskedName : 'مزايد',
+            amountEgp: bid.amountEgp,
+            createdAt: auctionTimestampToIso(bid.createdAt)
+        })),
+        winnerClaimStatus: data.winnerClaimStatus || 'unpaid',
+        startsAt: auctionTimestampToIso(data.startsAt),
+        endsAt: auctionTimestampToIso(data.endsAt),
+        status
+    };
+}
+
+function serializeAdminAuction(document) {
+    const data = document.data();
+    const bidsHistory = Array.isArray(data.bidsHistory) ? data.bidsHistory : [];
+    return {
+        id: document.id,
+        title: data.title,
+        description: data.description || '',
+        condition: data.condition || '',
+        imageUrl: data.imageUrl || '',
+        startingPriceEgp: data.startingPriceEgp,
+        currentBidEgp: data.currentBidEgp,
+        minIncrementEgp: data.minIncrementEgp,
+        highestBidderName: data.highestBidderName || '',
+        highestBidderPhone: data.highestBidderPhone || '',
+        bidsCount: Number.isSafeInteger(data.bidsCount) && data.bidsCount >= 0
+            ? data.bidsCount
+            : bidsHistory.length,
+        bidsHistory: bidsHistory.map(bid => ({
+            maskedName: typeof bid.maskedName === 'string' ? bid.maskedName : 'مزايد',
+            amountEgp: bid.amountEgp,
+            createdAt: auctionTimestampToIso(bid.createdAt)
+        })),
+        startsAt: auctionTimestampToIso(data.startsAt),
+        endsAt: auctionTimestampToIso(data.endsAt),
+        status: data.status,
+        winnerClaimReceiptDataUrl: data.winnerClaimReceiptDataUrl || '',
+        winnerClaimStatus: data.winnerClaimStatus || 'unpaid',
+        winnerClaimPaymentMethod: data.winnerClaimPaymentMethod || '',
+        winnerClaimDeliveryAddress: data.winnerClaimDeliveryAddress || '',
+        winnerClaimSubmittedAt: auctionTimestampToIso(data.winnerClaimSubmittedAt),
+        winnerClaimPaidAt: auctionTimestampToIso(data.winnerClaimPaidAt),
+        createdAt: auctionTimestampToIso(data.createdAt)
+    };
+}
+
+function getAuctionCreateFields(body) {
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return null;
+    const title = cleanAdText(body.title, 140);
+    const description = cleanAdText(body.description, 1200);
+    const condition = cleanAdText(body.condition, 80);
+    const imageUrl = typeof body.imageUrl === 'string' ? body.imageUrl.trim() : '';
+    const startingPriceEgp = Number(body.startingPriceEgp);
+    const minIncrementEgp = Number(body.minIncrementEgp);
+    const now = Date.now();
+    const endsAtMillis = typeof body.endsAt === 'string' && body.endsAt.trim()
+        ? Date.parse(body.endsAt)
+        : now + Number(body.durationHours) * 60 * 60 * 1000;
+
+    if (!title || !description || !condition || !isSafeAdImageUrl(imageUrl) ||
+        !Number.isSafeInteger(startingPriceEgp) || startingPriceEgp < 1 || startingPriceEgp > 100_000_000 ||
+        !Number.isSafeInteger(minIncrementEgp) || minIncrementEgp < 1 || minIncrementEgp > 1_000_000 ||
+        !Number.isFinite(endsAtMillis) || endsAtMillis <= now ||
+        endsAtMillis > now + 90 * 24 * 60 * 60 * 1000) {
+        return null;
+    }
+
+    return {
+        title,
+        description,
+        condition,
+        imageUrl,
+        startingPriceEgp,
+        currentBidEgp: startingPriceEgp,
+        minIncrementEgp,
+        startsAt: admin.firestore.Timestamp.fromMillis(now),
+        endsAt: admin.firestore.Timestamp.fromMillis(endsAtMillis)
+    };
 }
 
 function serializeAd(document, now = Date.now()) {
@@ -364,6 +632,765 @@ app.get('/api/ads/packages', (_request, response) => {
         packages: adPackages,
         paymentInstructions: getAdsPaymentInstructions()
     });
+});
+
+app.post('/api/subscriptions', async (request, response) => {
+    const retryAfterSeconds = consumeAdRequestLimit(request, 'vip-subscription-submit', 5, 10 * 60_000);
+    if (retryAfterSeconds) {
+        response.set('Retry-After', String(retryAfterSeconds));
+        return response.status(429).json({ error: 'تم تجاوز عدد طلبات الاشتراك. حاول مجدداً لاحقاً.' });
+    }
+
+    const body = request.body && typeof request.body === 'object' && !Array.isArray(request.body)
+        ? request.body
+        : {};
+    const customerName = cleanAdText(body.customerName, 100);
+    const phone = normalizeEgyptianPhone(body.phone);
+    const plan = Object.prototype.hasOwnProperty.call(subscriptionPlans, body.planId)
+        ? subscriptionPlans[body.planId]
+        : null;
+    const paymentMethod = body.paymentMethod;
+    const receiptDataUrl = typeof body.receiptDataUrl === 'string' ? body.receiptDataUrl : '';
+    if (!customerName || customerName.length < 2 || !phone || !plan ||
+        !['vodafone_cash', 'instapay'].includes(paymentMethod) ||
+        !isValidAdImageDataUrl(receiptDataUrl)) {
+        return response.status(400).json({ error: 'راجع الاسم ورقم الهاتف والباقة وطريقة الدفع، وأرفق صورة إيصال صالحة.' });
+    }
+
+    const id = randomUUID();
+    const subscription = {
+        id,
+        customerName,
+        phone,
+        planId: body.planId,
+        planTitle: plan.planTitle,
+        priceEgp: plan.priceEgp,
+        discountPercent: plan.discountPercent,
+        freeShipping: plan.freeShipping,
+        paymentMethod,
+        receiptDataUrl,
+        status: 'pending',
+        createdAt: admin.firestore.Timestamp.now(),
+        activatedAt: null,
+        expiresAt: null
+    };
+
+    try {
+        await subscriptionsCollection.doc(id).create(subscription);
+        response.set('Cache-Control', 'no-store');
+        return response.status(201).json({
+            id,
+            status: subscription.status,
+            priceEgp: plan.priceEgp,
+            paymentRecipient: VIP_PAYMENT_NUMBER
+        });
+    } catch (error) {
+        console.error('VIP subscription request creation failed:', error);
+        return response.status(503).json({ error: 'تعذر حفظ طلب الاشتراك حالياً. حاول مجدداً لاحقاً.' });
+    }
+});
+
+app.get('/api/subscriptions/check', async (request, response) => {
+    const phone = normalizeEgyptianPhone(request.query.phone);
+    if (!phone) return response.status(400).json({ error: 'أدخل رقم هاتف مصرياً صحيحاً من 11 رقماً.' });
+
+    try {
+        const now = admin.firestore.Timestamp.now();
+        const snapshot = await subscriptionsCollection.where('phone', '==', phone).get();
+        const activeDocument = snapshot.docs
+            .filter(document => {
+                const data = document.data();
+                return data.status === 'active' &&
+                    data.expiresAt &&
+                    typeof data.expiresAt.toMillis === 'function' &&
+                    data.expiresAt.toMillis() > now.toMillis();
+            })
+            .sort((first, second) =>
+                second.data().expiresAt.toMillis() - first.data().expiresAt.toMillis()
+            )[0];
+        response.set('Cache-Control', 'no-store');
+        if (!activeDocument) return response.status(200).json({ active: false });
+
+        const data = activeDocument.data();
+        return response.status(200).json({
+            active: true,
+            subscription: {
+                planId: data.planId,
+                planTitle: data.planTitle,
+                discountPercent: data.discountPercent,
+                freeShipping: data.freeShipping === true,
+                expiresAt: timestampToIso(data.expiresAt)
+            }
+        });
+    } catch (error) {
+        console.error('VIP subscription check failed:', error);
+        return response.status(503).json({ error: 'تعذر التحقق من الاشتراك حالياً.' });
+    }
+});
+
+app.post('/api/newsletter/subscribe', async (request, response) => {
+    const email = typeof request.body?.email === 'string'
+        ? request.body.email.trim().toLowerCase()
+        : '';
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (email.length > 254 || !emailPattern.test(email)) {
+        return response.status(400).json({ error: 'أدخل عنوان بريد إلكتروني صحيحاً.' });
+    }
+
+    const id = createHash('sha256').update(email).digest('hex');
+    const subscriberRef = newsletterSubscribersCollection.doc(id);
+    try {
+        const created = await firestore.runTransaction(async transaction => {
+            const existing = await transaction.get(subscriberRef);
+            if (existing.exists) return false;
+            transaction.create(subscriberRef, {
+                id,
+                email,
+                source: 'storefront_newsletter',
+                isActive: true,
+                createdAt: admin.firestore.Timestamp.now()
+            });
+            return true;
+        });
+        response.set('Cache-Control', 'no-store');
+        return response.status(created ? 201 : 200).json({
+            success: true,
+            alreadySubscribed: !created,
+            message: created
+                ? 'تم تسجيل بريدك في النشرة البريدية بنجاح.'
+                : 'هذا البريد مسجل بالفعل في النشرة البريدية.'
+        });
+    } catch (error) {
+        console.error('Newsletter subscription could not be saved:', error);
+        return response.status(503).json({ error: 'تعذر تسجيل بريدك حالياً. حاول مرة أخرى لاحقاً.' });
+    }
+});
+
+app.get('/api/admin/newsletter', requireAdmin, async (_request, response) => {
+    try {
+        const snapshot = await newsletterSubscribersCollection.orderBy('createdAt', 'desc').get();
+        const subscribers = snapshot.docs.map(document => {
+            const data = document.data();
+            return {
+                id: document.id,
+                email: data.email,
+                source: data.source,
+                isActive: data.isActive === true,
+                createdAt: timestampToIso(data.createdAt)
+            };
+        });
+        response.set('Cache-Control', 'no-store');
+        return response.status(200).json({ subscribers, totalCount: snapshot.size });
+    } catch (error) {
+        console.error('Admin newsletter subscribers could not be loaded:', error);
+        return response.status(503).json({ error: 'تعذر تحميل مشتركي النشرة البريدية.' });
+    }
+});
+
+app.get('/api/admin/subscriptions', requireAdmin, async (_request, response) => {
+    try {
+        const snapshot = await subscriptionsCollection.get();
+        const now = admin.firestore.Timestamp.now();
+        const expiredDocuments = snapshot.docs.filter(document => {
+            const data = document.data();
+            return data.status === 'active' &&
+                data.expiresAt &&
+                typeof data.expiresAt.toMillis === 'function' &&
+                data.expiresAt.toMillis() <= now.toMillis();
+        });
+        for (let offset = 0; offset < expiredDocuments.length; offset += 450) {
+            const batch = firestore.batch();
+            expiredDocuments.slice(offset, offset + 450).forEach(document => {
+                batch.update(document.ref, { status: 'expired' });
+            });
+            await batch.commit();
+        }
+
+        const subscriptions = snapshot.docs
+            .map(document => serializeSubscription(document, now.toMillis()))
+            .sort((first, second) => Date.parse(second.createdAt || '') - Date.parse(first.createdAt || ''));
+        response.set('Cache-Control', 'no-store');
+        return response.status(200).json({ subscriptions });
+    } catch (error) {
+        console.error('Admin VIP subscriptions query failed:', error);
+        return response.status(503).json({ error: 'تعذر تحميل طلبات الاشتراك.' });
+    }
+});
+
+app.patch('/api/admin/subscriptions/:id', requireAdmin, async (request, response) => {
+    const id = request.params.id;
+    const nextStatus = request.body?.status;
+    if (!id || id.length > 128 || id.includes('/') ||
+        !['active', 'rejected', 'expired'].includes(nextStatus)) {
+        return response.status(400).json({ error: 'معرّف الاشتراك أو الحالة غير صالح.' });
+    }
+
+    try {
+        const subscriptionRef = subscriptionsCollection.doc(id);
+        const result = await firestore.runTransaction(async transaction => {
+            const snapshot = await transaction.get(subscriptionRef);
+            if (!snapshot.exists) return null;
+            const data = snapshot.data();
+            const now = admin.firestore.Timestamp.now();
+            if (nextStatus === 'active') {
+                if (data.status === 'active' &&
+                    data.expiresAt?.toMillis?.() > now.toMillis()) {
+                    return { id, status: 'active', unchanged: true };
+                }
+                const plan = subscriptionPlans[data.planId];
+                if (!plan) throw new Error('Stored VIP subscription plan is invalid.');
+                transaction.update(subscriptionRef, {
+                    planTitle: plan.planTitle,
+                    priceEgp: plan.priceEgp,
+                    discountPercent: plan.discountPercent,
+                    freeShipping: plan.freeShipping,
+                    status: 'active',
+                    activatedAt: now,
+                    expiresAt: admin.firestore.Timestamp.fromMillis(
+                        now.toMillis() + plan.durationDays * 24 * 60 * 60 * 1000
+                    )
+                });
+            } else {
+                transaction.update(subscriptionRef, {
+                    status: nextStatus,
+                    expiresAt: nextStatus === 'expired' || data.status === 'active' ? now : null
+                });
+            }
+            return { id, status: nextStatus };
+        });
+        if (!result) return response.status(404).json({ error: 'طلب الاشتراك غير موجود.' });
+        return response.status(200).json(result);
+    } catch (error) {
+        console.error(`Admin VIP subscription update failed for ${id}:`, error);
+        return response.status(500).json({ error: 'تعذر تحديث حالة الاشتراك.' });
+    }
+});
+
+app.get('/api/auctions', auctionRateLimitMiddleware('list', 90, 60_000), async (_request, response) => {
+    try {
+        const now = Date.now();
+        const snapshot = await auctionsCollection.where('status', 'in', ['active', 'ended', 'claimed']).get();
+        const auctions = snapshot.docs
+            .map(document => serializePublicAuction(document, now))
+            .filter(auction => {
+                if (auction.status === 'active') return true;
+                const endedAt = Date.parse(auction.endsAt || '');
+                return Number.isFinite(endedAt) && endedAt <= now &&
+                    now - endedAt <= 7 * 24 * 60 * 60 * 1000;
+            })
+            .sort((first, second) => {
+                const firstActive = first.status === 'active';
+                const secondActive = second.status === 'active';
+                if (firstActive !== secondActive) return firstActive ? -1 : 1;
+                const firstEnd = Date.parse(first.endsAt || '');
+                const secondEnd = Date.parse(second.endsAt || '');
+                return firstActive ? firstEnd - secondEnd : secondEnd - firstEnd;
+            })
+            .slice(0, 100);
+        response.set('Cache-Control', 'no-store');
+        return response.status(200).json({ auctions });
+    } catch (error) {
+        console.error('Public auctions query failed:', error);
+        return response.status(503).json({ error: 'تعذر تحميل المزادات حالياً.' });
+    }
+});
+
+app.post(
+    '/api/auctions/:id/bid',
+    auctionRateLimitMiddleware('bid', 20, 60_000),
+    async (request, response) => {
+        const id = request.params.id;
+        const bidderName = cleanAdText(request.body?.bidderName, 100);
+        const phone = normalizeEgyptianPhone(request.body?.phone);
+        const bidAmount = Number(request.body?.bidAmount);
+        if (!id || id.length > 128 || id.includes('/') || !bidderName ||
+            bidderName.length < 2 || !phone ||
+            !Number.isSafeInteger(bidAmount) || bidAmount < 1 || bidAmount > 100_000_000) {
+            return response.status(400).json({
+                error: 'أدخل اسماً صحيحاً ورقم هاتف مصرياً ومبلغ مزايدة صحيحاً.'
+            });
+        }
+
+        const auctionRef = auctionsCollection.doc(id);
+        try {
+            const result = await firestore.runTransaction(async transaction => {
+                const snapshot = await transaction.get(auctionRef);
+                if (!snapshot.exists) return { error: 'not-found' };
+
+                const data = snapshot.data();
+                const now = Date.now();
+                const endsAtMillis = getAuctionTimestampMillis(data.endsAt);
+                if (data.status !== 'active') return { error: 'not-active' };
+                if (endsAtMillis === null || now >= endsAtMillis) {
+                    transaction.update(auctionRef, {
+                        status: 'ended',
+                        endedAt: admin.firestore.Timestamp.fromMillis(now)
+                    });
+                    return { error: 'ended' };
+                }
+
+                const currentBidEgp = Number(data.currentBidEgp);
+                const minIncrementEgp = Number(data.minIncrementEgp);
+                const minimumBidEgp = currentBidEgp + minIncrementEgp;
+                if (!Number.isSafeInteger(minimumBidEgp) || bidAmount < minimumBidEgp) {
+                    return { error: 'bid-too-low', minimumBidEgp };
+                }
+
+                const nowTimestamp = admin.firestore.Timestamp.fromMillis(now);
+                const nextEndsAtMillis = endsAtMillis - now <= 2 * 60 * 1000
+                    ? endsAtMillis + 2 * 60 * 1000
+                    : endsAtMillis;
+                const bidsHistory = Array.isArray(data.bidsHistory) ? data.bidsHistory : [];
+                const nextBid = {
+                    maskedName: maskAuctionBidderName(bidderName),
+                    amountEgp: bidAmount,
+                    createdAt: nowTimestamp
+                };
+                const nextData = {
+                    ...data,
+                    currentBidEgp: bidAmount,
+                    highestBidderName: bidderName,
+                    highestBidderPhone: phone,
+                    bidsCount: (Number.isSafeInteger(data.bidsCount) && data.bidsCount >= 0
+                        ? data.bidsCount
+                        : bidsHistory.length) + 1,
+                    bidsHistory: [...bidsHistory, nextBid].slice(-30),
+                    endsAt: admin.firestore.Timestamp.fromMillis(nextEndsAtMillis)
+                };
+                transaction.update(auctionRef, {
+                    currentBidEgp: nextData.currentBidEgp,
+                    highestBidderName: nextData.highestBidderName,
+                    highestBidderPhone: nextData.highestBidderPhone,
+                    bidsCount: nextData.bidsCount,
+                    bidsHistory: nextData.bidsHistory,
+                    endsAt: nextData.endsAt,
+                    updatedAt: nowTimestamp
+                });
+                return { auction: nextData };
+            });
+
+            if (result.error === 'not-found') {
+                return response.status(404).json({ error: 'المزاد غير موجود.' });
+            }
+            if (result.error === 'ended' || result.error === 'not-active') {
+                return response.status(409).json({ error: 'انتهى هذا المزاد أو لم يعد متاحاً للمزايدة.' });
+            }
+            if (result.error === 'bid-too-low') {
+                return response.status(409).json({
+                    error: 'قيمة المزايدة أقل من الحد الأدنى للمزايدة التالية.',
+                    minimumBidEgp: result.minimumBidEgp
+                });
+            }
+            response.set('Cache-Control', 'no-store');
+            return response.status(200).json({
+                success: true,
+                auction: serializePublicAuction({
+                    id,
+                    data: () => result.auction
+                })
+            });
+        } catch (error) {
+            console.error(`Auction bid failed for ${id}:`, error);
+            return response.status(503).json({ error: 'تعذر تسجيل المزايدة حالياً.' });
+        }
+    }
+);
+
+app.post(
+    '/api/auctions/:id/claim',
+    auctionRateLimitMiddleware('claim', 5, 10 * 60_000),
+    async (request, response) => {
+        const id = request.params.id;
+        const phone = normalizeEgyptianPhone(request.body?.phone);
+        const deliveryAddress = cleanAdText(request.body?.deliveryAddress, 500);
+        const paymentMethod = request.body?.paymentMethod;
+        const receiptDataUrl = request.body?.receiptDataUrl;
+        if (!id || id.length > 128 || id.includes('/') || !phone ||
+            !deliveryAddress || deliveryAddress.length < 8 ||
+            !['vodafone_cash', 'instapay'].includes(paymentMethod) ||
+            !isValidAdImageDataUrl(receiptDataUrl)) {
+            return response.status(400).json({
+                error: 'أكمل رقم الهاتف المصري وعنوان التوصيل وطريقة الدفع وارفع إيصالاً صالحاً.'
+            });
+        }
+
+        const auctionRef = auctionsCollection.doc(id);
+        try {
+            const result = await firestore.runTransaction(async transaction => {
+                const snapshot = await transaction.get(auctionRef);
+                if (!snapshot.exists) return { error: 'not-found' };
+
+                const data = snapshot.data();
+                const now = Date.now();
+                const endsAtMillis = getAuctionTimestampMillis(data.endsAt);
+                const hasEnded = data.status === 'ended' ||
+                    (data.status === 'active' && endsAtMillis !== null && endsAtMillis <= now);
+                if (!hasEnded) return { error: 'not-ended' };
+                if (data.status === 'cancelled' || data.status === 'claimed') {
+                    return { error: 'unavailable' };
+                }
+                if (data.highestBidderPhone !== phone) return { error: 'not-winner' };
+                if ((data.winnerClaimStatus || 'unpaid') !== 'unpaid') {
+                    return { error: 'already-claimed' };
+                }
+
+                const nowTimestamp = admin.firestore.Timestamp.fromMillis(now);
+                transaction.update(auctionRef, {
+                    status: 'ended',
+                    winnerClaimStatus: 'pending_verification',
+                    winnerClaimReceiptDataUrl: receiptDataUrl,
+                    winnerClaimPaymentMethod: paymentMethod,
+                    winnerClaimDeliveryAddress: deliveryAddress,
+                    winnerClaimSubmittedAt: nowTimestamp
+                });
+                return { success: true };
+            });
+
+            if (result.error === 'not-found') {
+                return response.status(404).json({ error: 'المزاد غير موجود.' });
+            }
+            if (result.error === 'not-winner') {
+                return response.status(403).json({ error: 'رقم الهاتف لا يطابق الفائز بهذا المزاد.' });
+            }
+            if (result.error === 'not-ended') {
+                return response.status(409).json({ error: 'لا يمكن استلام الجائزة قبل انتهاء المزاد.' });
+            }
+            if (result.error === 'unavailable' || result.error === 'already-claimed') {
+                return response.status(409).json({ error: 'تم إغلاق استلام هذه الجائزة أو إرسال طلبها مسبقاً.' });
+            }
+            response.set('Cache-Control', 'no-store');
+            return response.status(200).json({
+                success: true,
+                message: 'تم إرسال بيانات الاستلام والإيصال لمراجعة إدارة المتجر.'
+            });
+        } catch (error) {
+            console.error(`Auction claim failed for ${id}:`, error);
+            return response.status(503).json({ error: 'تعذر إرسال بيانات استلام الجائزة حالياً.' });
+        }
+    }
+);
+
+app.get('/api/admin/auctions', requireAdmin, async (_request, response) => {
+    try {
+        let snapshot = await auctionsCollection.get();
+        const now = admin.firestore.Timestamp.now();
+        const expiredAuctions = snapshot.docs.filter(document => {
+            const data = document.data();
+            return data.status === 'active' &&
+                getAuctionTimestampMillis(data.endsAt) !== null &&
+                getAuctionTimestampMillis(data.endsAt) <= now.toMillis();
+        });
+        for (let offset = 0; offset < expiredAuctions.length; offset += 450) {
+            const batch = firestore.batch();
+            expiredAuctions.slice(offset, offset + 450).forEach(document => {
+                batch.update(document.ref, { status: 'ended', endedAt: now });
+            });
+            await batch.commit();
+        }
+        if (expiredAuctions.length) snapshot = await auctionsCollection.get();
+
+        const auctions = snapshot.docs
+            .map(serializeAdminAuction)
+            .sort((first, second) =>
+                Date.parse(second.createdAt || '') - Date.parse(first.createdAt || '')
+            );
+        response.set('Cache-Control', 'no-store');
+        return response.status(200).json({ auctions });
+    } catch (error) {
+        console.error('Admin auctions query failed:', error);
+        return response.status(503).json({ error: 'تعذر تحميل بيانات المزادات.' });
+    }
+});
+
+app.post('/api/admin/auctions', requireAdmin, async (request, response) => {
+    const fields = getAuctionCreateFields(request.body);
+    if (!fields) {
+        return response.status(400).json({
+            error: 'راجع بيانات المزاد والصورة والسعر ومدة الانتهاء.'
+        });
+    }
+
+    const id = randomUUID();
+    const now = admin.firestore.Timestamp.now();
+    const auction = {
+        id,
+        ...fields,
+        highestBidderName: '',
+        highestBidderPhone: '',
+        bidsCount: 0,
+        bidsHistory: [],
+        status: 'active',
+        winnerClaimReceiptDataUrl: '',
+        winnerClaimStatus: 'unpaid',
+        createdAt: now
+    };
+    try {
+        await auctionsCollection.doc(id).create(auction);
+        return response.status(201).json({ auction: serializeAdminAuction({
+            id,
+            data: () => auction
+        }) });
+    } catch (error) {
+        console.error('Admin auction creation failed:', error);
+        return response.status(503).json({ error: 'تعذر إنشاء المزاد حالياً.' });
+    }
+});
+
+app.patch('/api/admin/auctions/:id', requireAdmin, async (request, response) => {
+    const id = request.params.id;
+    const action = request.body?.action;
+    if (!id || id.length > 128 || id.includes('/') ||
+        !['end', 'paid', 'cancel'].includes(action)) {
+        return response.status(400).json({ error: 'معرّف المزاد أو الإجراء غير صالح.' });
+    }
+
+    const auctionRef = auctionsCollection.doc(id);
+    try {
+        const result = await firestore.runTransaction(async transaction => {
+            const snapshot = await transaction.get(auctionRef);
+            if (!snapshot.exists) return { error: 'not-found' };
+
+            const data = snapshot.data();
+            const now = admin.firestore.Timestamp.now();
+            if (action === 'end') {
+                if (data.status === 'ended') return { unchanged: true };
+                if (data.status !== 'active') return { error: 'not-active' };
+                transaction.update(auctionRef, {
+                    status: 'ended',
+                    endsAt: now,
+                    endedAt: now
+                });
+            } else if (action === 'cancel') {
+                if (data.status === 'cancelled') return { unchanged: true };
+                if (!['active', 'ended'].includes(data.status)) return { error: 'cannot-cancel' };
+                if (data.winnerClaimStatus === 'pending_verification') {
+                    return { error: 'claim-pending' };
+                }
+                transaction.update(auctionRef, {
+                    status: 'cancelled',
+                    cancelledAt: now
+                });
+            } else {
+                const endsAtMillis = getAuctionTimestampMillis(data.endsAt);
+                const hasEnded = data.status === 'ended' ||
+                    (data.status === 'active' && endsAtMillis !== null && endsAtMillis <= now.toMillis());
+                if (!hasEnded) return { error: 'not-ended' };
+                if ((data.winnerClaimStatus || 'unpaid') !== 'pending_verification') {
+                    return { error: 'claim-not-pending' };
+                }
+                transaction.update(auctionRef, {
+                    status: 'claimed',
+                    winnerClaimStatus: 'paid',
+                    winnerClaimPaidAt: now
+                });
+            }
+            return { success: true };
+        });
+
+        if (result.error === 'not-found') {
+            return response.status(404).json({ error: 'المزاد غير موجود.' });
+        }
+        if (result.error === 'not-active') {
+            return response.status(409).json({ error: 'لا يمكن إنهاء مزاد غير نشط.' });
+        }
+        if (result.error === 'cannot-cancel') {
+            return response.status(409).json({ error: 'لا يمكن إلغاء مزاد تم تسليمه للفائز.' });
+        }
+        if (result.error === 'claim-pending') {
+            return response.status(409).json({ error: 'راجع إيصال الفائز المعلّق قبل إلغاء المزاد.' });
+        }
+        if (result.error === 'not-ended') {
+            return response.status(409).json({ error: 'لا يمكن اعتماد الدفع قبل انتهاء المزاد.' });
+        }
+        if (result.error === 'claim-not-pending') {
+            return response.status(409).json({ error: 'لا يوجد إيصال فائز بانتظار التحقق.' });
+        }
+        response.set('Cache-Control', 'no-store');
+        return response.status(200).json({
+            success: true,
+            auction: serializeAdminAuction(await auctionRef.get())
+        });
+    } catch (error) {
+        console.error(`Admin auction update failed for ${id}:`, error);
+        return response.status(503).json({ error: 'تعذر تحديث حالة المزاد.' });
+    }
+});
+
+app.delete('/api/admin/auctions/:id', requireAdmin, async (request, response) => {
+    const id = request.params.id;
+    if (!id || id.length > 128 || id.includes('/')) {
+        return response.status(400).json({ error: 'معرّف المزاد غير صالح.' });
+    }
+    try {
+        const auctionRef = auctionsCollection.doc(id);
+        const snapshot = await auctionRef.get();
+        if (!snapshot.exists) return response.status(404).json({ error: 'المزاد غير موجود.' });
+        await auctionRef.delete();
+        return response.status(200).json({ success: true, id });
+    } catch (error) {
+        console.error(`Admin auction deletion failed for ${id}:`, error);
+        return response.status(503).json({ error: 'تعذر حذف المزاد حالياً.' });
+    }
+});
+
+app.get('/r/:id', async (request, response) => {
+    const id = request.params.id;
+    if (!id || id.length > 128 || id.includes('/')) {
+        return response.status(400).send('رابط الإحالة غير صالح.');
+    }
+
+    try {
+        const referralRef = referralLinksCollection.doc(id);
+        const result = await firestore.runTransaction(async transaction => {
+            const snapshot = await transaction.get(referralRef);
+            if (!snapshot.exists) return { status: 'missing' };
+            const referral = snapshot.data();
+            if (referral.isActive !== true) return { status: 'inactive' };
+            const targetUrl = getSafeReferralTargetUrl(referral.targetUrl);
+            if (!targetUrl) return { status: 'invalid-target' };
+            transaction.update(referralRef, {
+                clicksCount: admin.firestore.FieldValue.increment(1)
+            });
+            return { status: 'redirect', targetUrl };
+        });
+
+        response.set('Cache-Control', 'no-store');
+        response.set('Referrer-Policy', 'no-referrer');
+        if (result.status === 'missing') return response.status(404).send('رابط الإحالة غير موجود.');
+        if (result.status === 'inactive') return response.status(410).send('رابط الإحالة غير نشط.');
+        if (result.status !== 'redirect') {
+            console.error(`Referral link ${id} has an invalid target URL.`);
+            return response.status(410).send('رابط الإحالة غير متاح.');
+        }
+        return response.redirect(302, result.targetUrl);
+    } catch (error) {
+        console.error(`Referral redirect failed for ${id}:`, error);
+        return response.status(503).send('تعذر فتح رابط الإحالة حالياً.');
+    }
+});
+
+app.get('/api/referrals', async (_request, response) => {
+    try {
+        const snapshot = await referralLinksCollection.where('isActive', '==', true).get();
+        const referrals = snapshot.docs
+            .map(serializeReferralLink)
+            .filter(referral => {
+                const validTarget = getSafeReferralTargetUrl(referral.targetUrl);
+                const validImage = !referral.imageUrl || isSafeAdImageUrl(referral.imageUrl);
+                return Boolean(validTarget && validImage);
+            })
+            .sort((first, second) =>
+                Date.parse(second.createdAt || '') - Date.parse(first.createdAt || '')
+            )
+            .map(referral => ({
+                id: referral.id,
+                title: referral.title,
+                partnerName: referral.partnerName,
+                description: referral.description,
+                imageUrl: referral.imageUrl,
+                commissionLabel: referral.commissionLabel,
+                createdAt: referral.createdAt,
+                href: `/r/${encodeURIComponent(referral.id)}`
+            }));
+        response.set('Cache-Control', 'no-store');
+        return response.status(200).json({ referrals });
+    } catch (error) {
+        console.error('Active referral links query failed:', error);
+        return response.status(503).json({ error: 'تعذر تحميل روابط الشركاء حالياً.' });
+    }
+});
+
+app.get('/api/admin/referrals', requireAdmin, async (_request, response) => {
+    try {
+        const snapshot = await referralLinksCollection.get();
+        const referrals = snapshot.docs
+            .map(serializeReferralLink)
+            .sort((first, second) =>
+                Date.parse(second.createdAt || '') - Date.parse(first.createdAt || '')
+            );
+        const totalClicks = referrals.reduce((total, referral) => total + referral.clicksCount, 0);
+        response.set('Cache-Control', 'no-store');
+        return response.status(200).json({
+            referrals,
+            stats: {
+                totalLinks: referrals.length,
+                activeLinks: referrals.filter(referral => referral.isActive).length,
+                totalClicks
+            }
+        });
+    } catch (error) {
+        console.error('Admin referral links query failed:', error);
+        return response.status(503).json({ error: 'تعذر تحميل روابط الإحالة.' });
+    }
+});
+
+app.post('/api/admin/referrals', requireAdmin, async (request, response) => {
+    const fields = getReferralLinkFields(request.body);
+    if (!fields) {
+        return response.status(400).json({ error: 'راجع العنوان واسم الشريك والوصف والصورة ورابط الوجهة.' });
+    }
+
+    const id = randomUUID();
+    const referral = {
+        id,
+        ...fields,
+        commissionLabel: fields.commissionLabel || 'رابط مميز',
+        estimatedEarningPerClickOrSale: fields.estimatedEarningPerClickOrSale || '',
+        clicksCount: 0,
+        createdAt: admin.firestore.Timestamp.now()
+    };
+    try {
+        await referralLinksCollection.doc(id).create(referral);
+        return response.status(201).json({
+            referral: {
+                ...referral,
+                createdAt: timestampToIso(referral.createdAt)
+            }
+        });
+    } catch (error) {
+        console.error('Admin referral link creation failed:', error);
+        return response.status(503).json({ error: 'تعذر حفظ رابط الإحالة حالياً.' });
+    }
+});
+
+app.patch('/api/admin/referrals/:id', requireAdmin, async (request, response) => {
+    const id = request.params.id;
+    if (!id || id.length > 128 || id.includes('/')) {
+        return response.status(400).json({ error: 'معرّف رابط الإحالة غير صالح.' });
+    }
+    const fields = getReferralLinkFields(request.body, true);
+    if (!fields) {
+        return response.status(400).json({ error: 'أرسل حالة أو بيانات إحالة صالحة للتحديث.' });
+    }
+
+    try {
+        const referralRef = referralLinksCollection.doc(id);
+        const snapshot = await referralRef.get();
+        if (!snapshot.exists) return response.status(404).json({ error: 'رابط الإحالة غير موجود.' });
+        await referralRef.update(fields);
+        const updatedSnapshot = await referralRef.get();
+        return response.status(200).json({ referral: serializeReferralLink(updatedSnapshot) });
+    } catch (error) {
+        console.error(`Admin referral link update failed for ${id}:`, error);
+        return response.status(503).json({ error: 'تعذر تحديث رابط الإحالة.' });
+    }
+});
+
+app.delete('/api/admin/referrals/:id', requireAdmin, async (request, response) => {
+    const id = request.params.id;
+    if (!id || id.length > 128 || id.includes('/')) {
+        return response.status(400).json({ error: 'معرّف رابط الإحالة غير صالح.' });
+    }
+    try {
+        const referralRef = referralLinksCollection.doc(id);
+        const snapshot = await referralRef.get();
+        if (!snapshot.exists) return response.status(404).json({ error: 'رابط الإحالة غير موجود.' });
+        await referralRef.delete();
+        return response.status(200).json({ success: true, id });
+    } catch (error) {
+        console.error(`Admin referral link deletion failed for ${id}:`, error);
+        return response.status(503).json({ error: 'تعذر حذف رابط الإحالة.' });
+    }
 });
 
 app.post(

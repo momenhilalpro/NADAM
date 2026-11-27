@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#030712">
-    <title>صقر العرب | مملكة الإلكترونيات والتقنية</title>
+    <meta name="theme-color" content="#f8fafc">
+    <title>متجر الندم | مملكة الإلكترونيات والتقنية</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @keyframes falcon-bounce {
@@ -12,8 +12,8 @@
             50% { transform: translateY(-10px) scale(1.025); }
         }
         @keyframes falcon-pulse {
-            0%, 100% { box-shadow: 0 0 32px rgba(245, 158, 11, .2), 0 0 0 5px rgba(245, 158, 11, .08); }
-            50% { box-shadow: 0 0 62px rgba(245, 158, 11, .42), 0 0 0 10px rgba(245, 158, 11, .13); }
+            0%, 100% { box-shadow: 0 0 32px rgba(30, 58, 138, .12), 0 0 0 5px rgba(30, 58, 138, .05); }
+            50% { box-shadow: 0 0 62px rgba(30, 58, 138, .24), 0 0 0 10px rgba(30, 58, 138, .08); }
         }
         @keyframes loading-progress {
             from { width: 0; }
@@ -39,16 +39,16 @@
         }
     </style>
 </head>
-<body class="min-h-screen overflow-hidden bg-gray-950 font-sans text-amber-400">
-    <!-- شاشة الدخول الترحيبية بمتجر صقر العرب -->
-    <main id="splashScreen" class="relative flex min-h-screen items-center justify-center overflow-hidden bg-gray-950 px-5 text-center opacity-100 transition-opacity duration-500">
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(245,158,11,0.12),transparent_60%)]" aria-hidden="true"></div>
-        <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-amber-500/10" aria-hidden="true"></div>
-        <div class="absolute -bottom-32 -left-20 h-96 w-96 rounded-full border border-amber-500/10" aria-hidden="true"></div>
+<body class="min-h-screen overflow-hidden bg-slate-50 font-sans text-slate-900">
+    <!-- شاشة الدخول الترحيبية بمتجر الندم -->
+    <main id="splashScreen" class="relative flex min-h-screen items-center justify-center overflow-hidden bg-slate-50 px-5 text-center opacity-100 transition-opacity duration-500">
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(30,58,138,0.08),transparent_60%)]" aria-hidden="true"></div>
+        <div class="absolute -right-24 -top-24 h-72 w-72 rounded-full border border-blue-800/10" aria-hidden="true"></div>
+        <div class="absolute -bottom-32 -left-20 h-96 w-96 rounded-full border border-blue-800/10" aria-hidden="true"></div>
 
         <!-- صورة الصقر مع تأثيرات الحركة والإضاءة -->
         <div class="relative z-10 mx-auto w-full max-w-3xl">
-            <div class="falcon-frame mx-auto mb-9 flex h-60 w-60 items-center justify-center overflow-hidden rounded-full border-4 border-amber-500 bg-gray-900 ring-4 ring-amber-500/15 sm:h-80 sm:w-80">
+            <div class="falcon-frame mx-auto mb-9 flex h-60 w-60 items-center justify-center overflow-hidden rounded-full border-4 border-blue-800 bg-white ring-4 ring-blue-800/10 sm:h-80 sm:w-80">
                 <img
                     src="https://images.unsplash.com/photo-1611689342806-0863700ce1e4?w=800&amp;q=85"
                     alt="صقر يحلق في السماء"
@@ -56,29 +56,29 @@
                     fetchpriority="high"
                     onerror="this.hidden = true; document.getElementById('falconImageFallback').classList.remove('hidden')"
                 >
-                <div id="falconImageFallback" class="hidden flex h-full w-full items-center justify-center bg-gradient-to-br from-gray-900 via-gray-950 to-amber-950/40" aria-hidden="true">
-                    <svg class="h-40 w-64 text-amber-400/80 sm:h-52 sm:w-80" viewBox="0 0 240 120" fill="currentColor">
+                <div id="falconImageFallback" class="hidden flex h-full w-full items-center justify-center bg-gradient-to-br from-slate-100 via-white to-blue-50" aria-hidden="true">
+                    <svg class="h-40 w-64 text-blue-900/80 sm:h-52 sm:w-80" viewBox="0 0 240 120" fill="currentColor">
                         <path d="M120 66C98 59 77 36 39 28c17 23 34 39 55 49-27-1-52 8-78 27 38-9 68-7 94 4l10-8 10 8c26-11 56-13 94-4-26-19-51-28-78-27 21-10 38-26 55-49-38 8-59 31-81 38Z"/>
                     </svg>
                 </div>
             </div>
 
             <!-- اسم المتجر ورسالة التحميل -->
-            <h1 class="text-4xl font-black tracking-tight text-amber-400 sm:text-6xl">صقر العرب</h1>
-            <p class="mt-4 text-base font-semibold text-amber-100 sm:text-xl">مملكة الإلكترونيات والتقنية - جارٍ التحميل...</p>
+            <h1 class="text-4xl font-black tracking-tight text-blue-900 sm:text-6xl">متجر الندم</h1>
+            <p class="mt-4 text-base font-semibold text-slate-600 sm:text-xl">مملكة الإلكترونيات والتقنية - جارٍ التحميل...</p>
 
             <!-- نبذة تسويقية عن تجربة التسوق -->
-            <div class="mx-auto mt-6 max-w-2xl rounded-2xl border border-amber-500/25 bg-white/[0.03] px-5 py-4 shadow-[0_12px_40px_rgba(0,0,0,.2)] sm:px-8">
-                <p class="text-sm leading-8 text-amber-100/90 sm:text-base">حيث تلتقي أصالة القمة بقوة التكنولوجيا الحديثة. انطلق معنا في رحلة استثنائية لأحدث الأجهزة، العروض الحصرية، والتقنية التي تستحقها.</p>
+            <div class="mx-auto mt-6 max-w-2xl rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-[0_12px_40px_rgba(15,23,42,.08)] sm:px-8">
+                <p class="text-sm leading-8 text-slate-600 sm:text-base">حيث تلتقي أصالة القمة بقوة التكنولوجيا الحديثة. انطلق معنا في رحلة استثنائية لأحدث الأجهزة، العروض الحصرية، والتقنية التي تستحقها.</p>
             </div>
 
             <!-- مؤشر تقدم التحميل -->
-            <div class="mx-auto mt-8 h-1.5 w-56 overflow-hidden rounded-full border border-amber-500/30 bg-white/5 sm:w-72" role="progressbar" aria-label="جارٍ تحميل المتجر">
-                <div class="loading-progress h-full rounded-full bg-amber-400 shadow-[0_0_16px_rgba(245,158,11,.7)]"></div>
+            <div class="mx-auto mt-8 h-1.5 w-56 overflow-hidden rounded-full border border-blue-900/20 bg-blue-50 sm:w-72" role="progressbar" aria-label="جارٍ تحميل المتجر">
+                <div class="loading-progress h-full rounded-full bg-blue-800 shadow-[0_0_16px_rgba(30,58,138,.35)]"></div>
             </div>
 
             <!-- عداد الثواني المتبقية قبل الانتقال إلى المتجر -->
-            <p id="countdownMessage" class="mt-4 text-xs text-amber-100/70" aria-live="polite" aria-atomic="true">جاري فتح بوابة المتجر خلال 5 ثوانٍ...</p>
+            <p id="countdownMessage" class="mt-4 text-xs text-slate-500" aria-live="polite" aria-atomic="true">جاري فتح بوابة المتجر خلال 5 ثوانٍ...</p>
         </div>
 
         <!-- صوت التنبيه الترحيبي -->

@@ -4,17 +4,32 @@ export default {
   theme: {
     extend: {
       colors: {
+        white: '#FFFFFF',
+        black: '#0F172A',
         amazon: {
-          navy: '#131921',
-          lightNavy: '#232F3E',
-          yellow: '#FEBD69',
-          orange: '#FF9900',
-          orangeHover: '#E68A00',
-          lightBg: '#EAEDED',
-          grayText: '#565959',
-          blueLink: '#007185',
-          redDeal: '#CC0C39',
-          greenStock: '#007600'
+          navy: '#1E3A8A',
+          lightNavy: '#1E3A8A',
+          yellow: '#1E3A8A',
+          orange: '#1D4ED8',
+          orangeHover: '#1E40AF',
+          lightBg: '#F8FAFC',
+          grayText: '#475569',
+          blueLink: '#1D4ED8',
+          redDeal: '#B91C1C',
+          greenStock: '#15803D'
+        },
+        emerald: {
+          50: '#EFF6FF',
+          100: '#DBEAFE',
+          200: '#BFDBFE',
+          300: '#1D4ED8',
+          400: '#1E3A8A',
+          500: '#1E3A8A',
+          600: '#1D4ED8',
+          700: '#1E40AF',
+          800: '#1E3A8A',
+          900: '#1E3A8A',
+          950: '#172554'
         }
       },
       fontFamily: {
