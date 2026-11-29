@@ -1,22 +1,24 @@
-@import "tailwindcss";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
-  --bg-app: #f8fafc;
+  --bg-app: #eaeded;
   --bg-card: #ffffff;
   --bg-glass: rgba(255, 255, 255, 0.94);
-  --accent-primary: #1e3a8a;
-  --accent-primary-hover: #1d4ed8;
-  --accent-primary-soft: #eff6ff;
-  --accent-primary-tint: #dbeafe;
-  --accent-gold: var(--accent-primary);
-  --accent-gold-light: var(--accent-primary-hover);
-  --accent-gold-hover: #1e40af;
-  --glow-gold: rgba(30, 58, 138, 0.16);
-  --accent-emerald: var(--accent-primary);
-  --accent-emerald-hover: var(--accent-primary-hover);
-  --glow-emerald: var(--glow-gold);
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
+  --accent-primary: #232f3e;
+  --accent-primary-hover: #131921;
+  --accent-primary-soft: #f3f3f3;
+  --accent-primary-tint: #ffd8a8;
+  --accent-gold: #ff9900;
+  --accent-gold-light: #ffa41c;
+  --accent-gold-hover: #fa8900;
+  --glow-gold: rgba(255, 153, 0, 0.18);
+  --accent-emerald: #067d62;
+  --accent-emerald-hover: #046c55;
+  --glow-emerald: rgba(6, 125, 98, 0.16);
+  --text-primary: #0f1111;
+  --text-secondary: #565959;
   --text-muted: #64748b;
   --status-danger: #b91c1c;
   --status-danger-soft: #fef2f2;
@@ -64,9 +66,9 @@ body {
 }
 
 .store-brand-mark {
-  border-color: rgba(30, 58, 138, 0.2) !important;
+  border-color: rgba(35, 47, 62, 0.2) !important;
   background: var(--accent-primary-soft) !important;
-  box-shadow: 0 0 24px rgba(30, 58, 138, 0.12) !important;
+  box-shadow: 0 0 24px rgba(35, 47, 62, 0.12) !important;
 }
 
 .store-brand-title {
@@ -78,7 +80,7 @@ body {
 }
 
 .store-search-row {
-  border-bottom-color: rgba(30, 58, 138, 0.18) !important;
+  border-bottom-color: rgba(35, 47, 62, 0.18) !important;
   background: var(--bg-card) !important;
   color: #d7dfeb !important;
   box-shadow: none !important;
@@ -96,13 +98,13 @@ body {
 }
 
 .store-search-row > div > div:focus-within {
-  border-color: #1E3A8A !important;
-  box-shadow: 0 0 0 4px rgba(217, 150, 53, 0.12) !important;
+  border-color: #232F3E !important;
+  box-shadow: 0 0 0 4px rgba(255, 153, 0, 0.12) !important;
 }
 
 .store-category-nav {
   border-top-color: rgba(255, 255, 255, 0.08) !important;
-  border-bottom: 1px solid rgba(30, 58, 138, 0.16);
+  border-bottom: 1px solid rgba(35, 47, 62, 0.16);
   background: var(--bg-card) !important;
   color: #c4cfdd !important;
   box-shadow: none !important;
@@ -115,13 +117,13 @@ body {
 .store-category-nav button:hover,
 .store-category-nav button:focus-visible,
 .store-category-nav button.text-amazon-yellow {
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 .store-category-nav #megaMenuButton {
-  border: 1px solid rgba(30, 58, 138, 0.24);
+  border: 1px solid rgba(35, 47, 62, 0.24);
   background: rgba(255, 255, 255, 0.06);
-  color: #1D4ED8;
+  color: #FF9900;
 }
 
 .store-main {
@@ -153,7 +155,7 @@ body {
   padding: clamp(1.5rem, 4vw, 3.75rem);
   overflow: hidden;
   isolation: isolate;
-  border: 1px solid rgba(30, 58, 138, 0.2);
+  border: 1px solid rgba(35, 47, 62, 0.2);
   border-radius: 28px;
   background:
     var(--bg-card);
@@ -164,7 +166,7 @@ body {
 .store-home-hero::after {
   position: absolute;
   z-index: -1;
-  border: 1px solid rgba(30, 58, 138, 0.12);
+  border: 1px solid rgba(35, 47, 62, 0.12);
   border-radius: 50%;
   content: "";
   pointer-events: none;
@@ -211,9 +213,9 @@ body {
 }
 
 .store-home-hero-label {
-  border-color: rgba(30, 58, 138, 0.28);
-  background: rgba(30, 58, 138, 0.09);
-  color: #1D4ED8;
+  border-color: rgba(35, 47, 62, 0.28);
+  background: rgba(35, 47, 62, 0.09);
+  color: #FF9900;
 }
 
 .store-home-hero-title {
@@ -227,7 +229,7 @@ body {
 }
 
 .store-home-hero-title span {
-  color: #1E3A8A;
+  color: #232F3E;
 }
 
 .store-home-hero-description {
@@ -260,13 +262,13 @@ body {
 }
 
 .store-home-primary {
-  background: linear-gradient(135deg, #1E3A8A, #1D4ED8);
-  color: #172338;
-  box-shadow: 0 8px 20px rgba(226, 164, 71, 0.2);
+  background: linear-gradient(135deg, #232F3E, #FF9900);
+  color: #111111;
+  box-shadow: 0 8px 20px rgba(255, 153, 0, 0.2);
 }
 
 .store-home-primary:hover {
-  background: #1E3A8A;
+  background: #232F3E;
   transform: translateY(-2px);
 }
 
@@ -277,8 +279,8 @@ body {
 }
 
 .store-home-secondary:hover {
-  border-color: rgba(30, 58, 138, 0.5);
-  background: rgba(30, 58, 138, 0.1);
+  border-color: rgba(35, 47, 62, 0.5);
+  background: rgba(35, 47, 62, 0.1);
   transform: translateY(-2px);
 }
 
@@ -291,13 +293,13 @@ body {
 }
 
 #page-home .login-promo-icon {
-  background: rgba(30, 58, 138, 0.14) !important;
-  color: #1E3A8A !important;
+  background: rgba(35, 47, 62, 0.14) !important;
+  color: #232F3E !important;
   animation: none !important;
 }
 
 #page-home .login-promo-cta {
-  background: #1E3A8A !important;
+  background: #232F3E !important;
 }
 
 .store-home-trust-row {
@@ -317,7 +319,7 @@ body {
 }
 
 .store-home-trust-row i {
-  color: #1E3A8A;
+  color: #232F3E;
 }
 
 .store-home-hero-art {
@@ -333,10 +335,10 @@ body {
   width: min(96%, 370px);
   aspect-ratio: 1;
   place-items: center;
-  border: 1px solid rgba(30, 58, 138, 0.2);
+  border: 1px solid rgba(35, 47, 62, 0.2);
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(30, 58, 138, 0.1), rgba(255, 255, 255, 0.018) 58%, transparent 59%);
-  box-shadow: inset 0 0 48px rgba(30, 58, 138, 0.05), 0 0 80px rgba(8, 15, 26, 0.18);
+  background: radial-gradient(circle, rgba(35, 47, 62, 0.1), rgba(255, 255, 255, 0.018) 58%, transparent 59%);
+  box-shadow: inset 0 0 48px rgba(35, 47, 62, 0.05), 0 0 80px rgba(8, 15, 26, 0.18);
   animation: store-orbit-breathe 8s ease-in-out infinite;
 }
 
@@ -354,7 +356,7 @@ body {
   border: 1px solid rgba(255, 255, 255, 0.68);
   border-radius: 20px;
   background: #f8fafc;
-  box-shadow: 0 24px 60px rgba(2, 8, 20, 0.32), 0 0 0 1px rgba(30, 58, 138, 0.15);
+  box-shadow: 0 24px 60px rgba(2, 8, 20, 0.32), 0 0 0 1px rgba(35, 47, 62, 0.15);
   animation: store-showcase-float 7s ease-in-out infinite;
   will-change: transform;
 }
@@ -391,7 +393,7 @@ body {
 }
 
 .store-home-showcase-card-main span i {
-  color: #1E3A8A;
+  color: #232F3E;
 }
 
 .store-home-showcase-card-phone {
@@ -433,8 +435,8 @@ body {
   height: 36px;
   place-items: center;
   border-radius: 11px;
-  background: rgba(30, 58, 138, 0.13);
-  color: #1E3A8A;
+  background: rgba(35, 47, 62, 0.13);
+  color: #232F3E;
   font-size: 1rem;
 }
 
@@ -462,9 +464,9 @@ body {
 }
 
 #storeAiAssistant > button {
-  border-color: rgba(30, 58, 138, 0.82);
+  border-color: rgba(35, 47, 62, 0.82);
   background: var(--bg-card);
-  box-shadow: 0 12px 32px rgba(4, 10, 19, 0.28), 0 0 0 4px rgba(30, 58, 138, 0.12);
+  box-shadow: 0 12px 32px rgba(4, 10, 19, 0.28), 0 0 0 4px rgba(35, 47, 62, 0.12);
 }
 
 #storeAiAssistant > button:hover {
@@ -474,7 +476,7 @@ body {
 #aiChatWindow {
   right: 1rem !important;
   left: auto !important;
-  border-color: rgba(30, 58, 138, 0.36) !important;
+  border-color: rgba(35, 47, 62, 0.36) !important;
   border-radius: 20px !important;
   box-shadow: 0 24px 64px rgba(4, 10, 19, 0.24) !important;
 }
@@ -517,13 +519,13 @@ body {
 }
 
 #aiRecommendationsGrid article p {
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 #aiRecommendationsGrid article span {
   border-color: #f0dfc0 !important;
   background: #fbf5e9 !important;
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 .promo-grid-shell h2 {
@@ -539,7 +541,7 @@ body {
 }
 
 .promo-grid-shell > div:first-child > div > span {
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 .promo-grid .promo-card {
@@ -549,7 +551,7 @@ body {
 }
 
 .promo-grid .promo-card span {
-  background: #1D4ED8 !important;
+  background: #FF9900 !important;
   color: #142238 !important;
 }
 
@@ -567,7 +569,7 @@ body {
 }
 
 .store-deal-heading {
-  border-bottom: 2px solid rgba(30, 58, 138, 0.65);
+  border-bottom: 2px solid rgba(35, 47, 62, 0.65);
   background: var(--bg-card) !important;
 }
 
@@ -588,7 +590,7 @@ body {
 #page-home > .grid-cols-2 > .home-category-card:hover,
 #page-home > .grid-cols-2 > .home-category-card:focus-visible {
   transform: translateY(-3px);
-  border-color: rgba(217, 150, 53, 0.55) !important;
+  border-color: rgba(255, 153, 0, 0.55) !important;
   box-shadow: 0 12px 24px rgba(20, 34, 56, 0.09);
 }
 
@@ -600,7 +602,7 @@ body {
   place-items: center;
   border-radius: 13px;
   background: #fbf3e5;
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 #homeFeaturedGrid .premium-product-card,
@@ -614,7 +616,7 @@ body {
 
 #homeFeaturedGrid .premium-product-card:hover,
 #productsGrid .premium-product-card:hover {
-  border-color: rgba(217, 150, 53, 0.58);
+  border-color: rgba(255, 153, 0, 0.58);
   box-shadow: 0 18px 34px rgba(20, 34, 56, 0.13);
   transform: translateY(-4px);
 }
@@ -646,7 +648,7 @@ body {
 
 #productsGrid .catalog-product-card:hover {
   transform: translateY(-4px);
-  border-color: rgba(217, 150, 53, 0.55);
+  border-color: rgba(255, 153, 0, 0.55);
   box-shadow: 0 18px 34px rgba(20, 34, 56, 0.12);
 }
 
@@ -698,7 +700,7 @@ body {
   padding: 0.4rem 0.7rem;
   border: 1px solid #f0dfc0;
   background: rgba(255, 255, 255, 0.88);
-  color: #1D4ED8;
+  color: #FF9900;
   backdrop-filter: blur(8px);
 }
 
@@ -731,7 +733,7 @@ body {
 }
 
 #productsGrid .catalog-product-title:hover {
-  color: #1D4ED8;
+  color: #FF9900;
 }
 
 #productsGrid .catalog-product-specs {
@@ -758,7 +760,7 @@ body {
 }
 
 #productsGrid .catalog-product-price {
-  color: #1D4ED8;
+  color: #FF9900;
   font-size: 1.15rem;
   font-weight: 900;
 }
@@ -818,13 +820,13 @@ body {
 
 #productsGrid .catalog-product-actions .catalog-add-to-cart {
   grid-column: 1 / -1;
-  border: 1px solid #1E3A8A;
-  background: #1E3A8A;
-  color: #172338;
+  border: 1px solid #232F3E;
+  background: #232F3E;
+  color: #111111;
 }
 
 #productsGrid .catalog-product-actions .catalog-add-to-cart:hover {
-  background: #1E3A8A;
+  background: #232F3E;
 }
 
 #productsGrid .catalog-product-actions .catalog-add-to-cart:disabled {
@@ -839,9 +841,9 @@ body {
 }
 
 #productsGrid .catalog-product-actions .catalog-secondary-action:hover {
-  border-color: #1E3A8A;
+  border-color: #232F3E;
   background: #fffaf0;
-  color: #1D4ED8;
+  color: #FF9900;
 }
 
 #page-catalog.smartphones-page {
@@ -852,7 +854,7 @@ body {
 }
 
 #page-catalog .smartphones-banner {
-  border-color: rgba(30, 58, 138, 0.26);
+  border-color: rgba(35, 47, 62, 0.26);
   border-radius: 22px;
   background:
     var(--bg-card);
@@ -894,7 +896,7 @@ body {
 }
 
 #page-catalog .catalog-layout > div:first-child label:hover {
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 #page-catalog .catalog-layout > div:last-child > div:last-child button {
@@ -904,9 +906,9 @@ body {
 }
 
 #page-catalog .catalog-layout > div:last-child > div:last-child #btnNextPage {
-  border-color: #1E3A8A;
-  background: #1E3A8A;
-  color: #172338;
+  border-color: #232F3E;
+  background: #232F3E;
+  color: #111111;
 }
 
 @media (max-width: 767px) {
@@ -1006,8 +1008,8 @@ body {
   color: #f1f4f9 !important;
   background-color: var(--bg-card) !important;
   background-image:
-    radial-gradient(ellipse at 12% 8%, rgba(30, 58, 138, 0.09), transparent 34rem),
-    radial-gradient(ellipse at 88% 26%, rgba(29, 78, 216, 0.12), transparent 38rem),
+    radial-gradient(ellipse at 12% 8%, rgba(35, 47, 62, 0.09), transparent 34rem),
+    radial-gradient(ellipse at 88% 26%, rgba(255, 153, 0, 0.12), transparent 38rem),
     radial-gradient(ellipse at 50% 80%, rgba(46, 61, 93, 0.08), transparent 42rem) !important;
   background-attachment: fixed;
   font-family: "Cairo", sans-serif;
@@ -1024,9 +1026,9 @@ body {
 }
 
 #announcementBar {
-  border-bottom: 1px solid rgba(30, 58, 138, 0.15);
+  border-bottom: 1px solid rgba(35, 47, 62, 0.15);
   background: var(--bg-card) !important;
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 #storeHeader > div:nth-child(2) {
@@ -1035,9 +1037,9 @@ body {
 }
 
 #storeHeader .store-brand-mark {
-  border-color: rgba(30, 58, 138, 0.5) !important;
+  border-color: rgba(35, 47, 62, 0.5) !important;
   background: var(--bg-card) !important;
-  box-shadow: 0 0 32px rgba(30, 58, 138, 0.16) !important;
+  box-shadow: 0 0 32px rgba(35, 47, 62, 0.16) !important;
 }
 
 #storeHeader .store-brand-title {
@@ -1063,8 +1065,8 @@ body {
 }
 
 .store-search-row > div > div:focus-within {
-  border-color: rgba(30, 58, 138, 0.68) !important;
-  box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.12), 0 12px 30px rgba(0, 0, 0, 0.22) !important;
+  border-color: rgba(35, 47, 62, 0.68) !important;
+  box-shadow: 0 0 0 4px rgba(35, 47, 62, 0.12), 0 12px 30px rgba(0, 0, 0, 0.22) !important;
 }
 
 #searchInput,
@@ -1083,9 +1085,9 @@ body {
 }
 
 #voiceSearchButton {
-  border-color: rgba(30, 58, 138, 0.2) !important;
-  background: rgba(30, 58, 138, 0.08) !important;
-  color: #1D4ED8 !important;
+  border-color: rgba(35, 47, 62, 0.2) !important;
+  background: rgba(35, 47, 62, 0.08) !important;
+  color: #FF9900 !important;
 }
 
 .store-category-nav {
@@ -1109,15 +1111,15 @@ body {
 .store-category-nav button:hover,
 .store-category-nav button:focus-visible,
 .store-category-nav button.text-amazon-yellow {
-  background: rgba(30, 58, 138, 0.09);
-  color: #1D4ED8 !important;
+  background: rgba(35, 47, 62, 0.09);
+  color: #FF9900 !important;
 }
 
 .store-category-nav #megaMenuButton {
   min-height: 44px;
-  border-color: rgba(30, 58, 138, 0.25);
-  background: rgba(30, 58, 138, 0.08);
-  color: #1D4ED8;
+  border-color: rgba(35, 47, 62, 0.25);
+  background: rgba(35, 47, 62, 0.08);
+  color: #FF9900;
 }
 
 #storeHeader button,
@@ -1154,7 +1156,7 @@ body {
 #megaMenuPanel button:hover,
 #megaMenuPanel button:focus-visible {
   background: rgba(255, 255, 255, 0.06) !important;
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 .store-main {
@@ -1173,7 +1175,7 @@ body {
 
 .store-home-hero::before,
 .store-home-hero::after {
-  border-color: rgba(30, 58, 138, 0.1);
+  border-color: rgba(35, 47, 62, 0.1);
 }
 
 .store-home-hero-label,
@@ -1193,8 +1195,8 @@ body {
 }
 
 .store-home-hero-title span {
-  color: #1D4ED8;
-  text-shadow: 0 0 36px rgba(30, 58, 138, 0.16);
+  color: #FF9900;
+  text-shadow: 0 0 36px rgba(35, 47, 62, 0.16);
 }
 
 .store-home-hero-description {
@@ -1210,13 +1212,13 @@ body {
 }
 
 .store-home-primary {
-  background: linear-gradient(135deg, #1E3A8A, #1D4ED8);
+  background: linear-gradient(135deg, #232F3E, #FF9900);
   color: #11151d;
   box-shadow: 0 12px 34px rgba(217, 174, 104, 0.2), inset 0 1px rgba(255, 255, 255, 0.42);
 }
 
 .store-home-primary:hover {
-  background: linear-gradient(135deg, #1E3A8A, #1D4ED8);
+  background: linear-gradient(135deg, #232F3E, #FF9900);
   box-shadow: 0 16px 38px rgba(217, 174, 104, 0.29);
   transform: translateY(-3px);
 }
@@ -1229,8 +1231,8 @@ body {
 }
 
 .store-home-secondary:hover {
-  border-color: rgba(30, 58, 138, 0.5);
-  background: rgba(30, 58, 138, 0.1);
+  border-color: rgba(35, 47, 62, 0.5);
+  background: rgba(35, 47, 62, 0.1);
   transform: translateY(-3px);
 }
 
@@ -1261,20 +1263,20 @@ body {
 }
 
 .store-home-trust-row i {
-  color: #1D4ED8;
+  color: #FF9900;
 }
 
 .store-home-hero-orbit {
-  border-color: rgba(30, 58, 138, 0.24);
+  border-color: rgba(35, 47, 62, 0.24);
   background:
-    radial-gradient(circle, rgba(30, 58, 138, 0.12), rgba(29, 78, 216, 0.055) 44%, transparent 68%),
+    radial-gradient(circle, rgba(35, 47, 62, 0.12), rgba(255, 153, 0, 0.055) 44%, transparent 68%),
     radial-gradient(circle, transparent 56%, rgba(255, 255, 255, 0.025) 57%, transparent 58%);
 }
 
 .store-home-showcase-card {
   border-color: rgba(255, 255, 255, 0.78);
   border-radius: 24px;
-  box-shadow: 0 30px 76px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(30, 58, 138, 0.2);
+  box-shadow: 0 30px 76px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(35, 47, 62, 0.2);
 }
 
 .store-home-float-card {
@@ -1294,8 +1296,8 @@ body {
 }
 
 #page-home > .grid-cols-2 > .home-category-card i {
-  background: rgba(30, 58, 138, 0.1);
-  color: #1D4ED8 !important;
+  background: rgba(35, 47, 62, 0.1);
+  color: #FF9900 !important;
 }
 
 .promo-grid-shell,
@@ -1321,7 +1323,7 @@ body {
 
 .promo-grid-shell > div:first-child > div > span,
 #promo-grid-title + span {
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 .promo-grid .promo-card {
@@ -1333,12 +1335,12 @@ body {
 
 .promo-grid .promo-card:hover {
   transform: translateY(-5px);
-  border-color: rgba(30, 58, 138, 0.48);
+  border-color: rgba(35, 47, 62, 0.48);
   box-shadow: 0 30px 66px rgba(0, 0, 0, 0.42);
 }
 
 .store-deal-heading {
-  border-bottom-color: rgba(30, 58, 138, 0.55);
+  border-bottom-color: rgba(35, 47, 62, 0.55);
   background: var(--bg-card) !important;
 }
 
@@ -1373,8 +1375,8 @@ body {
 #wishlistItemsGrid article:hover,
 #recommendationsGrid article:hover {
   transform: translateY(-5px);
-  border-color: rgba(30, 58, 138, 0.43) !important;
-  box-shadow: 0 28px 58px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(30, 58, 138, 0.07) !important;
+  border-color: rgba(35, 47, 62, 0.43) !important;
+  box-shadow: 0 28px 58px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(35, 47, 62, 0.07) !important;
 }
 
 #homeFeaturedGrid .premium-product-card > div:first-child > div:first-child,
@@ -1411,13 +1413,13 @@ body {
 
 #homeFeaturedGrid .premium-card-price,
 #productsGrid .catalog-product-price {
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 #productsGrid .catalog-product-category {
-  border-color: rgba(30, 58, 138, 0.34);
+  border-color: rgba(35, 47, 62, 0.34);
   background: var(--bg-card);
-  color: #1D4ED8;
+  color: #FF9900;
 }
 
 #productsGrid .catalog-product-price-row {
@@ -1440,13 +1442,13 @@ body {
 }
 
 #productsGrid .catalog-product-actions .catalog-add-to-cart {
-  border-color: rgba(30, 58, 138, 0.72);
-  background: linear-gradient(135deg, #1E3A8A, #1D4ED8);
+  border-color: rgba(35, 47, 62, 0.72);
+  background: linear-gradient(135deg, #232F3E, #FF9900);
   color: #11151d;
 }
 
 #productsGrid .catalog-product-actions .catalog-add-to-cart:hover {
-  background: #1D4ED8;
+  background: #FF9900;
 }
 
 #productsGrid .catalog-product-actions .catalog-secondary-action {
@@ -1456,14 +1458,14 @@ body {
 }
 
 #productsGrid .catalog-product-actions .catalog-secondary-action:hover {
-  border-color: rgba(30, 58, 138, 0.38);
-  background: rgba(30, 58, 138, 0.08);
-  color: #1D4ED8;
+  border-color: rgba(35, 47, 62, 0.38);
+  background: rgba(35, 47, 62, 0.08);
+  color: #FF9900;
 }
 
 #page-catalog .smartphones-banner {
   min-height: 170px;
-  border-color: rgba(30, 58, 138, 0.22);
+  border-color: rgba(35, 47, 62, 0.22);
   border-radius: 26px;
   background:
     var(--bg-card);
@@ -1493,7 +1495,7 @@ body {
 
 #page-catalog select,
 #page-catalog input[type="range"] {
-  accent-color: #1D4ED8;
+  accent-color: #FF9900;
 }
 
 #page-catalog select {
@@ -1510,8 +1512,8 @@ body {
 }
 
 #page-catalog .catalog-layout > div:last-child > div:last-child #btnNextPage {
-  border-color: rgba(30, 58, 138, 0.68);
-  background: linear-gradient(135deg, #1E3A8A, #1D4ED8);
+  border-color: rgba(35, 47, 62, 0.68);
+  background: linear-gradient(135deg, #232F3E, #FF9900);
   color: #11151d;
 }
 
@@ -1536,7 +1538,7 @@ body {
 
 #sponsoredAdsSlot article:hover {
   transform: translateY(-4px);
-  border-color: rgba(30, 58, 138, 0.38) !important;
+  border-color: rgba(35, 47, 62, 0.38) !important;
   box-shadow: 0 28px 58px rgba(0, 0, 0, 0.36) !important;
 }
 
@@ -1553,13 +1555,13 @@ body {
 }
 
 #sponsoredAdsSlot article span {
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 #sponsoredAdsSlot article a > div:nth-child(2) > span:first-child {
-  border: 1px solid rgba(30, 58, 138, 0.24);
-  background: rgba(30, 58, 138, 0.1) !important;
-  color: #1D4ED8 !important;
+  border: 1px solid rgba(35, 47, 62, 0.24);
+  background: rgba(35, 47, 62, 0.1) !important;
+  color: #FF9900 !important;
 }
 
 #page-admin {
@@ -1627,8 +1629,8 @@ body {
 }
 
 #cartDrawer > div:last-child > div > div:nth-child(2) {
-  border-color: rgba(30, 58, 138, 0.16) !important;
-  background: rgba(30, 58, 138, 0.06) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
+  background: rgba(35, 47, 62, 0.06) !important;
 }
 
 #cartItemsContainer {
@@ -1658,7 +1660,7 @@ body {
 }
 
 #cartDrawer #cartAIRecommendations {
-  border-color: rgba(30, 58, 138, 0.2) !important;
+  border-color: rgba(35, 47, 62, 0.2) !important;
   border-radius: 18px;
   background: var(--bg-card) !important;
 }
@@ -1736,14 +1738,14 @@ body {
 #spinWheelModal .text-amazon-navy,
 #productQuizModal .text-amazon-navy,
 #authModal .text-amazon-navy {
-  color: #1D4ED8 !important;
+  color: #FF9900 !important;
 }
 
 #checkoutModal .bg-amber-50,
 #compareModal .bg-amber-50,
 #advertiserModal .bg-emerald-50 {
-  border-color: rgba(30, 58, 138, 0.18) !important;
-  background: rgba(30, 58, 138, 0.075) !important;
+  border-color: rgba(35, 47, 62, 0.18) !important;
+  background: rgba(35, 47, 62, 0.075) !important;
   color: #f0d7ac !important;
 }
 
@@ -1794,8 +1796,8 @@ body {
 #adminProductModalForm textarea:focus,
 #productQuizModal select:focus,
 #authModal input:focus {
-  border-color: rgba(30, 58, 138, 0.72) !important;
-  box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.12) !important;
+  border-color: rgba(35, 47, 62, 0.72) !important;
+  box-shadow: 0 0 0 4px rgba(35, 47, 62, 0.12) !important;
 }
 
 #advertiserModal [class*="bg-emerald-50"],
@@ -1815,7 +1817,7 @@ body {
 }
 
 #authModal #authLoginTab {
-  background: linear-gradient(135deg, #1E3A8A, #1D4ED8) !important;
+  background: linear-gradient(135deg, #232F3E, #FF9900) !important;
   color: #11151d !important;
 }
 
@@ -1825,17 +1827,17 @@ body {
 }
 
 #aiRecommendationBox {
-  border-color: rgba(30, 58, 138, 0.22) !important;
-  background: linear-gradient(120deg, rgba(30, 58, 138, 0.1), rgba(29, 78, 216, 0.08)) !important;
+  border-color: rgba(35, 47, 62, 0.22) !important;
+  background: linear-gradient(120deg, rgba(35, 47, 62, 0.1), rgba(255, 153, 0, 0.08)) !important;
   color: #e9edf4 !important;
 }
 
 #storeAiAssistant > button {
   min-width: 58px;
   min-height: 58px;
-  border: 1px solid rgba(30, 58, 138, 0.75);
+  border: 1px solid rgba(35, 47, 62, 0.75);
   background: var(--bg-card);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44), 0 0 0 5px rgba(30, 58, 138, 0.075);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44), 0 0 0 5px rgba(35, 47, 62, 0.075);
 }
 
 #aiChatWindow {
@@ -1891,7 +1893,7 @@ body {
 #chatSendButton {
   min-height: 44px;
   border-radius: 12px;
-  background: linear-gradient(135deg, #1E3A8A, #1D4ED8) !important;
+  background: linear-gradient(135deg, #232F3E, #FF9900) !important;
   color: #11151d !important;
 }
 
@@ -1903,7 +1905,7 @@ body {
 }
 
 :where(button, a, input, select, textarea, [tabindex]):focus-visible {
-  outline: 2px solid #1D4ED8 !important;
+  outline: 2px solid #FF9900 !important;
   outline-offset: 3px;
 }
 
@@ -1999,8 +2001,8 @@ body {
   color: var(--text-primary) !important;
   background-color: var(--bg-app) !important;
   background-image:
-    radial-gradient(ellipse at 12% 8%, rgba(30, 58, 138, 0.075), transparent 34rem),
-    radial-gradient(ellipse at 88% 26%, rgba(30, 58, 138, 0.055), transparent 38rem),
+    radial-gradient(ellipse at 12% 8%, rgba(35, 47, 62, 0.075), transparent 34rem),
+    radial-gradient(ellipse at 88% 26%, rgba(35, 47, 62, 0.055), transparent 38rem),
     radial-gradient(ellipse at 50% 80%, rgba(30, 55, 74, 0.12), transparent 42rem) !important;
 }
 
@@ -2025,9 +2027,9 @@ body {
 }
 
 #storeHeader .store-brand-mark {
-  border-color: rgba(30, 58, 138, 0.38) !important;
+  border-color: rgba(35, 47, 62, 0.38) !important;
   background: var(--bg-card) !important;
-  box-shadow: 0 0 30px rgba(30, 58, 138, 0.13) !important;
+  box-shadow: 0 0 30px rgba(35, 47, 62, 0.13) !important;
 }
 
 #storeHeader .store-brand-title {
@@ -2066,13 +2068,13 @@ body {
 .store-category-nav button:focus-visible,
 .store-category-nav button.text-amazon-yellow,
 .store-category-nav button.text-amazon-orange {
-  background: rgba(30, 58, 138, 0.1) !important;
+  background: rgba(35, 47, 62, 0.1) !important;
   color: var(--accent-emerald) !important;
 }
 
 .store-category-nav #megaMenuButton {
-  border-color: rgba(30, 58, 138, 0.25) !important;
-  background: rgba(30, 58, 138, 0.08) !important;
+  border-color: rgba(35, 47, 62, 0.25) !important;
+  background: rgba(35, 47, 62, 0.08) !important;
   color: var(--accent-emerald) !important;
 }
 
@@ -2104,7 +2106,7 @@ body {
 
 #megaMenuPanel button:hover,
 #megaMenuPanel button:focus-visible {
-  background: rgba(30, 58, 138, 0.08) !important;
+  background: rgba(35, 47, 62, 0.08) !important;
   color: var(--accent-emerald) !important;
 }
 
@@ -2117,7 +2119,7 @@ body {
 
 .store-home-hero::before,
 .store-home-hero::after {
-  border-color: rgba(30, 58, 138, 0.12);
+  border-color: rgba(35, 47, 62, 0.12);
 }
 
 .store-home-hero-label,
@@ -2128,8 +2130,8 @@ body {
 }
 
 .store-home-hero-label {
-  border-color: rgba(30, 58, 138, 0.28);
-  background: rgba(30, 58, 138, 0.08);
+  border-color: rgba(35, 47, 62, 0.28);
+  background: rgba(35, 47, 62, 0.08);
   color: var(--accent-emerald);
 }
 
@@ -2140,7 +2142,7 @@ body {
 
 .store-home-hero-title span {
   color: var(--accent-emerald);
-  text-shadow: 0 0 36px rgba(30, 58, 138, 0.2);
+  text-shadow: 0 0 36px rgba(35, 47, 62, 0.2);
 }
 
 .store-home-hero-description,
@@ -2154,12 +2156,12 @@ body {
   border-color: transparent;
   background: var(--accent-emerald);
   color: var(--bg-app);
-  box-shadow: 0 12px 34px rgba(30, 58, 138, 0.18);
+  box-shadow: 0 12px 34px rgba(35, 47, 62, 0.18);
 }
 
 .store-home-primary:hover {
   background: var(--accent-emerald-hover);
-  box-shadow: 0 16px 38px rgba(30, 58, 138, 0.25);
+  box-shadow: 0 16px 38px rgba(35, 47, 62, 0.25);
 }
 
 .store-home-secondary {
@@ -2179,7 +2181,7 @@ body {
 }
 
 #page-home .login-promo-icon {
-  background: rgba(30, 58, 138, 0.1) !important;
+  background: rgba(35, 47, 62, 0.1) !important;
   color: var(--accent-emerald) !important;
 }
 
@@ -2200,15 +2202,15 @@ body {
 }
 
 .store-home-hero-orbit {
-  border-color: rgba(30, 58, 138, 0.22);
+  border-color: rgba(35, 47, 62, 0.22);
   background:
-    radial-gradient(circle, rgba(30, 58, 138, 0.1), rgba(30, 58, 138, 0.025) 46%, transparent 68%),
+    radial-gradient(circle, rgba(35, 47, 62, 0.1), rgba(35, 47, 62, 0.025) 46%, transparent 68%),
     radial-gradient(circle, transparent 56%, rgba(255, 255, 255, 0.025) 57%, transparent 58%);
 }
 
 .store-home-showcase-card {
   border-color: rgba(255, 255, 255, 0.78);
-  box-shadow: 0 30px 76px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(30, 58, 138, 0.14);
+  box-shadow: 0 30px 76px rgba(0, 0, 0, 0.42), 0 0 0 1px rgba(35, 47, 62, 0.14);
 }
 
 .store-home-showcase-card-main span i {
@@ -2222,7 +2224,7 @@ body {
 }
 
 .store-home-float-card i {
-  background: rgba(30, 58, 138, 0.1);
+  background: rgba(35, 47, 62, 0.1);
   color: var(--accent-emerald);
 }
 
@@ -2238,7 +2240,7 @@ body {
 }
 
 #page-home > .grid-cols-2 > .home-category-card i {
-  background: rgba(30, 58, 138, 0.08);
+  background: rgba(35, 47, 62, 0.08);
   color: var(--accent-emerald) !important;
 }
 
@@ -2272,7 +2274,7 @@ body {
 }
 
 .promo-grid .promo-card:hover {
-  border-color: rgba(30, 58, 138, 0.42);
+  border-color: rgba(35, 47, 62, 0.42);
 }
 
 .promo-grid .promo-card span {
@@ -2281,7 +2283,7 @@ body {
 }
 
 .store-deal-heading {
-  border-bottom-color: rgba(30, 58, 138, 0.4);
+  border-bottom-color: rgba(35, 47, 62, 0.4);
   background: var(--bg-card) !important;
 }
 
@@ -2318,8 +2320,8 @@ body {
 #productsGrid .catalog-product-card:hover,
 #wishlistItemsGrid article:hover,
 #recommendationsGrid article:hover {
-  border-color: rgba(30, 58, 138, 0.42) !important;
-  box-shadow: 0 28px 58px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(30, 58, 138, 0.07) !important;
+  border-color: rgba(35, 47, 62, 0.42) !important;
+  box-shadow: 0 28px 58px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(35, 47, 62, 0.07) !important;
 }
 
 #homeFeaturedGrid .premium-product-card > div:first-child > div:first-child,
@@ -2347,7 +2349,7 @@ body {
 }
 
 #productsGrid .catalog-product-category {
-  border-color: rgba(30, 58, 138, 0.28);
+  border-color: rgba(35, 47, 62, 0.28);
   background: var(--bg-card);
   color: var(--accent-emerald);
 }
@@ -2357,7 +2359,7 @@ body {
 }
 
 #productsGrid .catalog-stock-available {
-  background: rgba(30, 58, 138, 0.1);
+  background: rgba(35, 47, 62, 0.1);
   color: var(--status-success);
 }
 
@@ -2383,13 +2385,13 @@ body {
 }
 
 #productsGrid .catalog-product-actions .catalog-secondary-action:hover {
-  border-color: rgba(30, 58, 138, 0.35);
-  background: rgba(30, 58, 138, 0.08);
+  border-color: rgba(35, 47, 62, 0.35);
+  background: rgba(35, 47, 62, 0.08);
   color: var(--accent-emerald);
 }
 
 #page-catalog .smartphones-banner {
-  border-color: rgba(30, 58, 138, 0.2);
+  border-color: rgba(35, 47, 62, 0.2);
   background:
     var(--bg-card);
 }
@@ -2447,7 +2449,7 @@ body {
 }
 
 #sponsoredAdsSlot article:hover {
-  border-color: rgba(30, 58, 138, 0.38) !important;
+  border-color: rgba(35, 47, 62, 0.38) !important;
 }
 
 #sponsoredAdsSlot article a > div:first-child {
@@ -2467,8 +2469,8 @@ body {
 }
 
 #sponsoredAdsSlot article a > div:nth-child(2) > span:first-child {
-  border-color: rgba(30, 58, 138, 0.22);
-  background: rgba(30, 58, 138, 0.08) !important;
+  border-color: rgba(35, 47, 62, 0.22);
+  background: rgba(35, 47, 62, 0.08) !important;
   color: var(--accent-emerald) !important;
 }
 
@@ -2545,7 +2547,7 @@ body {
 }
 
 #adminAdsRows [class*="bg-emerald-"] {
-  background: rgba(30, 58, 138, 0.1) !important;
+  background: rgba(35, 47, 62, 0.1) !important;
 }
 
 #cartDrawer > div:last-child > div {
@@ -2555,8 +2557,8 @@ body {
 }
 
 #cartDrawer > div:last-child > div > div:nth-child(2) {
-  border-color: rgba(30, 58, 138, 0.15) !important;
-  background: rgba(30, 58, 138, 0.055) !important;
+  border-color: rgba(35, 47, 62, 0.15) !important;
+  background: rgba(35, 47, 62, 0.055) !important;
 }
 
 #cartItemsContainer {
@@ -2586,7 +2588,7 @@ body {
 }
 
 #cartDrawer #cartAIRecommendations {
-  border-color: rgba(30, 58, 138, 0.18) !important;
+  border-color: rgba(35, 47, 62, 0.18) !important;
   background: var(--bg-card) !important;
 }
 
@@ -2675,8 +2677,8 @@ body {
 #advertiserModal .bg-emerald-50,
 #authModal #authSignedInMessage,
 #productQuizModal #productQuizResults {
-  border-color: rgba(30, 58, 138, 0.2) !important;
-  background: rgba(30, 58, 138, 0.08) !important;
+  border-color: rgba(35, 47, 62, 0.2) !important;
+  background: rgba(35, 47, 62, 0.08) !important;
   color: var(--status-success) !important;
 }
 
@@ -2685,7 +2687,7 @@ body {
   border-color: var(--accent-emerald) !important;
   background: var(--accent-emerald) !important;
   color: var(--bg-app) !important;
-  box-shadow: 0 12px 28px rgba(30, 58, 138, 0.15);
+  box-shadow: 0 12px 28px rgba(35, 47, 62, 0.15);
 }
 
 #advertiserSubmitButton:hover,
@@ -2699,16 +2701,16 @@ body {
 }
 
 #aiRecommendationBox {
-  border-color: rgba(30, 58, 138, 0.18) !important;
+  border-color: rgba(35, 47, 62, 0.18) !important;
   background: var(--bg-card) !important;
   color: var(--text-primary) !important;
 }
 
 #storeAiAssistant > button {
-  border-color: rgba(30, 58, 138, 0.58);
+  border-color: rgba(35, 47, 62, 0.58);
   background: var(--bg-card);
   color: var(--accent-emerald);
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44), 0 0 0 5px rgba(30, 58, 138, 0.075);
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44), 0 0 0 5px rgba(35, 47, 62, 0.075);
 }
 
 #aiChatWindow {
@@ -2774,7 +2776,7 @@ body {
 
 .border-amazon-yellow,
 .border-amazon-orange {
-  border-color: rgba(30, 58, 138, 0.48) !important;
+  border-color: rgba(35, 47, 62, 0.48) !important;
 }
 
 .text-amazon-navy {
@@ -2795,7 +2797,7 @@ body {
 
 [class*="bg-emerald-"],
 [class*="bg-green-"] {
-  background-color: rgba(30, 58, 138, 0.1) !important;
+  background-color: rgba(35, 47, 62, 0.1) !important;
 }
 
 [class~="bg-emerald-400"],
@@ -2822,7 +2824,7 @@ body {
 
 [class*="border-emerald-"],
 [class*="border-green-"] {
-  border-color: rgba(30, 58, 138, 0.24) !important;
+  border-color: rgba(35, 47, 62, 0.24) !important;
 }
 
 [class*="text-amber-"] {
@@ -2910,8 +2912,8 @@ body {
   color: var(--text-primary) !important;
   background-color: var(--bg-app) !important;
   background-image:
-    radial-gradient(ellipse at 12% 8%, rgba(30, 58, 138, 0.075), transparent 34rem),
-    radial-gradient(ellipse at 88% 26%, rgba(30, 58, 138, 0.055), transparent 38rem),
+    radial-gradient(ellipse at 12% 8%, rgba(35, 47, 62, 0.075), transparent 34rem),
+    radial-gradient(ellipse at 88% 26%, rgba(35, 47, 62, 0.055), transparent 38rem),
     radial-gradient(ellipse at 50% 80%, rgba(14, 14, 19, 0.45), transparent 42rem) !important;
 }
 
@@ -2924,14 +2926,14 @@ body.bg-gray-50 {
 .store-search-row,
 .store-category-nav,
 #megaMenuPanel {
-  border-color: rgba(30, 58, 138, 0.16) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
   background: var(--bg-glass) !important;
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
 }
 
 #announcementBar {
-  border-color: rgba(30, 58, 138, 0.16) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
   background: var(--bg-card) !important;
   color: var(--accent-gold-light) !important;
 }
@@ -2957,7 +2959,7 @@ body.bg-gray-50 {
 #customerInfoModal select,
 #customerInfoModal textarea,
 #chatInput {
-  border-color: rgba(30, 58, 138, 0.16) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
   background-color: var(--bg-card) !important;
   color: var(--text-primary) !important;
 }
@@ -2987,8 +2989,8 @@ body.bg-gray-50 {
 .store-category-nav button:focus-visible,
 .store-category-nav button.text-amazon-yellow,
 .store-category-nav button.text-amazon-orange {
-  border-color: rgba(30, 58, 138, 0.3) !important;
-  background-color: rgba(30, 58, 138, 0.08) !important;
+  border-color: rgba(35, 47, 62, 0.3) !important;
+  background-color: rgba(35, 47, 62, 0.08) !important;
   color: var(--accent-gold-light) !important;
 }
 
@@ -3016,7 +3018,7 @@ body.bg-gray-50 {
 }
 
 .store-home-hero {
-  border-color: rgba(30, 58, 138, 0.2) !important;
+  border-color: rgba(35, 47, 62, 0.2) !important;
   background:
     var(--bg-card) !important;
 }
@@ -3066,7 +3068,7 @@ body.bg-gray-50 {
 #page-admin > div[class*="bg-emerald-50"],
 #page-admin #adminCatalogSection,
 #page-admin [class*="bg-white"] {
-  border: 1px solid rgba(30, 58, 138, 0.16) !important;
+  border: 1px solid rgba(35, 47, 62, 0.16) !important;
   background: var(--bg-card) !important;
   color: var(--text-primary) !important;
 }
@@ -3150,7 +3152,7 @@ body.bg-gray-50 {
 [class*="border-gray-"],
 [class*="border-slate-"],
 [class*="border-emerald-"] {
-  border-color: rgba(30, 58, 138, 0.16) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
 }
 
 [class*="text-emerald-"],
@@ -3203,7 +3205,7 @@ body.bg-gray-50 {
 #cartDrawer > div:last-child > div > div:last-child,
 #cartItemsContainer,
 #cartDrawer #cartAIRecommendations {
-  border-color: rgba(30, 58, 138, 0.16) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
   background: var(--bg-card) !important;
   color: var(--text-primary);
 }
@@ -3218,7 +3220,7 @@ body.bg-gray-50 {
 #productQuizModal section,
 #authModal > div,
 #aiChatWindow {
-  border-color: rgba(30, 58, 138, 0.16) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
   background: var(--bg-glass) !important;
   color: var(--text-primary) !important;
   backdrop-filter: blur(18px);
@@ -3226,7 +3228,7 @@ body.bg-gray-50 {
 }
 
 #advertiserModal > section.bg-white {
-  border-color: rgba(30, 58, 138, 0.16) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
   background: var(--bg-glass) !important;
 }
 
@@ -3234,7 +3236,7 @@ body.bg-gray-50 {
 #aiChatWindow > div:last-child,
 #chatMessages,
 #chatInput {
-  border-color: rgba(30, 58, 138, 0.16) !important;
+  border-color: rgba(35, 47, 62, 0.16) !important;
   background-color: var(--bg-card) !important;
   color: var(--text-primary) !important;
 }
@@ -3254,15 +3256,15 @@ body.bg-gray-50 {
 }
 
 #storeAiAssistant > button {
-  border-color: rgba(30, 58, 138, 0.7) !important;
+  border-color: rgba(35, 47, 62, 0.7) !important;
   background: var(--bg-card) !important;
   color: var(--accent-gold-light) !important;
-  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44), 0 0 0 5px rgba(30, 58, 138, 0.12) !important;
+  box-shadow: 0 16px 38px rgba(0, 0, 0, 0.44), 0 0 0 5px rgba(35, 47, 62, 0.12) !important;
 }
 
 #aiRecommendationBox {
-  border-color: rgba(30, 58, 138, 0.22) !important;
-  background: linear-gradient(120deg, rgba(30, 58, 138, 0.1), rgba(30, 58, 138, 0.04)) !important;
+  border-color: rgba(35, 47, 62, 0.22) !important;
+  background: linear-gradient(120deg, rgba(35, 47, 62, 0.1), rgba(35, 47, 62, 0.04)) !important;
   color: var(--text-primary) !important;
 }
 
@@ -3276,7 +3278,7 @@ body.bg-gray-50 {
 .vip-admin-section {
   border-color: var(--store-border);
   background:
-    radial-gradient(ellipse at 12% 0%, rgba(30, 58, 138, 0.1), transparent 42%),
+    radial-gradient(ellipse at 12% 0%, rgba(35, 47, 62, 0.1), transparent 42%),
     var(--bg-card);
   color: var(--text-primary);
 }
@@ -3290,9 +3292,9 @@ body.bg-gray-50 {
 }
 
 .vip-payment-number {
-  border: 1px solid rgba(30, 58, 138, 0.28);
+  border: 1px solid rgba(35, 47, 62, 0.28);
   border-radius: 999px;
-  background: rgba(30, 58, 138, 0.08);
+  background: rgba(35, 47, 62, 0.08);
   color: var(--accent-gold-light);
   font-size: 0.72rem;
   font-weight: 900;
@@ -3316,8 +3318,8 @@ body.bg-gray-50 {
 
 .vip-plan-card:hover,
 .vip-plan-card-featured {
-  border-color: rgba(30, 58, 138, 0.48);
-  box-shadow: 0 14px 42px rgba(30, 58, 138, 0.1);
+  border-color: rgba(35, 47, 62, 0.48);
+  box-shadow: 0 14px 42px rgba(35, 47, 62, 0.1);
 }
 
 .vip-plan-icon,
@@ -3342,7 +3344,7 @@ body.bg-gray-50 {
 .vip-subscribe-button {
   background: linear-gradient(115deg, var(--accent-gold-light), var(--accent-gold) 55%, var(--accent-gold-hover));
   color: var(--bg-app);
-  box-shadow: 0 8px 22px rgba(30, 58, 138, 0.18);
+  box-shadow: 0 8px 22px rgba(35, 47, 62, 0.18);
   transition: filter 160ms ease, box-shadow 160ms ease, transform 160ms ease;
 }
 
@@ -3359,22 +3361,22 @@ body.bg-gray-50 {
 
 .vip-outline-button,
 .vip-close-button {
-  border-color: rgba(30, 58, 138, 0.34);
-  background: rgba(30, 58, 138, 0.06);
+  border-color: rgba(35, 47, 62, 0.34);
+  background: rgba(35, 47, 62, 0.06);
   color: var(--accent-gold-light);
 }
 
 .vip-outline-button:hover,
 .vip-close-button:hover {
   border-color: var(--accent-gold);
-  background: rgba(30, 58, 138, 0.14);
+  background: rgba(35, 47, 62, 0.14);
   color: var(--text-primary);
 }
 
 .vip-lookup-panel input,
 #vipSubscriptionForm input:not([type="file"]),
 #vipSubscriptionForm select {
-  border-color: rgba(30, 58, 138, 0.2);
+  border-color: rgba(35, 47, 62, 0.2);
   background: var(--bg-card);
   color: var(--text-primary);
 }
@@ -3385,7 +3387,7 @@ body.bg-gray-50 {
 }
 
 .vip-subscription-modal {
-  border-color: rgba(30, 58, 138, 0.25);
+  border-color: rgba(35, 47, 62, 0.25);
   background: var(--bg-glass);
   color: var(--text-primary);
   backdrop-filter: blur(18px);
@@ -3393,8 +3395,8 @@ body.bg-gray-50 {
 }
 
 .vip-transfer-instructions {
-  border-color: rgba(30, 58, 138, 0.22);
-  background: rgba(30, 58, 138, 0.07);
+  border-color: rgba(35, 47, 62, 0.22);
+  background: rgba(35, 47, 62, 0.07);
   color: var(--text-secondary);
 }
 
@@ -3404,8 +3406,8 @@ body.bg-gray-50 {
 }
 
 .vip-active-badge {
-  border: 1px solid rgba(30, 58, 138, 0.3);
-  background: rgba(30, 58, 138, 0.1);
+  border: 1px solid rgba(35, 47, 62, 0.3);
+  background: rgba(35, 47, 62, 0.1);
   color: var(--accent-gold-light);
 }
 
@@ -3427,7 +3429,7 @@ body.bg-gray-50 {
   align-items: center;
   border: 1px solid var(--store-border);
   border-radius: 999px;
-  background: rgba(30, 58, 138, 0.08);
+  background: rgba(35, 47, 62, 0.08);
   color: var(--accent-gold-light);
   padding: 0.3rem 0.65rem;
   font-size: 0.65rem;
@@ -3455,8 +3457,8 @@ body.bg-gray-50 {
 
 .vip-admin-activate,
 .vip-admin-danger {
-  border: 1px solid rgba(30, 58, 138, 0.24);
-  background: rgba(30, 58, 138, 0.1);
+  border: 1px solid rgba(35, 47, 62, 0.24);
+  background: rgba(35, 47, 62, 0.1);
   color: var(--accent-gold-light);
 }
 
@@ -3486,7 +3488,7 @@ body.bg-gray-50 {
 .referral-admin-section {
   border-color: var(--store-border);
   background:
-    radial-gradient(ellipse at 88% 0%, rgba(30, 58, 138, 0.1), transparent 38%),
+    radial-gradient(ellipse at 88% 0%, rgba(35, 47, 62, 0.1), transparent 38%),
     var(--bg-card);
   color: var(--text-primary);
 }
@@ -3524,8 +3526,8 @@ body.bg-gray-50 {
 
 .referral-public-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(30, 58, 138, 0.48);
-  box-shadow: 0 14px 34px rgba(30, 58, 138, 0.09);
+  border-color: rgba(35, 47, 62, 0.48);
+  box-shadow: 0 14px 34px rgba(35, 47, 62, 0.09);
 }
 
 .referral-card-link {
@@ -3539,7 +3541,7 @@ body.bg-gray-50 {
 .referral-card-media {
   height: 11rem;
   overflow: hidden;
-  background: linear-gradient(140deg, rgba(30, 58, 138, 0.12), var(--bg-app));
+  background: linear-gradient(140deg, rgba(35, 47, 62, 0.12), var(--bg-app));
 }
 
 .referral-card-image,
@@ -3573,8 +3575,8 @@ body.bg-gray-50 {
 }
 
 .referral-partner-badge {
-  border: 1px solid rgba(30, 58, 138, 0.24);
-  background: rgba(30, 58, 138, 0.08);
+  border: 1px solid rgba(35, 47, 62, 0.24);
+  background: rgba(35, 47, 62, 0.08);
   color: var(--accent-gold-light);
 }
 
@@ -3594,14 +3596,14 @@ body.bg-gray-50 {
 }
 
 .referral-admin-shortcut {
-  border-color: rgba(30, 58, 138, 0.3);
-  background: rgba(30, 58, 138, 0.08);
+  border-color: rgba(35, 47, 62, 0.3);
+  background: rgba(35, 47, 62, 0.08);
   color: var(--accent-gold-light);
 }
 
 .referral-admin-shortcut:hover {
   border-color: var(--accent-gold);
-  background: rgba(30, 58, 138, 0.16);
+  background: rgba(35, 47, 62, 0.16);
   color: var(--text-primary);
 }
 
@@ -3614,7 +3616,7 @@ body.bg-gray-50 {
 
 .referral-admin-form input:not([type="checkbox"]),
 .referral-admin-form textarea {
-  border: 1px solid rgba(30, 58, 138, 0.2);
+  border: 1px solid rgba(35, 47, 62, 0.2);
   background: var(--bg-card);
   color: var(--text-primary);
   outline: none;
@@ -3633,7 +3635,7 @@ body.bg-gray-50 {
 
 .referral-active-toggle {
   border-color: var(--store-border);
-  background: rgba(30, 58, 138, 0.04);
+  background: rgba(35, 47, 62, 0.04);
   color: var(--text-secondary);
 }
 
@@ -3660,14 +3662,14 @@ body.bg-gray-50 {
 }
 
 .referral-admin-secondary {
-  border-color: rgba(30, 58, 138, 0.28);
-  background: rgba(30, 58, 138, 0.08);
+  border-color: rgba(35, 47, 62, 0.28);
+  background: rgba(35, 47, 62, 0.08);
   color: var(--accent-gold-light);
 }
 
 .referral-admin-secondary:hover:not(:disabled) {
   border-color: var(--accent-gold);
-  background: rgba(30, 58, 138, 0.16);
+  background: rgba(35, 47, 62, 0.16);
   color: var(--text-primary);
 }
 
@@ -3750,7 +3752,7 @@ body.bg-gray-50 {
   flex-wrap: wrap;
   gap: 0.5rem;
   margin-top: 1rem;
-  border-top: 1px solid rgba(30, 58, 138, 0.12);
+  border-top: 1px solid rgba(35, 47, 62, 0.12);
   padding-top: 0.8rem;
 }
 
@@ -3981,7 +3983,7 @@ body {
 
 .phone-card:hover {
   border-color: var(--accent-primary) !important;
-  box-shadow: 0 14px 34px rgba(30, 58, 138, 0.12) !important;
+  box-shadow: 0 14px 34px rgba(35, 47, 62, 0.12) !important;
 }
 
 .store-home-hero-title,
@@ -3991,7 +3993,7 @@ body {
 }
 
 .store-home-showcase-card-main span {
-  background: rgba(30, 58, 138, 0.92) !important;
+  background: rgba(35, 47, 62, 0.92) !important;
   color: #ffffff !important;
 }
 
@@ -4014,7 +4016,7 @@ button[class*="bg-emerald-400"] {
   border-color: var(--accent-primary) !important;
   background: var(--accent-primary) !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 20px rgba(30, 58, 138, 0.14);
+  box-shadow: 0 8px 20px rgba(35, 47, 62, 0.14);
 }
 
 .store-home-primary:hover,
@@ -4066,11 +4068,11 @@ button[class*="bg-emerald-400"]:hover {
 }
 
 .footer-newsletter-glow {
-  background: rgba(29, 78, 216, 0.08) !important;
+  background: rgba(255, 153, 0, 0.08) !important;
 }
 
 .footer-newsletter-badge {
-  border: 1px solid rgba(30, 58, 138, 0.16) !important;
+  border: 1px solid rgba(35, 47, 62, 0.16) !important;
   background: var(--accent-primary-soft) !important;
   color: var(--accent-primary) !important;
 }
@@ -4095,14 +4097,14 @@ button[class*="bg-emerald-400"]:hover {
 
 #footerNewsletterEmail:focus {
   border-color: var(--accent-primary) !important;
-  box-shadow: 0 0 0 3px rgba(30, 58, 138, 0.16) !important;
+  box-shadow: 0 0 0 3px rgba(35, 47, 62, 0.16) !important;
 }
 
 .footer-newsletter-submit {
   border: 1px solid var(--accent-primary) !important;
   background: var(--accent-primary) !important;
   color: #ffffff !important;
-  box-shadow: 0 8px 18px rgba(30, 58, 138, 0.15) !important;
+  box-shadow: 0 8px 18px rgba(35, 47, 62, 0.15) !important;
 }
 
 .store-footer .footer-newsletter-submit {
@@ -4157,8 +4159,8 @@ button[class*="bg-emerald-400"]:hover {
 .vip-plan-card-featured,
 .vip-plan-card:hover,
 .referral-public-card:hover {
-  border-color: rgba(30, 58, 138, 0.35) !important;
-  box-shadow: 0 12px 30px rgba(30, 58, 138, 0.1) !important;
+  border-color: rgba(35, 47, 62, 0.35) !important;
+  box-shadow: 0 12px 30px rgba(35, 47, 62, 0.1) !important;
 }
 
 .vip-plan-icon,
@@ -4348,7 +4350,7 @@ button[class*="bg-amazon-"]:hover {
 }
 
 #productsGrid .catalog-product-category {
-  border-color: rgba(30, 58, 138, 0.18) !important;
+  border-color: rgba(35, 47, 62, 0.18) !important;
   background: var(--accent-primary-soft) !important;
   color: var(--accent-primary) !important;
 }
@@ -4469,8 +4471,8 @@ button[class*="bg-amazon-"]:hover {
 
 .auction-card:hover {
   transform: translateY(-2px);
-  border-color: rgba(30, 58, 138, 0.35);
-  box-shadow: 0 16px 36px rgba(30, 58, 138, 0.12);
+  border-color: rgba(35, 47, 62, 0.35);
+  box-shadow: 0 16px 36px rgba(35, 47, 62, 0.12);
 }
 
 .auction-card-media {
@@ -4650,7 +4652,7 @@ button[class*="bg-amazon-"]:hover {
 .auction-admin-form textarea:focus,
 .auction-admin-form select:focus {
   border-color: var(--accent-primary);
-  outline: 2px solid rgba(30, 58, 138, 0.14);
+  outline: 2px solid rgba(35, 47, 62, 0.14);
   outline-offset: 1px;
 }
 
@@ -4957,7 +4959,7 @@ button[class*="bg-amazon-"]:hover {
 }
 
 #storeHeader {
-  border-bottom: 1px solid rgba(30, 58, 138, 0.22) !important;
+  border-bottom: 1px solid rgba(35, 47, 62, 0.22) !important;
   background-color: rgba(255, 255, 255, 0.76) !important;
   box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12) !important;
   backdrop-filter: blur(22px) saturate(155%) !important;
@@ -4973,14 +4975,125 @@ button[class*="bg-amazon-"]:hover {
 }
 
 #storeHeader > div:nth-child(2) {
-  border-bottom: 1px solid rgba(30, 58, 138, 0.18) !important;
+  border-bottom: 1px solid rgba(35, 47, 62, 0.18) !important;
 }
 
 #storeHeader .store-search-row {
-  border-bottom: 1px solid rgba(30, 58, 138, 0.2) !important;
+  border-bottom: 1px solid rgba(35, 47, 62, 0.2) !important;
 }
 
 #storeHeader .store-category-nav {
-  border-top: 1px solid rgba(30, 58, 138, 0.2) !important;
-  border-bottom: 1px solid rgba(30, 58, 138, 0.24) !important;
+  border-top: 1px solid rgba(35, 47, 62, 0.2) !important;
+  border-bottom: 1px solid rgba(35, 47, 62, 0.24) !important;
+}
+
+/* Amazon-inspired storefront palette */
+:root {
+  --amazon-navy: #131921;
+  --amazon-light-navy: #232f3e;
+  --amazon-yellow: #ffd814;
+  --amazon-yellow-hover: #f7ca00;
+  --amazon-orange: #ffa41c;
+  --amazon-orange-hover: #fa8900;
+  --amazon-link: #007185;
+  --amazon-light-bg: #eaeded;
+  --amazon-text: #0f1111;
+  --accent-gold: var(--amazon-yellow);
+  --accent-gold-light: var(--amazon-orange);
+  --accent-gold-hover: var(--amazon-yellow-hover);
+  --store-gold: var(--amazon-yellow);
+}
+
+body {
+  background-color: var(--amazon-light-bg) !important;
+  color: var(--amazon-text) !important;
+}
+
+#storeHeader,
+#storeHeader > div:nth-child(2),
+#storeHeader .store-search-row,
+.store-category-nav {
+  background: var(--amazon-navy) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+#announcementBar {
+  background: var(--amazon-light-navy) !important;
+  color: #ffffff !important;
+}
+
+#storeHeader .store-brand-title,
+#storeHeader .store-brand-subtitle,
+#storeHeader #searchInput,
+#storeHeader #searchCategorySelect,
+.store-category-nav button {
+  color: #ffffff !important;
+}
+
+#storeHeader .store-search-row > div > div,
+.store-search-row > div > div {
+  border-color: #ffffff !important;
+  background: #ffffff !important;
+}
+
+#storeHeader .store-search-row > div > div:focus-within,
+.store-search-row > div > div:focus-within {
+  border-color: var(--amazon-orange) !important;
+  box-shadow: 0 0 0 3px rgba(255, 164, 28, 0.35) !important;
+}
+
+.store-category-nav button:hover,
+.store-category-nav button:focus-visible,
+.store-category-nav button.text-amazon-yellow,
+.store-category-nav button.text-amazon-orange {
+  background: transparent !important;
+  color: var(--amazon-orange) !important;
+}
+
+.store-category-nav #megaMenuButton {
+  border-color: rgba(255, 255, 255, 0.45) !important;
+  background: transparent !important;
+  color: #ffffff !important;
+}
+
+.text-amazon-yellow,
+.text-amazon-orange,
+.text-amazon-blueLink,
+.text-amber-400,
+.text-amber-300,
+#storeHeader .text-amazon-yellow,
+#storeHeader .text-amazon-orange {
+  color: var(--amazon-orange) !important;
+}
+
+.bg-amazon-yellow,
+.bg-amazon-orange,
+.bg-amazon-orangeHover {
+  background-color: var(--amazon-yellow) !important;
+  color: var(--amazon-text) !important;
+}
+
+.bg-amazon-orange:hover,
+.hover\:bg-amazon-orangeHover:hover,
+.store-home-primary:hover,
+#productsGrid .catalog-product-actions .catalog-add-to-cart:hover {
+  background-color: var(--amazon-yellow-hover) !important;
+  color: var(--amazon-text) !important;
+}
+
+.border-amazon-yellow,
+.border-amazon-orange {
+  border-color: var(--amazon-orange) !important;
+}
+
+.store-home-primary,
+#productsGrid .catalog-product-actions .catalog-add-to-cart,
+#checkoutModal button[type="submit"],
+#cartDrawer button.bg-amazon-orange,
+#chatSendButton {
+  border-color: var(--amazon-yellow) !important;
+  background: var(--amazon-yellow) !important;
+  color: var(--amazon-text) !important;
+  box-shadow: 0 2px 5px rgba(15, 17, 17, 0.15) !important;
 }
