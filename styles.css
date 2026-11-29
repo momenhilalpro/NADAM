@@ -1,4 +1,6 @@
-/* Tailwind CSS is processed during the build; directives are not required in this compiled stylesheet. */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
 :root {
   --bg-app: #eaeded;
