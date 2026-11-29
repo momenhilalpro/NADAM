@@ -2502,16 +2502,11 @@ body {
 
 #page-admin .text-amber-300,
 #page-admin #adminTotalSales {
-  color: var(--accent-emerald) !important;
+  color: #fcd34d !important;
 }
 
 #page-admin #adminAdsRows [class*="text-amber-"] {
   color: var(--status-warning) !important;
-}
-
-#page-admin button[class*="bg-amber-"] {
-  background: var(--accent-emerald) !important;
-  color: var(--bg-app) !important;
 }
 
 #page-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
@@ -2590,6 +2585,14 @@ body {
 #cartDrawer #cartAIRecommendations {
   border-color: rgba(35, 47, 62, 0.18) !important;
   background: var(--bg-card) !important;
+}
+
+#cartDrawer #cartAIRecommendations h4 {
+  color: var(--amazon-text) !important;
+}
+
+#cartDrawer #cartAIRecommendations .text-emerald-400 {
+  color: var(--amazon-link) !important;
 }
 
 #checkoutModal .inline-block,
@@ -2784,73 +2787,17 @@ body {
 }
 
 .bg-amazon-orange.text-amazon-navy,
-.bg-amazon-yellow.text-amazon-navy,
+.bg-amazon-yellow.text-amazon-navy {
+  color: var(--text-primary) !important;
+}
+
 .bg-emerald-700.text-white,
 #storeHome .store-home-primary {
-  color: var(--bg-app) !important;
-}
-
-[class*="text-emerald-"],
-[class*="text-green-"] {
-  color: var(--status-success) !important;
-}
-
-[class*="bg-emerald-"],
-[class*="bg-green-"] {
-  background-color: rgba(35, 47, 62, 0.1) !important;
-}
-
-[class~="bg-emerald-400"],
-[class~="bg-emerald-500"],
-[class~="bg-emerald-600"],
-[class~="bg-emerald-700"],
-[class~="bg-green-400"],
-[class~="bg-green-500"],
-[class~="bg-green-600"],
-[class~="bg-green-700"] {
-  background-color: var(--accent-emerald) !important;
-  color: var(--bg-app) !important;
-}
-
-[class~="hover:bg-emerald-400"]:hover,
-[class~="hover:bg-emerald-500"]:hover,
-[class~="hover:bg-emerald-600"]:hover,
-[class~="hover:bg-green-400"]:hover,
-[class~="hover:bg-green-500"]:hover,
-[class~="hover:bg-green-600"]:hover {
-  background-color: var(--accent-emerald-hover) !important;
-  color: var(--bg-app) !important;
-}
-
-[class*="border-emerald-"],
-[class*="border-green-"] {
-  border-color: rgba(35, 47, 62, 0.24) !important;
-}
-
-[class*="text-amber-"] {
-  color: var(--status-warning) !important;
-}
-
-[class*="bg-amber-"] {
-  background-color: rgba(255, 179, 0, 0.1) !important;
+  color: #ffffff !important;
 }
 
 [class*="border-amber-"] {
   border-color: rgba(255, 179, 0, 0.24) !important;
-}
-
-#page-admin #adminAdsRows [class*="text-amber-"] {
-  color: var(--status-warning) !important;
-}
-
-[class*="text-red-"],
-[class*="text-rose-"] {
-  color: var(--status-danger) !important;
-}
-
-[class*="bg-red-"],
-[class*="bg-rose-"] {
-  background-color: rgba(255, 82, 82, 0.11) !important;
 }
 
 [class*="border-red-"],
@@ -3006,7 +2953,7 @@ body.bg-gray-50 {
 #page-admin button[class*="bg-amber-"] {
   border-color: var(--accent-gold) !important;
   background: linear-gradient(135deg, var(--accent-gold-light), var(--accent-gold)) !important;
-  color: var(--bg-app) !important;
+  color: var(--text-primary) !important;
 }
 
 .store-home-primary:hover,
@@ -3155,45 +3102,16 @@ body.bg-gray-50 {
   border-color: rgba(35, 47, 62, 0.16) !important;
 }
 
-[class*="text-emerald-"],
 [class~="text-amazon-yellow"],
 [class~="text-amazon-orange"] {
   color: var(--accent-gold) !important;
 }
 
-[class~="text-white"],
 [class~="text-slate-900"],
 [class~="text-slate-800"],
 [class~="text-gray-900"],
 [class~="text-gray-800"] {
   color: var(--text-primary) !important;
-}
-
-[class~="text-slate-700"],
-[class~="text-slate-600"],
-[class~="text-slate-500"],
-[class~="text-slate-400"],
-[class~="text-gray-700"],
-[class~="text-gray-600"],
-[class~="text-gray-500"],
-[class~="text-gray-400"] {
-  color: var(--text-secondary) !important;
-}
-
-[class*="bg-slate-950"],
-[class*="bg-slate-900"],
-[class*="bg-slate-800"],
-[class*="bg-gray-900"],
-[class*="bg-gray-800"] {
-  background-color: var(--bg-card) !important;
-}
-
-[class*="bg-green-"] {
-  background-color: var(--status-success) !important;
-}
-
-[class*="bg-amber-"] {
-  background-color: rgba(245, 158, 11, 0.12) !important;
 }
 
 [class*="focus:border-emerald-"]:focus,
@@ -3203,8 +3121,7 @@ body.bg-gray-50 {
 
 #cartDrawer > div:last-child > div,
 #cartDrawer > div:last-child > div > div:last-child,
-#cartItemsContainer,
-#cartDrawer #cartAIRecommendations {
+#cartItemsContainer {
   border-color: rgba(35, 47, 62, 0.16) !important;
   background: var(--bg-card) !important;
   color: var(--text-primary);
@@ -4041,24 +3958,13 @@ button[class*="bg-emerald-400"]:hover {
   color: var(--text-secondary) !important;
 }
 
-.store-footer [class*="text-white"],
-.store-footer [class*="text-slate-100"] {
-  color: var(--text-primary) !important;
-}
-
-.store-footer [class*="text-slate-300"],
-.store-footer [class*="text-slate-400"],
-.store-footer [class*="text-slate-500"] {
-  color: var(--text-secondary) !important;
-}
-
 .store-footer [class*="border-emerald-"],
 .store-footer [class*="border-white/"] {
   border-color: var(--store-border) !important;
 }
 
 .store-footer [class*="bg-white/"] {
-  background: var(--accent-primary-soft) !important;
+  background: rgba(255, 255, 255, 0.08) !important;
 }
 
 .footer-newsletter-section {
@@ -4201,39 +4107,9 @@ button[class*="bg-emerald-400"]:hover {
   color: var(--text-primary) !important;
 }
 
-#page-admin > header,
-#page-admin section[class*="bg-[#0F172A]"],
-#page-admin article[class*="from-[#0F172A]"],
-#page-admin section[class*="from-[#0F172A]"],
-[class*="from-[#0F172A]"],
-[class*="to-[#060608]"],
-[class*="bg-[#0F172A]"],
-[class*="bg-[#1d2935]"],
-[class*="bg-[#101820]"],
-[class*="bg-[#090b12]"],
-[class*="bg-[#172033]"],
-[class*="bg-[#202b45]"],
-[class*="bg-[#0a4d48]"],
-[class*="bg-[#060608]"],
-[class*="bg-[#101015]"],
-[class*="bg-slate-950"],
-[class*="bg-slate-900"],
-[class*="bg-slate-800"],
-[class*="bg-slate-700"],
-[class*="bg-slate-600"],
-[class*="bg-gray-900"],
-[class*="bg-gray-800"],
-[class*="bg-gray-700"] {
-  border-color: var(--store-border) !important;
-  background: #ffffff !important;
-  color: var(--text-primary) !important;
-  box-shadow: var(--store-shadow);
-}
-
 button[class*="bg-slate-900"],
 button[class*="bg-slate-800"],
-button[class*="bg-emerald-"],
-button[class*="bg-amazon-"] {
+button[class*="bg-emerald-"] {
   border-color: var(--accent-primary) !important;
   background: var(--accent-primary) !important;
   color: #ffffff !important;
@@ -4241,46 +4117,14 @@ button[class*="bg-amazon-"] {
 
 button[class*="bg-slate-900"]:hover,
 button[class*="bg-slate-800"]:hover,
-button[class*="bg-emerald-"]:hover,
-button[class*="bg-amazon-"]:hover {
+button[class*="bg-emerald-"]:hover {
   background: var(--accent-primary-hover) !important;
-}
-
-[class~="text-slate-200"],
-[class~="text-slate-300"],
-[class~="text-gray-200"],
-[class~="text-gray-300"] {
-  color: var(--text-secondary) !important;
-}
-
-#page-admin > header [class*="text-white"],
-#page-admin > header [class*="text-slate-200"],
-#page-admin > header [class*="text-slate-300"],
-#page-admin > header [class*="text-emerald-"] {
-  color: var(--text-primary) !important;
-}
-
-#page-admin > header [class*="bg-emerald-"],
-#page-admin > header [class*="bg-sky-"] {
-  background: var(--accent-primary-soft) !important;
 }
 
 #page-admin [class*="border-gray-800"],
 #page-admin [class*="divide-gray-800"],
 #page-admin [class*="border-white/"] {
   border-color: var(--store-border) !important;
-}
-
-#page-admin thead,
-#page-admin table thead {
-  background: var(--accent-primary-soft) !important;
-  color: var(--accent-primary) !important;
-}
-
-#page-admin tbody,
-#page-admin td,
-#page-admin th {
-  color: var(--text-primary);
 }
 
 #page-admin .vip-status-pill[data-status="pending"] {
@@ -4856,20 +4700,6 @@ button[class*="bg-amazon-"]:hover {
   border-color: #ddd6fe !important;
   background: #ede9fe !important;
   color: #5b21b6 !important;
-}
-
-#adminAdsSection [class*="text-white"],
-#adminSubscriptionsSection [class*="text-white"],
-#adminReferralsSection [class*="text-white"],
-#adminAuctionsSection [class*="text-white"] {
-  color: var(--text-primary) !important;
-}
-
-#adminAdsSection [class*="text-slate-"],
-#adminSubscriptionsSection [class*="text-slate-"],
-#adminReferralsSection [class*="text-slate-"],
-#adminAuctionsSection [class*="text-slate-"] {
-  color: var(--text-secondary) !important;
 }
 
 #referralLinksSection,
@@ -5956,8 +5786,8 @@ body {
   color: var(--amazon-text) !important;
 }
 
-.promo-grid-shell p {
-  color: #f1f5f9 !important;
+.promo-grid-shell > div:first-child p {
+  color: var(--amazon-muted) !important;
 }
 
 .promo-grid-shell > div:first-child > div > span {
@@ -6141,10 +5971,16 @@ body {
   background: #ffffff;
 }
 
-.auction-live-badge,
-.auction-ended-badge,
 .auction-condition-badge {
-  color: #ffffff !important;
+  color: var(--amazon-text) !important;
+}
+
+.auction-live-badge {
+  color: #991b1b !important;
+}
+
+.auction-ended-badge {
+  color: #334155 !important;
 }
 
 .auction-secondary-button,
@@ -7184,4 +7020,721 @@ body {
   color: #374151 !important;
   opacity: 1 !important;
   cursor: not-allowed;
+}
+
+#page-home-content.active {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.5vw, 2.25rem);
+}
+
+#page-home-content.active > * + * {
+  margin-top: 0 !important;
+}
+
+#page-vip,
+#page-auctions,
+#page-partners,
+#page-recommendations {
+  min-height: 50vh;
+}
+
+#authModal:not(.hidden) {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: max(0.75rem, env(safe-area-inset-top)) 0.75rem max(0.75rem, env(safe-area-inset-bottom)) !important;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#authModal:not(.hidden) .auth-modal-panel {
+  width: min(100%, 32rem);
+  max-height: min(90vh, calc(100vh - 1.5rem));
+  max-height: min(90dvh, calc(100dvh - 1.5rem));
+  margin: auto !important;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+#authModal .auth-modal-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #ffffff;
+}
+
+#authModal .auth-modal-close {
+  display: inline-flex;
+  min-width: 5.25rem;
+  min-height: 2.75rem;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  border: 2px solid #131921 !important;
+  border-radius: 9999px;
+  background: #ffd814 !important;
+  color: #0f1111 !important;
+  font-size: 0.75rem;
+  font-weight: 900;
+  line-height: 1;
+  box-shadow: 0 2px 6px rgba(15, 17, 17, 0.18);
+}
+
+#authModal .auth-modal-close:hover,
+#authModal .auth-modal-close:focus-visible {
+  background: #f7ca00 !important;
+  color: #0f1111 !important;
+  outline: 3px solid rgba(255, 216, 20, 0.45);
+  outline-offset: 2px;
+}
+
+@media (max-width: 639px) {
+  #authModal:not(.hidden) {
+    padding-inline: 0.5rem !important;
+  }
+
+  #authModal:not(.hidden) .auth-modal-panel {
+    padding: 1rem !important;
+  }
+}
+
+#aiRecommendationsGrid article span {
+  border-color: #bbf7d0 !important;
+  background: #ecfdf5 !important;
+  color: #166534 !important;
+}
+
+#page-admin {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(1.25rem, 2.5vw, 2rem) !important;
+  color: #0f1111 !important;
+}
+
+#page-admin > * + * {
+  margin-top: 0 !important;
+}
+
+#page-admin > header,
+#page-admin > section[aria-label="مؤشرات المتجر"] > article,
+#page-admin > section[aria-labelledby="adminInventoryHealthTitle"],
+#page-admin > header + div,
+#page-admin > section[aria-labelledby="adminInventoryHealthTitle"] + div,
+#page-admin > section[aria-label="تحليلات المتجر"] > article,
+#page-admin > section[aria-labelledby="adminAuditTitle"],
+#page-admin #adminOrderManagement,
+#page-admin #adminCategoryForm,
+#page-admin section[aria-labelledby="adminUsersTitle"],
+#page-admin #adminAdsSection,
+#page-admin #adminReferralsSection,
+#page-admin #adminSubscriptionsSection,
+#page-admin #adminNewsletterSection,
+#page-admin #adminAuctionsSection {
+  border: 1px solid #d5d9d9 !important;
+  border-radius: 1rem !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+  box-shadow: 0 3px 12px rgba(15, 17, 17, 0.06) !important;
+}
+
+#page-admin > header {
+  display: flex;
+  overflow: visible;
+  padding: clamp(1.25rem, 3vw, 2rem) !important;
+}
+
+#page-admin > header > div {
+  width: 100%;
+  flex-direction: column;
+  align-items: stretch !important;
+}
+
+#page-admin > header h1,
+#page-admin h2,
+#page-admin h3 {
+  color: #0f1111 !important;
+}
+
+#page-admin > header p,
+#page-admin p[class*="text-slate-"],
+#page-admin .text-slate-300,
+#page-admin .text-slate-400,
+#page-admin .text-slate-500,
+#page-admin .text-slate-600,
+#page-admin .text-slate-100,
+#page-admin .text-slate-200 {
+  color: #475569 !important;
+}
+
+#page-admin > header .text-emerald-200,
+#page-admin > header .text-emerald-300,
+#page-admin > header .text-emerald-400,
+#page-admin .text-emerald-200,
+#page-admin .text-emerald-300,
+#page-admin .text-emerald-400 {
+  color: #166534 !important;
+}
+
+#page-admin .text-amber-200,
+#page-admin .text-amber-300 {
+  color: #92400e !important;
+}
+
+#page-admin .text-rose-200,
+#page-admin .text-rose-300 {
+  color: #b91c1c !important;
+}
+
+#page-admin .text-sky-300 {
+  color: #075985 !important;
+}
+
+#page-admin > header .text-white:not(button),
+#page-admin > section[aria-label="مؤشرات المتجر"] .text-white:not(button),
+#page-admin > section[aria-labelledby="adminInventoryHealthTitle"] .text-white:not(button),
+#page-admin > section[aria-label="تحليلات المتجر"] .text-white:not(button),
+#page-admin > section[aria-labelledby="adminAuditTitle"] .text-white:not(button),
+#page-admin #adminOrderManagement .text-white:not(button),
+#page-admin #adminCategoryForm .text-white:not(button),
+#page-admin section[aria-labelledby="adminUsersTitle"] .text-white:not(button),
+#page-admin #adminAdsSection .text-white:not(button) {
+  color: #0f1111 !important;
+}
+
+#page-admin .admin-dashboard-shortcuts {
+  display: grid !important;
+  width: 100%;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.65rem !important;
+}
+
+#page-admin .admin-dashboard-shortcuts > a,
+#page-admin .admin-dashboard-shortcuts > button {
+  min-height: 2.875rem;
+  justify-content: center;
+  border-radius: 0.65rem !important;
+  padding-inline: 0.85rem;
+  text-align: center;
+  white-space: normal;
+}
+
+#page-admin :is(#adminCatalogSection, #adminAdsSection, #adminReferralsSection, #adminSubscriptionsSection, #adminAuctionsSection, #adminNewsletterSection) {
+  scroll-margin-top: 1rem;
+}
+
+#page-admin:has(#adminCatalogSection:target) .admin-dashboard-shortcuts a[href="#adminCatalogSection"],
+#page-admin:has(#adminAdsSection:target) .admin-dashboard-shortcuts a[href="#adminAdsSection"],
+#page-admin:has(#adminReferralsSection:target) .admin-dashboard-shortcuts a[href="#adminReferralsSection"],
+#page-admin:has(#adminSubscriptionsSection:target) .admin-dashboard-shortcuts a[href="#adminSubscriptionsSection"],
+#page-admin:has(#adminAuctionsSection:target) .admin-dashboard-shortcuts a[href="#adminAuctionsSection"],
+#page-admin:has(#adminNewsletterSection:target) .admin-dashboard-shortcuts a[href="#adminNewsletterSection"] {
+  border-color: #fcd200 !important;
+  background: #fff8cc !important;
+  color: #0f1111 !important;
+  box-shadow: inset 0 0 0 1px rgba(252, 210, 0, 0.3);
+}
+
+#page-admin > section[aria-label="مؤشرات المتجر"] > article {
+  min-height: 8rem;
+  border-radius: 0.85rem !important;
+}
+
+#page-admin > section[aria-label="مؤشرات المتجر"] > article p {
+  color: #475569 !important;
+}
+
+#page-admin > section[aria-label="مؤشرات المتجر"] > article p[id] {
+  color: #0f1111 !important;
+}
+
+#page-admin #adminTotalSales,
+#page-admin #adminCompletedOrders,
+#page-admin #adminTotalOrders,
+#page-admin #adminRegisteredUsers {
+  color: #0f1111 !important;
+}
+
+#page-admin > section[aria-label="مؤشرات المتجر"] > article > div > span {
+  border-color: #d5d9d9 !important;
+  background: #f3f4f6 !important;
+  color: #007185 !important;
+  box-shadow: none !important;
+}
+
+#page-admin > section[aria-labelledby="adminInventoryHealthTitle"] button {
+  border-color: #d5d9d9 !important;
+  background: #f8fafc !important;
+  color: #0f1111 !important;
+  box-shadow: none !important;
+}
+
+#page-admin > section[aria-labelledby="adminInventoryHealthTitle"] button:hover {
+  border-color: #007185 !important;
+  background: #f1f5f9 !important;
+}
+
+#page-admin > section[aria-labelledby="adminInventoryHealthTitle"] button .text-white {
+  color: #0f1111 !important;
+}
+
+#page-admin > section[aria-labelledby="adminInventoryHealthTitle"] button .text-emerald-200 {
+  color: #166534 !important;
+}
+
+#page-admin > section[aria-labelledby="adminInventoryHealthTitle"] button .text-rose-200 {
+  color: #b91c1c !important;
+}
+
+#page-admin > section[aria-label="تحليلات المتجر"] > article h2 {
+  color: #0f1111 !important;
+}
+
+#page-admin > section[aria-label="تحليلات المتجر"] > article p {
+  color: #475569 !important;
+}
+
+#page-admin #adminAuditTitle,
+#page-admin #adminOrdersTitle,
+#page-admin #adminCategoryForm h2,
+#page-admin #adminUsersTitle,
+#page-admin #adminAdsTitle,
+#page-admin #adminReferralsTitle,
+#page-admin #adminSubscriptionsTitle,
+#page-admin #adminNewsletterTitle,
+#page-admin #adminAuctionsTitle {
+  color: #0f1111 !important;
+}
+
+#page-admin #adminAuditTitle ~ *,
+#page-admin #adminOrdersTitle ~ *,
+#page-admin #adminUsersTitle ~ * {
+  color: inherit;
+}
+
+#page-admin #firestoreAdminStatus,
+#page-admin #adminAdsStatus,
+#page-admin #adminReferralsStatus,
+#page-admin #adminSubscriptionsStatus,
+#page-admin #adminNewsletterStatus,
+#page-admin #adminAuctionsStatus {
+  color: #475569 !important;
+}
+
+#page-admin input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+#page-admin select,
+#page-admin textarea {
+  border-color: #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#page-admin input::placeholder,
+#page-admin textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+#page-admin table {
+  color: #334155 !important;
+}
+
+#page-admin table thead {
+  background: #f1f5f9 !important;
+  color: #0f1111 !important;
+}
+
+#page-admin table th {
+  border-color: #e2e8f0 !important;
+  color: #0f1111 !important;
+}
+
+#page-admin table tbody td {
+  border-color: #e2e8f0 !important;
+  color: #334155 !important;
+}
+
+#page-admin #auditLogsTableBody tr,
+#page-admin #adminOrderRows tr,
+#page-admin #adminCategoryRows tr,
+#page-admin #adminUserRows tr {
+  border-color: #e2e8f0 !important;
+}
+
+#page-admin #auditLogsTableBody tr:hover,
+#page-admin #adminOrderRows tr:hover,
+#page-admin #adminCategoryRows tr:hover,
+#page-admin #adminUserRows tr:hover {
+  background: #f8fafc !important;
+}
+
+#page-admin #auditLogSearch,
+#page-admin #auditLogActionFilter,
+#page-admin #adminOrderSearch,
+#page-admin #adminOrderStatusFilter,
+#page-admin #adminCategoryRows select,
+#page-admin #adminUserRows select {
+  border-color: #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#page-admin button[class*="bg-slate-900"],
+#page-admin button[class*="bg-slate-800"] {
+  border-color: #131921 !important;
+  background: #131921 !important;
+  color: #ffffff !important;
+}
+
+#page-admin button[class*="bg-emerald-"] {
+  border-color: #fcd200 !important;
+  background: #ffd814 !important;
+  color: #0f1111 !important;
+}
+
+#page-admin button[class*="bg-emerald-"]:hover {
+  background: #f7ca00 !important;
+  color: #0f1111 !important;
+}
+
+@media (max-width: 639px) {
+  #page-admin > header {
+    padding: 1rem !important;
+  }
+
+  #page-admin .admin-dashboard-shortcuts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  #page-admin .admin-dashboard-shortcuts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 359px) {
+  #page-admin .admin-dashboard-shortcuts {
+    grid-template-columns: 1fr;
+  }
+}
+
+#vipPlansSection {
+  border-color: #d5d9d9 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#vipPlansSection h2,
+#vipPlansSection h3,
+#vipPlansSection label,
+#vipPlansSection .vip-plan-card > p,
+#vipPlansSection .vip-payment-number,
+#vipPlansSection .vip-outline-button {
+  color: #0f1111 !important;
+}
+
+#vipPlansSection .text-slate-300,
+#vipPlansSection .vip-benefit-list,
+#vipPlansSection #vipCheckStatus {
+  color: #475569 !important;
+}
+
+#vipPlansSection .vip-section-kicker,
+#vipPlansSection .vip-plan-label {
+  color: #78530a !important;
+}
+
+#vipPlansSection .vip-plan-card,
+#vipPlansSection .vip-lookup-panel {
+  border-color: #d5d9d9 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+  box-shadow: 0 3px 12px rgba(15, 17, 17, 0.07) !important;
+}
+
+#vipPlansSection .vip-plan-card-featured {
+  border-color: #c49a31 !important;
+  background: #fffaf0 !important;
+}
+
+#vipPlansSection .vip-payment-number {
+  border: 1px solid #d5d9d9 !important;
+  background: #f8fafc !important;
+  overflow-wrap: anywhere;
+}
+
+#vipPlansSection .vip-lookup-panel {
+  background: #f8fafc !important;
+}
+
+#vipPlansSection .vip-lookup-panel input {
+  border-color: #94a3b8 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#vipPlansSection .vip-lookup-panel input::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+#vipPlansSection .vip-benefit-list i {
+  color: #78530a !important;
+}
+
+#vipPlansSection .vip-subscribe-button,
+#vipSubscriptionModal .vip-subscribe-button {
+  min-height: 44px;
+  border: 1px solid #fcd200 !important;
+  background: #ffd814 !important;
+  color: #0f1111 !important;
+  font-weight: 800;
+}
+
+#vipPlansSection .vip-subscribe-button:hover:not(:disabled),
+#vipSubscriptionModal .vip-subscribe-button:hover:not(:disabled) {
+  background: #f7ca00 !important;
+  color: #0f1111 !important;
+}
+
+#vipPlansSection .vip-subscribe-button:disabled,
+#vipSubscriptionModal .vip-subscribe-button:disabled {
+  border-color: #cbd5e1 !important;
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  opacity: 1;
+}
+
+#vipPlansSection .vip-outline-button,
+#vipSubscriptionModal .vip-close-button {
+  min-height: 44px;
+  border: 1px solid #94a3b8 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#vipPlansSection .vip-outline-button:hover,
+#vipSubscriptionModal .vip-close-button:hover {
+  border-color: #64748b !important;
+  background: #f1f5f9 !important;
+  color: #0f1111 !important;
+}
+
+#vipSubscriptionModal .vip-subscription-modal {
+  border-color: #d5d9d9 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#vipSubscriptionModal label,
+#vipSubscriptionModal h2,
+#vipSubscriptionModal h3,
+#vipSubscriptionModal .vip-transfer-instructions,
+#vipSubscriptionModal .vip-transfer-instructions p {
+  color: #0f1111 !important;
+}
+
+#vipSubscriptionModal label.text-gray-700,
+#vipSubscriptionModal label.text-gray-600 {
+  color: #334155 !important;
+}
+
+#vipSubscriptionModal input,
+#vipSubscriptionModal select,
+#vipSubscriptionModal textarea {
+  border-color: #94a3b8 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#vipSubscriptionModal input::placeholder,
+#vipSubscriptionModal textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+#productQuizModal {
+  background: rgba(15, 23, 42, 0.65) !important;
+  opacity: 1 !important;
+}
+
+#productQuizModal > div {
+  min-height: 100dvh;
+  padding: 1rem;
+}
+
+#productQuizModal section,
+#productQuizModal section.bg-white {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border: 1px solid #d5d9d9 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+  opacity: 1 !important;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+
+#productQuizModal h2,
+#productQuizModal label,
+#productQuizModal .text-amazon-navy,
+#productQuizModal .text-gray-700 {
+  color: #0f1111 !important;
+}
+
+#productQuizModal .text-gray-500 {
+  color: #475569 !important;
+}
+
+#productQuizModal .text-amazon-orange {
+  color: #78530a !important;
+}
+
+#productQuizModal select {
+  min-height: 44px;
+  border: 1px solid #94a3b8 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+  color-scheme: light;
+  opacity: 1 !important;
+}
+
+#productQuizModal select option {
+  background: #ffffff;
+  color: #0f1111;
+}
+
+#productQuizModal button[aria-label="إغلاق الاختبار"] {
+  min-width: 40px;
+  min-height: 40px;
+  border: 1px solid #cbd5e1 !important;
+  background: #f1f5f9 !important;
+  color: #0f1111 !important;
+}
+
+#productQuizModal button[aria-label="إغلاق الاختبار"]:hover {
+  background: #e2e8f0 !important;
+}
+
+#productQuizForm button[type="submit"] {
+  min-height: 44px;
+  border: 1px solid #fcd200 !important;
+  background: #ffd814 !important;
+  color: #0f1111 !important;
+}
+
+#productQuizForm button[type="submit"]:hover {
+  background: #f7ca00 !important;
+  color: #0f1111 !important;
+}
+
+#productQuizModal #productQuizResults {
+  border: 1px solid #bbf7d0 !important;
+  background: #f0fdf4 !important;
+  color: #166534 !important;
+}
+
+#authModal > .auth-modal-panel {
+  max-height: calc(100dvh - 2rem);
+  overflow-y: auto;
+  border: 1px solid #d5d9d9 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+  opacity: 1 !important;
+}
+
+#authModal .auth-modal-header {
+  border-color: #e2e8f0 !important;
+}
+
+#authModal .auth-modal-header p,
+#authModal label {
+  color: #334155 !important;
+}
+
+#authModal label.text-gray-700,
+#authModal label.text-gray-600 {
+  color: #334155 !important;
+}
+
+#authModal input,
+#authModal select,
+#authModal textarea {
+  border: 1px solid #94a3b8 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#authModal input::placeholder,
+#authModal textarea::placeholder {
+  color: #64748b !important;
+  opacity: 1;
+}
+
+#authModal #authLoginTab,
+#authModal button[type="submit"][data-auth-action] {
+  border: 1px solid #fcd200 !important;
+  background: #ffd814 !important;
+  color: #0f1111 !important;
+}
+
+#authModal #authSignupTab,
+#authModal button[data-auth-action]:not([type="submit"]) {
+  border: 1px solid #cbd5e1 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#authModal #authSignupTab:hover,
+#authModal button[data-auth-action]:not([type="submit"]):hover {
+  background: #f8fafc !important;
+}
+
+#authModal button:disabled {
+  border-color: #cbd5e1 !important;
+  background: #f1f5f9 !important;
+  color: #475569 !important;
+  opacity: 1;
+}
+
+#storeAiAssistant > button {
+  width: max-content;
+  min-width: 13rem;
+  max-width: calc(100vw - 2rem);
+  min-height: 3.5rem;
+  padding: 0.75rem 1rem !important;
+  border: 1px solid #d5d9d9 !important;
+  border-radius: 9999px !important;
+  background: #ffffff !important;
+  color: #131921 !important;
+  box-shadow: 0 4px 16px rgba(15, 17, 17, 0.2) !important;
+  white-space: nowrap;
+}
+
+#storeAiAssistant > button > i {
+  flex: 0 0 auto;
+  color: #131921 !important;
+}
+
+#storeAiAssistant > button > span {
+  display: inline !important;
+  min-width: 0;
+  overflow: hidden;
+  color: #0f1111 !important;
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vip-active-badge {
+  border: 1px solid #86efac !important;
+  background: #f0fdf4 !important;
+  color: #166534 !important;
 }

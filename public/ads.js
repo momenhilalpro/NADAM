@@ -471,47 +471,47 @@
         const rows = document.getElementById('adminAdsRows');
         const status = document.getElementById('adminAdsStatus');
         if (!ads.length) {
-            rows.innerHTML = '<p class="rounded-xl border border-gray-800 p-4 text-sm text-slate-400">لا توجد طلبات إعلانية حتى الآن.</p>';
+            rows.innerHTML = '<p class="rounded-xl border border-gray-200 p-4 text-sm text-gray-600">لا توجد طلبات إعلانية حتى الآن.</p>';
             status.textContent = 'تم تحميل 0 طلب.';
             return;
         }
         const labels = { pending: 'قيد المراجعة', approved: 'نشط', paused: 'متوقف مؤقتاً', rejected: 'مرفوض', expired: 'منتهي' };
         rows.innerHTML = ads.map(ad => {
-            const stateClass = ad.status === 'approved' ? 'bg-emerald-400/10 text-emerald-300' :
-                ad.status === 'pending' ? 'bg-amber-400/10 text-amber-300' :
-                    ad.status === 'rejected' || ad.status === 'expired' ? 'bg-rose-400/10 text-rose-300' :
-                        'bg-slate-400/10 text-slate-300';
+            const stateClass = ad.status === 'approved' ? 'bg-emerald-50 text-emerald-800' :
+                ad.status === 'pending' ? 'bg-amber-50 text-amber-800' :
+                    ad.status === 'rejected' || ad.status === 'expired' ? 'bg-rose-50 text-rose-800' :
+                        'bg-slate-100 text-slate-700';
             const actions = [
                 ...(ad.status !== 'approved' ? [`<button type="button" data-ad-action="approved" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg bg-emerald-700 px-3 text-[11px] font-black text-white hover:bg-emerald-600">تفعيل ونشر</button>`] : []),
-                ...(ad.status === 'approved' ? [`<button type="button" data-ad-action="paused" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-amber-500/30 px-3 text-[11px] font-bold text-amber-200 hover:bg-amber-500/10">إيقاف مؤقت</button>`] : []),
-                ...(ad.status !== 'rejected' ? [`<button type="button" data-ad-action="rejected" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-rose-500/30 px-3 text-[11px] font-bold text-rose-200 hover:bg-rose-500/10">رفض</button>`] : []),
-                `<button type="button" data-ad-action="delete" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-gray-700 px-3 text-[11px] font-bold text-slate-300 hover:bg-white/5">حذف</button>`
+                ...(ad.status === 'approved' ? [`<button type="button" data-ad-action="paused" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-amber-300 bg-amber-50 px-3 text-[11px] font-bold text-amber-900 hover:bg-amber-100">إيقاف مؤقت</button>`] : []),
+                ...(ad.status !== 'rejected' ? [`<button type="button" data-ad-action="rejected" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-[11px] font-bold text-rose-800 hover:bg-rose-100">رفض</button>`] : []),
+                `<button type="button" data-ad-action="delete" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-gray-300 bg-white px-3 text-[11px] font-bold text-gray-700 hover:bg-gray-50">حذف</button>`
             ].join('');
             const imagePreview = `<img src="${escapeHtml(ad.imageUrl)}" alt="${escapeHtml(ad.adTitle)}" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover">`;
             const imageContainer = String(ad.imageUrl).startsWith('https://')
                 ? `<a href="${escapeHtml(ad.imageUrl)}" target="_blank" rel="noopener noreferrer" class="block h-44 bg-slate-900 sm:h-full">${imagePreview}</a>`
                 : `<div class="block h-44 bg-slate-900 sm:h-full">${imagePreview}</div>`;
-            return `<article class="overflow-hidden rounded-2xl border border-gray-800 bg-[#070A10]">
+            return `<article class="overflow-hidden rounded-2xl border border-gray-200 bg-white">
                 <div class="grid grid-cols-1 sm:grid-cols-[10rem_minmax(0,1fr)]">
                     ${imageContainer}
                     <div class="min-w-0 space-y-3 p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
-                            <h3 class="font-black text-white">${escapeHtml(ad.adTitle)}</h3>
+                            <h3 class="font-black text-gray-900">${escapeHtml(ad.adTitle)}</h3>
                             <span class="rounded-full px-2.5 py-1 text-[10px] font-black ${stateClass}">${escapeHtml(labels[ad.status] || ad.status)}</span>
                         </div>
-                        <p class="text-xs leading-5 text-slate-300">${escapeHtml(ad.adDescription)}</p>
-                        <dl class="grid grid-cols-2 gap-2 text-[11px] text-slate-400 sm:grid-cols-3">
-                            <div><dt>الشركة / المسؤول</dt><dd class="mt-1 font-bold text-slate-200">${escapeHtml(ad.companyName)} / ${escapeHtml(ad.contactName)}</dd></div>
-                            <div><dt>الهاتف</dt><dd class="mt-1"><a href="tel:${encodeURIComponent(ad.phone)}" dir="ltr" class="font-bold text-sky-300 hover:underline">${escapeHtml(ad.phone)}</a></dd></div>
-                            <div><dt>البريد</dt><dd class="mt-1 break-all"><a href="mailto:${escapeHtml(ad.email)}" class="font-bold text-sky-300 hover:underline">${escapeHtml(ad.email)}</a></dd></div>
-                            <div><dt>الباقة / المدة</dt><dd class="mt-1 font-bold text-slate-200">${ad.packageType === 'top_banner' ? 'شريط علوي' : 'بطاقة مميزة'} · ${Number(ad.durationDays)} يوم</dd></div>
-                            <div><dt>المبلغ</dt><dd class="mt-1 font-black text-amber-300">${Number(ad.priceEGP).toLocaleString('ar-EG')} ج.م</dd></div>
-                            <div><dt>الظهور / النقرات</dt><dd class="mt-1 font-black text-white">${Number(ad.impressions || 0).toLocaleString('ar-EG')} / ${Number(ad.clicks || 0).toLocaleString('ar-EG')}</dd></div>
+                        <p class="text-xs leading-5 text-gray-700">${escapeHtml(ad.adDescription)}</p>
+                        <dl class="grid grid-cols-2 gap-2 text-[11px] text-gray-600 sm:grid-cols-3">
+                            <div><dt>الشركة / المسؤول</dt><dd class="mt-1 font-bold text-gray-800">${escapeHtml(ad.companyName)} / ${escapeHtml(ad.contactName)}</dd></div>
+                            <div><dt>الهاتف</dt><dd class="mt-1"><a href="tel:${encodeURIComponent(ad.phone)}" dir="ltr" class="font-bold text-[#007185] hover:underline">${escapeHtml(ad.phone)}</a></dd></div>
+                            <div><dt>البريد</dt><dd class="mt-1 break-all"><a href="mailto:${escapeHtml(ad.email)}" class="font-bold text-[#007185] hover:underline">${escapeHtml(ad.email)}</a></dd></div>
+                            <div><dt>الباقة / المدة</dt><dd class="mt-1 font-bold text-gray-800">${ad.packageType === 'top_banner' ? 'شريط علوي' : 'بطاقة مميزة'} · ${Number(ad.durationDays)} يوم</dd></div>
+                            <div><dt>المبلغ</dt><dd class="mt-1 font-black text-[#b12704]">${Number(ad.priceEGP).toLocaleString('ar-EG')} ج.م</dd></div>
+                            <div><dt>الظهور / النقرات</dt><dd class="mt-1 font-black text-gray-900">${Number(ad.impressions || 0).toLocaleString('ar-EG')} / ${Number(ad.clicks || 0).toLocaleString('ar-EG')}</dd></div>
                             <div><dt>تاريخ الطلب</dt><dd class="mt-1">${escapeHtml(formatDate(ad.createdAt))}</dd></div>
                             <div><dt>انتهاء الإعلان</dt><dd class="mt-1">${escapeHtml(formatDate(ad.expiresAt))}</dd></div>
-                            <div><dt>الرابط المستهدف</dt><dd class="mt-1 break-all"><a href="${escapeHtml(ad.targetUrl)}" target="_blank" rel="noopener noreferrer" class="text-sky-300 hover:underline">فتح الرابط</a></dd></div>
+                            <div><dt>الرابط المستهدف</dt><dd class="mt-1 break-all"><a href="${escapeHtml(ad.targetUrl)}" target="_blank" rel="noopener noreferrer" class="text-[#007185] hover:underline">فتح الرابط</a></dd></div>
                         </dl>
-                        <div class="flex flex-wrap gap-2 border-t border-gray-800 pt-3">${actions}</div>
+                        <div class="flex flex-wrap gap-2 border-t border-gray-200 pt-3">${actions}</div>
                     </div>
                 </div>
             </article>`;

@@ -9,6 +9,9 @@ export default defineConfig(({ mode }) => {
       rollupOptions: {
         input: {
           main: fileURLToPath(new URL('./index.html', import.meta.url)),
+          account: fileURLToPath(new URL('./account.html', import.meta.url)),
+          admin: fileURLToPath(new URL('./admin.html', import.meta.url)),
+          features: fileURLToPath(new URL('./features.html', import.meta.url)),
           splash: fileURLToPath(new URL('./splash.html', import.meta.url))
         }
       }

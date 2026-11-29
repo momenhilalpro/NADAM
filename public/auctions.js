@@ -125,7 +125,7 @@
                 <div class="auction-card-media">
                     ${imageUrl
                         ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(auction.title)}" loading="lazy">`
-                        : '<i class="fa-solid fa-box-open text-4xl text-blue-300" aria-hidden="true"></i>'}
+                        : '<i class="fa-solid fa-box-open text-4xl text-blue-700" aria-hidden="true"></i>'}
                     <span class="auction-condition-badge">${escapeHtml(auction.condition || 'قطعة مختارة')}</span>
                     <span class="auction-live-badge" data-auction-live ${status === 'active' ? '' : 'hidden'}>
                         <span class="auction-live-dot" aria-hidden="true"></span>LIVE

@@ -52,7 +52,7 @@
                             ${referral.commissionLabel ? `<span class="referral-commission-badge">${escapeHtml(referral.commissionLabel)}</span>` : ''}
                         </div>
                         <h3 class="mt-3 line-clamp-2 text-base font-black">${escapeHtml(referral.title)}</h3>
-                        <p class="mt-2 line-clamp-3 text-xs leading-6 text-slate-400">${escapeHtml(referral.description)}</p>
+                        <p class="mt-2 line-clamp-3 text-xs leading-6 text-slate-600">${escapeHtml(referral.description)}</p>
                         <span class="referral-card-cta mt-4 inline-flex items-center gap-2">تسوق العرض الآن <i class="fa-solid fa-arrow-up-right-from-square" aria-hidden="true"></i></span>
                     </div>
                 </a>
@@ -126,8 +126,8 @@
                             <h3 class="font-black">${escapeHtml(referral.title)}</h3>
                             <span class="referral-state-pill ${referral.isActive ? 'is-active' : 'is-inactive'}">${referral.isActive ? 'نشط' : 'متوقف'}</span>
                         </div>
-                        <p class="mt-1 text-xs text-slate-400">${escapeHtml(referral.partnerName)}</p>
-                        <p class="mt-2 line-clamp-2 text-xs leading-5 text-slate-300">${escapeHtml(referral.description)}</p>
+                        <p class="mt-1 text-xs text-slate-600">${escapeHtml(referral.partnerName)}</p>
+                        <p class="mt-2 line-clamp-2 text-xs leading-5 text-slate-600">${escapeHtml(referral.description)}</p>
                     </div>
                 </div>
                 <dl class="referral-admin-stats">
