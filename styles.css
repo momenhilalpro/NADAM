@@ -7147,3 +7147,41 @@ body {
     padding: 1rem;
   }
 }
+
+#page-admin:not(.active) {
+  display: none !important;
+}
+
+#page-admin .admin-dashboard-shortcuts > a {
+  border-color: #d5d9d9 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#page-admin .admin-dashboard-shortcuts > a:hover,
+#page-admin .admin-dashboard-shortcuts > a:focus-visible {
+  border-color: #007185 !important;
+  background: #f3f4f6 !important;
+  color: #0f1111 !important;
+}
+
+#page-admin > header button.admin-add-product-button {
+  border: 1px solid #fcd200 !important;
+  background: #ffd814 !important;
+  color: #0f1111 !important;
+  opacity: 1 !important;
+}
+
+#page-admin > header button.admin-add-product-button:hover,
+#page-admin > header button.admin-add-product-button:focus-visible {
+  background: #f7ca00 !important;
+  color: #0f1111 !important;
+}
+
+#page-admin button:disabled {
+  border-color: #cbd5e1 !important;
+  background: #e2e8f0 !important;
+  color: #374151 !important;
+  opacity: 1 !important;
+  cursor: not-allowed;
+}
