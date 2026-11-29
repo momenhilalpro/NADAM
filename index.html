@@ -834,34 +834,61 @@
     <!-- ================= HEADER (AMAZON ENTERPRISE STYLE) ================= -->
     <header id="storeHeader" class="sticky top-0 z-40 shadow-lg transition-shadow duration-300">
         <div id="announcementBar" class="relative h-8 overflow-hidden bg-amazon-yellow px-3 text-center text-[11px] font-black text-amazon-navy sm:h-9 sm:text-xs" role="region" aria-label="إعلانات المتجر">
-            <div id="announcementText" class="flex h-full items-center justify-center transition-all duration-500">🚚 توصيل سريع لجميع المحافظات</div>
+            <div id="announcementText" class="flex h-full items-center justify-center transition-all duration-500">متجر صقر العرب • فحص شامل قبل الشحن</div>
         </div>
 
         <!-- Top Main Navigation Bar -->
         <div class="border-b border-white/10 bg-[rgba(15,21,37,0.82)] px-3 py-2 text-white backdrop-blur-[16px] supports-[backdrop-filter]:bg-[rgba(15,21,37,0.82)] md:px-5 md:py-2.5">
-            <div class="mx-auto flex max-w-7xl items-center justify-between gap-2 md:gap-4">
+            <div class="store-header-content mx-auto grid max-w-7xl items-center gap-2 md:gap-4">
             
-            <button id="mobileMenuButton" type="button" onclick="openMobileMenu()" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:border-amazon-yellow hover:text-amazon-yellow lg:hidden" aria-label="فتح قائمة الأقسام">
+            <button id="mobileMenuButton" type="button" onclick="openMobileMenu()" class="store-header-menu flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white transition hover:border-amazon-yellow hover:text-amazon-yellow lg:hidden" aria-label="فتح قائمة الأقسام">
                 <i class="fa-solid fa-bars-staggered text-lg" aria-hidden="true"></i>
             </button>
 
             <!-- Brand Logo -->
-            <button type="button" class="group flex shrink-0 items-center gap-2 rounded-lg p-1 text-right" onclick="navigateTo('home')" aria-label="الانتقال إلى الرئيسية - متجر الندم">
+            <button type="button" class="store-header-brand group flex shrink-0 items-center gap-2 rounded-lg p-1 text-right" onclick="navigateTo('home')" aria-label="الانتقال إلى الرئيسية - صقر العرب">
                 <span class="store-brand-lockup relative flex items-center gap-2 rounded-lg border border-amazon-orange/50 bg-gradient-to-l from-amazon-orange via-[#1D4ED8] to-amazon-yellow px-2 py-1.5 text-amazon-navy shadow-[0_0_18px_rgba(30, 58, 138,.2)] transition group-hover:shadow-[0_0_26px_rgba(30, 58, 138,.35)] sm:px-3">
                         <span class="store-brand-mark flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-amazon-yellow/70 bg-amazon-navy shadow-[0_0_14px_rgba(30, 58, 138,.22)]">
-                        <img src="/falcon-logo.svg" alt="شعار متجر الندم" class="falcon-logo-image" width="50" height="50" loading="eager">
+                        <img src="/falcon-logo.svg" alt="شعار صقر العرب" class="falcon-logo-image" width="50" height="50" loading="eager">
                     </span>
                     <span class="min-w-0 text-right leading-none">
-                            <span class="store-brand-title block whitespace-nowrap text-base font-black tracking-normal text-amazon-navy sm:text-xl md:text-2xl">متجر الندم</span>
-                            <span class="store-brand-subtitle hidden whitespace-nowrap text-[8px] font-black text-amazon-navy/70 sm:block md:text-[9px]">مملكة الإلكترونيات والتقنية</span>
+                            <span class="store-brand-title block whitespace-nowrap text-base font-black tracking-normal text-amazon-navy sm:text-xl md:text-2xl">صقر العرب</span>
+                            <span class="store-brand-subtitle hidden whitespace-nowrap text-[8px] font-black text-amazon-navy/70 sm:block md:text-[9px]">عالمك التقني الموثوق</span>
                     </span>
                 </span>
             </button>
 
-           
+            <div class="store-search-row store-header-search border-b border-gray-200 bg-white/95 px-3 py-2 backdrop-blur-md shadow-[0_8px_20px_rgba(15,23,42,.08)]">
+                <div class="mx-auto flex max-w-7xl items-center gap-2">
+                    <div class="flex min-h-11 min-w-0 flex-1 items-center overflow-hidden rounded-full border border-gray-300 bg-white shadow-sm transition focus-within:border-amazon-orange focus-within:ring-4 focus-within:ring-amazon-orange/10">
+                        <select id="searchCategorySelect" onchange="filterProducts()" aria-label="تصفية البحث حسب القسم" class="hidden h-full bg-gray-50 px-3 text-xs font-bold text-gray-800 outline-none md:block">
+                            <option value="all">جميع الأقسام</option>
+                            <option value="laptops">لابتوبات وكمبيوتر</option>
+                            <option value="phones">هواتف وتابلت</option>
+                            <option value="monitors">شاشات وتلفزيونات</option>
+                            <option value="audio">سماعات وساعات</option>
+                            <option value="gaming">ألعاب وملحقات</option>
+                            <option value="cameras">كاميرات وتصوير</option>
+                            <option value="smarthome">منزل ذكي</option>
+                            <option value="cables">شواحن ووصلات</option>
+                        </select>
+                        <input type="search" id="searchInput" oninput="filterProducts()" aria-label="ابحث في منتجات صقر العرب" placeholder="ابحث في صقر العرب عن منتج أو علامة تجارية..." class="w-full min-w-0 px-3 py-2.5 text-sm text-gray-900 outline-none placeholder-gray-400">
+                        <button id="voiceSearchButton" type="button" onclick="startVoiceSearch()" aria-label="البحث بالصوت باللغة العربية" title="البحث بالصوت"
+                            class="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-100 bg-white text-red-600 transition hover:border-red-200 hover:bg-red-50 active:scale-95">
+                            <i id="voiceSearchIcon" class="fa-solid fa-microphone text-base" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" onclick="filterProducts()" aria-label="بحث" class="mr-1 flex h-9 w-11 shrink-0 items-center justify-center rounded-full bg-amazon-orange text-amazon-navy transition-transform hover:bg-amazon-orangeHover active:scale-95 sm:w-12">
+                            <i class="fa-solid fa-magnifying-glass text-base sm:text-lg" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="openProductQuiz()" class="shrink-0 rounded-md bg-amazon-navy px-3 py-2.5 text-[10px] font-black text-white hover:bg-amazon-lightNavy sm:px-4 sm:text-xs">
+                        <i class="fa-solid fa-wand-magic-sparkles ml-1 text-amazon-yellow" aria-hidden="true"></i><span class="hidden sm:inline">اعثر على منتجك</span><span class="sm:hidden">اختبار</span>
+                    </button>
+                </div>
+            </div>
 
             <!-- Right Actions Area -->
-            <div class="flex min-w-0 items-center gap-1.5 text-xs sm:gap-2 md:gap-3">
+            <div class="store-header-actions flex min-w-0 items-center gap-1.5 text-xs sm:gap-2 md:gap-3">
                 <label for="currencySelect" title="أسعار تحويل تجريبية محفوظة محلياً وليست أسعاراً مباشرة" class="hidden items-center gap-1 font-bold text-white sm:flex">
                     <i class="fa-solid fa-coins text-amazon-yellow" aria-hidden="true"></i>
                     <select id="currencySelect" onchange="setStoreCurrency(this.value)" aria-label="عملة المتجر" class="rounded bg-white px-2 py-1.5 text-amazon-navy">
@@ -888,7 +915,7 @@
                     <summary class="flex max-w-[3rem] cursor-pointer list-none items-center gap-2 rounded-lg border border-transparent p-1.5 transition hover:border-white/30 hover:bg-white/5 lg:max-w-[11rem]">
                         <i class="fa-solid fa-user-gear shrink-0 text-xl text-amazon-yellow"></i>
                         <div class="hidden min-w-0 max-w-[8.75rem] leading-tight lg:block">
-                            <span id="accountHeaderName" class="block truncate text-[10px] text-gray-300">مرحباً بك</span>
+                            <span id="accountHeaderName" class="block truncate text-[10px] text-gray-300">مرحباً، تسجيل الدخول</span>
                             <span class="block truncate font-extrabold text-white">حسابي</span>
                         </div>
                     </summary>
@@ -942,36 +969,6 @@
             </div>
             </div>
 
-        </div>
-
-        <!-- شريط بحث مستقل أسفل الشريط الرئيسي لتسهيل الوصول إليه على كل أحجام الشاشات. -->
-        <div class="store-search-row border-b border-gray-200 bg-white/95 px-3 py-2 backdrop-blur-md shadow-[0_8px_20px_rgba(15,23,42,.08)]">
-            <div class="mx-auto flex max-w-7xl items-center gap-2">
-                <div class="flex min-h-11 min-w-0 flex-1 items-center overflow-hidden rounded-full border border-gray-300 bg-white shadow-sm transition focus-within:border-amazon-orange focus-within:ring-4 focus-within:ring-amazon-orange/10">
-                    <select id="searchCategorySelect" onchange="filterProducts()" aria-label="تصفية البحث حسب القسم" class="hidden h-full bg-gray-50 px-3 text-xs font-bold text-gray-800 outline-none md:block">
-                        <option value="all">جميع الأقسام</option>
-                        <option value="laptops">لابتوبات وكمبيوتر</option>
-                        <option value="phones">هواتف وتابلت</option>
-                        <option value="monitors">شاشات وتلفزيونات</option>
-                        <option value="audio">سماعات وساعات</option>
-                        <option value="gaming">ألعاب وملحقات</option>
-                        <option value="cameras">كاميرات وتصوير</option>
-                        <option value="smarthome">منزل ذكي</option>
-                        <option value="cables">شواحن ووصلات</option>
-                    </select>
-                    <input type="search" id="searchInput" oninput="filterProducts()" aria-label="ابحث في منتجات المتجر" placeholder="ابحث عن منتج أو علامة تجارية..." class="w-full min-w-0 px-3 py-2.5 text-sm text-gray-900 outline-none placeholder-gray-400">
-                    <button id="voiceSearchButton" type="button" onclick="startVoiceSearch()" aria-label="البحث بالصوت باللغة العربية" title="البحث بالصوت"
-                        class="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-100 bg-white text-red-600 transition hover:border-red-200 hover:bg-red-50 active:scale-95">
-                        <i id="voiceSearchIcon" class="fa-solid fa-microphone text-base" aria-hidden="true"></i>
-                    </button>
-                    <button type="button" onclick="filterProducts()" aria-label="بحث" class="mr-1 flex h-9 w-11 shrink-0 items-center justify-center rounded-full bg-amazon-orange text-amazon-navy transition-transform hover:bg-amazon-orangeHover active:scale-95 sm:w-12">
-                        <i class="fa-solid fa-magnifying-glass text-base sm:text-lg" aria-hidden="true"></i>
-                    </button>
-                </div>
-                <button type="button" onclick="openProductQuiz()" class="shrink-0 rounded-md bg-amazon-navy px-3 py-2.5 text-[10px] font-black text-white hover:bg-amazon-lightNavy sm:px-4 sm:text-xs">
-                    <i class="fa-solid fa-wand-magic-sparkles ml-1 text-amazon-yellow" aria-hidden="true"></i><span class="hidden sm:inline">اعثر على منتجك</span><span class="sm:hidden">اختبار</span>
-                </button>
-            </div>
         </div>
 
         <!-- Sub-Header Secondary Bar -->
@@ -1036,7 +1033,7 @@
                     <span class="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-amazon-yellow/70 bg-amazon-navy shadow-[0_0_14px_rgba(30, 58, 138,.22)]">
                         <img src="/falcon-logo.svg" alt="شعار متجر الندم" class="falcon-img-icon" width="50" height="50" loading="eager">
                     </span>
-                    <span class="leading-tight"><span class="block text-lg font-black">متجر الندم</span><span class="block text-[9px] font-bold text-gray-300">مملكة الإلكترونيات والتقنية</span></span>
+                    <span class="leading-tight"><span class="block text-lg font-black">صقر العرب</span><span class="block text-[9px] font-bold text-gray-300">عالمك التقني الموثوق</span></span>
                 </button>
                 <button type="button" onclick="closeMobileMenu()" class="flex h-11 w-11 items-center justify-center rounded-full text-gray-300 hover:bg-white/10 hover:text-white" aria-label="إغلاق القائمة">
                     <i class="fa-solid fa-xmark text-xl" aria-hidden="true"></i>
@@ -2981,49 +2978,15 @@
             class="pointer-events-none absolute inset-x-0 bottom-0 z-0 h-72 bg-[radial-gradient(ellipse_at_bottom,rgba(30, 58, 138,.14),transparent_68%)]"
             aria-hidden="true"
         ></div>
+        <button
+            type="button"
+            class="footer-back-top relative z-10 flex min-h-11 w-full items-center justify-center gap-2 bg-[#37475a] px-4 text-sm font-bold text-white transition-colors hover:bg-[#485769]"
+            onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+        >
+            <i class="fa-solid fa-arrow-up" aria-hidden="true"></i>
+            العودة للأعلى
+        </button>
         <div class="relative z-10 mx-auto max-w-7xl px-5 pb-8 pt-10 sm:px-6 lg:pt-14">
-            <section
-                aria-labelledby="footer-newsletter-title"
-                class="footer-newsletter-section relative mb-10 overflow-hidden rounded-3xl border border-emerald-500/30 bg-gradient-to-l from-[#0F172A] via-[#0F172A] to-emerald-950/40 p-6 shadow-[0_20px_70px_rgba(0,0,0,.35)] sm:p-8 lg:flex lg:items-center lg:justify-between lg:gap-10"
-            >
-                <div class="footer-newsletter-glow pointer-events-none absolute left-0 top-0 h-56 w-56 rounded-full bg-emerald-400/10 blur-3xl" aria-hidden="true"></div>
-                <div class="footer-newsletter-glow pointer-events-none absolute bottom-0 right-1/4 h-40 w-40 rounded-full bg-sky-400/[0.07] blur-3xl" aria-hidden="true"></div>
-                <div class="relative max-w-xl">
-                    <span class="footer-newsletter-badge mb-3 inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-400/10 px-3 py-1 text-xs font-bold text-emerald-300">
-                        <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
-                        نشرة متجر الندم
-                    </span>
-                    <h2 id="footer-newsletter-title" class="text-xl font-black text-white sm:text-2xl">عروض حصرية. تقنية أذكى. مباشرة إلى بريدك.</h2>
-                    <p class="mt-2 leading-7 text-slate-400">تابع أحدث الأجهزة والعروض المختارة من فريق متجر الندم.</p>
-                </div>
-                <div class="relative mt-6 w-full lg:mt-0 lg:max-w-xl">
-                    <form id="footerNewsletterForm" class="flex w-full flex-col gap-3 sm:flex-row" novalidate>
-                        <label class="sr-only" for="footerNewsletterEmail">البريد الإلكتروني</label>
-                        <input
-                            id="footerNewsletterEmail"
-                            name="email"
-                            type="email"
-                            maxlength="254"
-                            autocomplete="email"
-                            required
-                            aria-describedby="footerNewsletterStatus"
-                            placeholder="أدخل بريدك الإلكتروني"
-                            dir="ltr"
-                            class="min-h-12 min-w-0 flex-1 rounded-xl border border-white/10 bg-[#060608]/80 px-4 text-left text-sm text-white outline-none transition placeholder:text-slate-500 focus:border-emerald-400 focus:ring-2 focus:ring-emerald-400/20"
-                        >
-                        <button
-                            id="footerNewsletterSubscribeButton"
-                            type="submit"
-                            class="footer-newsletter-submit inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-400 px-6 font-black text-white shadow-[0_0_26px_rgba(30, 58, 138,.25)] transition hover:bg-emerald-300 hover:shadow-[0_0_34px_rgba(30, 58, 138,.4)] focus:outline-none focus:ring-2 focus:ring-emerald-300 focus:ring-offset-2 focus:ring-offset-[#0F172A]"
-                        >
-                            اشترك الآن
-                            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
-                        </button>
-                    </form>
-                    <p id="footerNewsletterStatus" class="mt-2 min-h-5 text-xs" role="status" aria-live="polite"></p>
-                </div>
-            </section>
-
             <section
                 aria-labelledby="footer-shipping-title"
                 class="mb-12 rounded-2xl border border-emerald-500/20 bg-white/[0.035] p-5 shadow-[0_12px_42px_rgba(0,0,0,.22)] backdrop-blur-xl sm:p-6"
@@ -3070,177 +3033,109 @@
                 </ul>
             </section>
 
-            <div class="grid grid-cols-1 gap-9 border-b border-emerald-500/15 pb-10 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-                <section aria-labelledby="footer-brand-title">
+            <div class="footer-main-grid grid grid-cols-1 gap-9 border-b border-white/10 pb-10 sm:grid-cols-2 xl:grid-cols-4">
+                <section class="footer-column" aria-labelledby="footer-about-title">
                     <a href="./index.html" onclick="navigateTo('home'); return false;" class="mb-4 inline-flex items-center gap-3">
-                        <img src="/falcon-logo.svg" alt="شعار متجر الندم" class="falcon-img-icon" width="50" height="50" loading="eager">
-                        <span id="footer-brand-title" class="text-xl font-black text-white">متجر الندم</span>
+                        <img src="/falcon-logo.svg" alt="شعار صقر العرب" class="falcon-img-icon" width="48" height="48" loading="eager">
+                        <span id="footer-brand-title" class="text-xl font-black text-white">صقر العرب</span>
                     </a>
-                    <p class="leading-7 text-slate-400">وجهتك الموثوقة للإلكترونيات الأصلية، مع اختيارات تقنية مدروسة وتجربة شراء واضحة من أول زيارة حتى استلام طلبك.</p>
-                </section>
-
-                <section aria-labelledby="footer-about-title">
-                    <h2 id="footer-about-title" class="footer-column-heading mb-4 text-base font-black text-white">تقنية تثق بها</h2>
-                    <p class="leading-7 text-slate-400">نختار أجهزة تجمع بين الأداء والقيمة، ونبقى إلى جانبك بمعلومات واضحة وخدمة عملاء تهتم بتفاصيل تجربتك.</p>
+                    <h2 id="footer-about-title" class="footer-column-heading mb-3 text-base font-black text-white">عن صقر العرب</h2>
+                    <p class="leading-7 text-slate-300">عالمك التقني الموثوق؛ أجهزة إلكترونية مختارة بعناية وتجربة شراء واضحة من الاختيار حتى وصول طلبك.</p>
+                    <ul class="mt-4 space-y-2 text-xs text-slate-200" aria-label="مميزات صقر العرب">
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-circle-check text-amazon-yellow" aria-hidden="true"></i>أجهزة مفحوصة قبل الشحن</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-shield-halved text-amazon-yellow" aria-hidden="true"></i>ضمان حقيقي وخدمة استبدال</li>
+                        <li class="flex items-center gap-2"><i class="fa-solid fa-headset text-amazon-yellow" aria-hidden="true"></i>دعم فني سريع</li>
+                    </ul>
                     <div class="mt-5 flex items-center gap-2.5" aria-label="قنوات التواصل الاجتماعي">
-                        <a
-                            href="https://www.facebook.com/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="فيسبوك"
-                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/20 bg-white/[0.04] text-slate-300 transition hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-400 hover:text-white"
-                        >
-                            <i class="fa-brands fa-facebook-f" aria-hidden="true"></i>
-                        </a>
-                        <a
-                            href="https://x.com/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="إكس"
-                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/20 bg-white/[0.04] text-slate-300 transition hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-400 hover:text-white"
-                        >
-                            <i class="fa-brands fa-x-twitter" aria-hidden="true"></i>
-                        </a>
-                        <a
-                            href="https://www.instagram.com/"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="إنستغرام"
-                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/20 bg-white/[0.04] text-slate-300 transition hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-400 hover:text-white"
-                        >
-                            <i class="fa-brands fa-instagram" aria-hidden="true"></i>
-                        </a>
-                        <a
-                            href="https://wa.me/201096429739"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            aria-label="واتساب"
-                            class="flex h-10 w-10 items-center justify-center rounded-xl border border-emerald-500/20 bg-white/[0.04] text-slate-300 transition hover:-translate-y-0.5 hover:border-emerald-400 hover:bg-emerald-400 hover:text-white"
-                        >
-                            <i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-                        </a>
+                        <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer" aria-label="فيسبوك" class="footer-social-link"><i class="fa-brands fa-facebook-f" aria-hidden="true"></i></a>
+                        <a href="https://x.com/" target="_blank" rel="noopener noreferrer" aria-label="إكس" class="footer-social-link"><i class="fa-brands fa-x-twitter" aria-hidden="true"></i></a>
+                        <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="إنستغرام" class="footer-social-link"><i class="fa-brands fa-instagram" aria-hidden="true"></i></a>
+                        <a href="https://wa.me/201096429739" target="_blank" rel="noopener noreferrer" aria-label="واتساب" class="footer-social-link"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i></a>
                     </div>
                 </section>
 
-                <nav aria-labelledby="footer-categories-title">
-                    <h2 id="footer-categories-title" class="footer-column-heading mb-4 text-base font-black text-white">تسوق حسب الفئة</h2>
-                    <ul class="space-y-3">
-                        <li>
-                            <button type="button" onclick="setCategoryFilter('phones'); navigateTo('catalog')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>هواتف ذكية رائدة
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" onclick="setCategoryFilter('laptops'); navigateTo('catalog')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>لابتوبات وحواسيب
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" onclick="setCategoryFilter('audio'); navigateTo('catalog')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>الساعات والسماعات الذكية
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" onclick="setCategoryFilter('smarthome'); navigateTo('catalog')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>أنظمة المنزل الذكي
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" onclick="navigateTo('catalog')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>العروض والخصومات
-                            </button>
-                        </li>
+                <nav class="footer-column" aria-labelledby="footer-categories-title">
+                    <h2 id="footer-categories-title" class="footer-column-heading mb-4 text-base font-black text-white">تسوّق وأقسام المتجر</h2>
+                    <ul class="footer-link-list">
+                        <li><button type="button" onclick="setCategoryFilter('phones'); navigateTo('catalog')"><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>الهواتف والأجهزة اللوحية</button></li>
+                        <li><button type="button" onclick="setCategoryFilter('laptops'); navigateTo('catalog')"><i class="fa-solid fa-laptop" aria-hidden="true"></i>اللابتوبات والكمبيوتر</button></li>
+                        <li><button type="button" onclick="setCategoryFilter('audio'); navigateTo('catalog')"><i class="fa-solid fa-headphones" aria-hidden="true"></i>السماعات والساعات</button></li>
+                        <li><button type="button" onclick="setCategoryFilter('smarthome'); navigateTo('catalog')"><i class="fa-solid fa-house-signal" aria-hidden="true"></i>المنزل الذكي</button></li>
+                        <li><button type="button" onclick="navigateTo('home'); document.getElementById('flashSaleSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"><i class="fa-solid fa-bolt" aria-hidden="true"></i>العروض الخاطفة</button></li>
+                        <li><button type="button" onclick="navigateTo('home'); document.getElementById('liveAuctionsSection')?.scrollIntoView({ behavior: 'smooth', block: 'start' })"><i class="fa-solid fa-gavel" aria-hidden="true"></i>المزادات الحية</button></li>
                     </ul>
                 </nav>
 
-                <nav aria-labelledby="footer-service-title">
-                    <h2 id="footer-service-title" class="footer-column-heading mb-4 text-base font-black text-white">خدمة العملاء</h2>
-                    <ul class="space-y-3">
-                        <li>
-                            <button type="button" onclick="navigateTo('crm')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>حسابي ودعم الطلبات
-                            </button>
-                        </li>
-                        <li>
-                            <a href="#orderTrackingForm" onclick="navigateTo('crm')" class="flex items-center gap-2 transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>تتبع حالة شحنتك
-                            </a>
-                        </li>
-                        <li>
-                            <button type="button" onclick="openCustomerInfoModal('returns')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>الاستبدال والاسترجاع
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" onclick="openCustomerInfoModal('faq')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>طرق الدفع والتقسيط
-                            </button>
-                        </li>
-                        <li>
-                            <button type="button" onclick="openCustomerInfoModal('support')" class="flex items-center gap-2 text-right transition-colors hover:text-emerald-400">
-                                <span class="text-lg leading-none text-emerald-400">›</span>تواصل مع الدعم
-                            </button>
-                        </li>
+                <section class="footer-column" aria-labelledby="footer-service-title">
+                    <h2 id="footer-service-title" class="footer-column-heading mb-4 text-base font-black text-white">خدمة العملاء والدعم</h2>
+                    <ul class="footer-link-list">
+                        <li><button type="button" onclick="navigateTo('crm')"><i class="fa-solid fa-box" aria-hidden="true"></i>تتبع حالة الطلب</button></li>
+                        <li><button type="button" onclick="openCustomerInfoModal('returns')"><i class="fa-solid fa-rotate" aria-hidden="true"></i>سياسة الاستبدال والضمان</button></li>
+                        <li><button type="button" onclick="openCustomerInfoModal('faq')"><i class="fa-regular fa-circle-question" aria-hidden="true"></i>الأسئلة الشائعة</button></li>
+                        <li><button type="button" onclick="openCustomerInfoModal('support')"><i class="fa-solid fa-cart-flatbed" aria-hidden="true"></i>طلب خاص ومساعدة</button></li>
+                        <li><a href="https://wa.me/201096429739" target="_blank" rel="noopener noreferrer"><i class="fa-brands fa-whatsapp" aria-hidden="true"></i>تواصل معنا عبر واتساب</a></li>
                     </ul>
-                </nav>
+                    <h3 id="footer-contact-title" class="mt-6 text-sm font-black text-white">قنوات التواصل</h3>
+                    <div class="mt-3 space-y-2 text-xs text-slate-300">
+                        <p><i class="fa-solid fa-location-dot ml-2 text-amazon-yellow" aria-hidden="true"></i>مصر، قنا</p>
+                        <p><i class="fa-solid fa-phone ml-2 text-amazon-yellow" aria-hidden="true"></i><a href="tel:+201024683950" dir="ltr">+20 102 468 3950</a></p>
+                        <p class="break-all"><i class="fa-solid fa-envelope ml-2 text-amazon-yellow" aria-hidden="true"></i><a href="mailto:support@alnadam.store" dir="ltr">momenhilal6942@gmail.com</a></p>
+                    </div>
+                </section>
 
-                <section aria-labelledby="footer-contact-title">
-                    <h2 id="footer-contact-title" class="footer-column-heading mb-4 text-base font-black text-white">تواصل معنا</h2>
-                    <ul class="space-y-2.5">
-                        <li class="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 transition-colors hover:border-emerald-500/25 hover:bg-white/[0.05]">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-400">
-                                <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
-                            </span>
-                            <span><small class="block text-[10px] text-slate-500">الموقع</small>مصر، قنا</span>
-                        </li>
-                        <li class="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 transition-colors hover:border-emerald-500/25 hover:bg-white/[0.05]">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-400">
-                                <i class="fa-solid fa-phone" aria-hidden="true"></i>
-                            </span>
-                            <span>
-                                <small class="block text-[10px] text-slate-500">الهاتف</small>
-                                <a href="tel:+201024683950" dir="ltr" class="transition-colors hover:text-emerald-400">
-                                    +20 102 468 3950
-                                </a>
-                            </span>
-                        </li>
-                        <li class="flex items-center gap-3 rounded-xl border border-white/[0.07] bg-white/[0.03] p-3 transition-colors hover:border-emerald-500/25 hover:bg-white/[0.05]">
-                            <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-emerald-400/10 text-emerald-400">
-                                <i class="fa-solid fa-envelope" aria-hidden="true"></i>
-                            </span>
-                            <span class="min-w-0">
-                                <small class="block text-[10px] text-slate-500">البريد الإلكتروني</small>
-                                <a href="mailto:support@alnadam.store" dir="ltr" class="break-all transition-colors hover:text-emerald-400">
-                                   momenhilal6942@gmail.com
-                                </a>
-                            </span>
-                        </li>
+                <section class="footer-column footer-newsletter-column" aria-labelledby="footer-newsletter-title">
+                    <span class="footer-newsletter-badge mb-3 inline-flex items-center gap-2 rounded-full px-3 py-1 text-xs font-bold">
+                        <i class="fa-regular fa-paper-plane" aria-hidden="true"></i>
+                        نشرة صقر العرب
+                    </span>
+                    <h2 id="footer-newsletter-title" class="text-lg font-black text-white">عروض تقنية مختارة، مباشرة إلى بريدك</h2>
+                    <p class="mt-2 text-sm leading-6 text-slate-300">اشترك لتصلك أحدث المنتجات والعروض أولاً.</p>
+                    <form id="footerNewsletterForm" class="mt-4 flex w-full flex-col gap-2" novalidate>
+                        <label class="sr-only" for="footerNewsletterEmail">البريد الإلكتروني</label>
+                        <input
+                            id="footerNewsletterEmail"
+                            name="email"
+                            type="email"
+                            maxlength="254"
+                            autocomplete="email"
+                            required
+                            aria-describedby="footerNewsletterStatus"
+                            placeholder="أدخل بريدك الإلكتروني"
+                            dir="ltr"
+                            class="min-h-11 min-w-0 w-full rounded-lg border px-3 text-left text-sm outline-none"
+                        >
+                        <button
+                            id="footerNewsletterSubscribeButton"
+                            type="submit"
+                            class="footer-newsletter-submit inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg px-4 font-black"
+                        >
+                            اشترك الآن
+                            <i class="fa-solid fa-arrow-left text-xs" aria-hidden="true"></i>
+                        </button>
+                    </form>
+                    <p id="footerNewsletterStatus" class="mt-2 min-h-5 text-xs" role="status" aria-live="polite"></p>
+                    <h3 class="mt-4 text-sm font-black text-white">طرق الدفع المعتمدة</h3>
+                    <ul class="footer-payment-methods mt-3 grid grid-cols-2 gap-2" aria-label="طرق الدفع المعتمدة">
+                        <li><i class="fa-solid fa-mobile-screen-button" aria-hidden="true"></i>فودافون كاش</li>
+                        <li><i class="fa-solid fa-building-columns" aria-hidden="true"></i>إنستاباي InstaPay</li>
+                        <li><i class="fa-solid fa-money-bill-wave" aria-hidden="true"></i>الدفع عند الاستلام</li>
+                        <li><i class="fa-solid fa-calendar-check" aria-hidden="true"></i>تقسيط مرن</li>
+                        <li><i class="fa-brands fa-cc-visa" aria-hidden="true"></i>Visa</li>
+                        <li><i class="fa-brands fa-cc-mastercard" aria-hidden="true"></i>Mastercard</li>
                     </ul>
+                    <p class="mt-4 text-xs text-slate-300">رقم الدفع عبر فودافون كاش / إنستاباي</p>
+                    <span class="mt-1 inline-block select-all rounded-md border border-white/15 bg-white/5 px-3 py-2 font-mono text-sm font-bold tracking-wider text-white" dir="ltr">01096429739</span>
                 </section>
             </div>
         </div>
 
-        <div class="relative z-10 border-t border-emerald-500/15 bg-[#0F172A]/80">
-            <div class="mx-auto flex max-w-7xl flex-col items-center justify-between gap-5 px-5 py-5 text-center sm:px-6 lg:flex-row" dir="rtl">
-                <ul class="flex flex-wrap items-center justify-center gap-2.5 text-[11px] font-bold text-slate-300" aria-label="وسائل الدفع وشارات الثقة">
-                    <li class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-white/[0.04] px-3 py-2">
-                        <i class="fa-solid fa-money-bill-wave text-emerald-400" aria-hidden="true"></i>
-                        الدفع عند الاستلام
-                    </li>
-                    <li class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-white/[0.04] px-3 py-2">
-                        <i class="fa-brands fa-cc-visa text-lg text-emerald-300" aria-hidden="true"></i>
-                        <span>Visa</span>
-                    </li>
-                    <li class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-white/[0.04] px-3 py-2">
-                        <i class="fa-brands fa-cc-mastercard text-lg text-emerald-300" aria-hidden="true"></i>
-                        <span>Mastercard</span>
-                    </li>
-                    <li class="inline-flex items-center gap-2 rounded-lg border border-emerald-500/20 bg-white/[0.04] px-3 py-2">
-                        <i class="fa-solid fa-calendar-check text-emerald-400" aria-hidden="true"></i>
-                        تقسيط مرن
-                    </li>
-                </ul>
-                <p class="text-xs leading-6 text-slate-500">جميع الحقوق محفوظة © <span id="footerYear">2026</span> متجر الندم</p>
+        <div class="footer-bottom relative z-10 bg-[#131921]">
+            <div class="mx-auto flex max-w-7xl flex-col items-center justify-center gap-2 px-5 py-5 text-center sm:px-6">
+                <a href="./index.html" onclick="navigateTo('home'); return false;" class="inline-flex items-center gap-2 text-white">
+                    <img src="/falcon-logo.svg" alt="" width="28" height="28" loading="lazy">
+                    <span class="font-black">صقر العرب</span>
+                </a>
+                <p class="text-xs text-slate-300">© <span id="footerYear">2026</span> صقر العرب — جميع الحقوق محفوظة</p>
             </div>
         </div>
     </footer>
@@ -4364,10 +4259,10 @@
 
         function initPremiumHeader() {
             const announcements = [
-                ' توصيل سريع لجميع المحافظات',
-                ' خصومات تصل إلى 30%',
-                ' إمكانية التقسيط والدفع عند الاستلام',
-                'عروض وخصومات مستمره'
+                'متجر صقر العرب • فحص شامل قبل الشحن',
+                'الدفع عند الاستلام أو عبر فودافون كاش وإنستاباي',
+                'ضمان استبدال ودعم فني سريع',
+                'توصيل آمن لجميع المحافظات'
             ];
             const text = document.getElementById('announcementText');
             let announcementIndex = 0;
