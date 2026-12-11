@@ -2152,7 +2152,10 @@
         function renderRecommendations() {
             const grid = document.getElementById('recommendationsGrid');
             const context = document.getElementById('recommendationContext');
-            if (!grid || !context) return;
+            if (!grid || !context) {
+                refreshAIRecommendations();
+                return;
+            }
             const cartCategories = [...new Set(cart.map(item => item.category).filter(Boolean))];
             const seedCategories = cartCategories.length ? cartCategories : (lastViewedCategory ? [lastViewedCategory] : []);
             const complementaryCategories = {
@@ -2304,6 +2307,18 @@
                 categoryLabels[category] ||
                 'إلكترونيات';
         }
+
+        function searchStoreBrand(brand) {
+            const input = document.getElementById('searchInput');
+            const category = document.getElementById('searchCategorySelect');
+            if (!input || !category) return;
+            input.value = String(brand || '').trim();
+            category.value = 'all';
+            activeCategory = 'all';
+            filterProducts();
+            navigateTo('catalog');
+        }
+        window.searchStoreBrand = searchStoreBrand;
 
         // عرض صفحة الكتالوج مع ملخصات التقييم الديناميكية لكل منتج.
         function renderPaginatedGrid() {
@@ -4599,10 +4614,12 @@
         // إعادة رسم السلة وحساب الضريبة وخصم النقاط والإجمالي بعد كل تغيير.
         function updateCartUI() {
             const container = document.getElementById('cartItemsContainer');
-            const cartBadge = document.getElementById('cartBadge');
+            const cartBadges = document.querySelectorAll('#cartBadge, #floatingCartBadge');
             
             const totalQty = cart.reduce((acc, item) => acc + item.qty, 0);
-            cartBadge.innerText = totalQty;
+            cartBadges.forEach(badge => {
+                badge.innerText = totalQty;
+            });
 
             const subtotal = getCartSubtotal();
             const vat = Math.round(subtotal * 0.14);
