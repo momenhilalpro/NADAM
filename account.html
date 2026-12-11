@@ -702,7 +702,7 @@
                 left: 0.5rem !important;
             }
         }
-        /* شعار متجر الندم في شريط التنقل */
+        /* شعار متجر صقر العرب في شريط التنقل */
 .falcon-logo-image,
 .falcon-img-icon {
   display: block;
@@ -772,35 +772,6 @@
                 </span>
             </button>
 
-            <div class="store-search-row store-header-search border-b border-gray-200 bg-white/95 px-3 py-2 backdrop-blur-md shadow-[0_8px_20px_rgba(15,23,42,.08)]">
-                <div class="mx-auto flex max-w-7xl items-center gap-2">
-                    <div class="flex min-h-11 min-w-0 flex-1 items-center overflow-hidden rounded-full border border-gray-300 bg-white shadow-sm transition focus-within:border-amazon-orange focus-within:ring-4 focus-within:ring-amazon-orange/10">
-                        <select id="searchCategorySelect" onchange="filterProducts()" aria-label="تصفية البحث حسب القسم" class="hidden h-full bg-gray-50 px-3 text-xs font-bold text-gray-800 outline-none md:block">
-                            <option value="all">جميع الأقسام</option>
-                            <option value="laptops">لابتوبات وكمبيوتر</option>
-                            <option value="phones">هواتف وتابلت</option>
-                            <option value="monitors">شاشات وتلفزيونات</option>
-                            <option value="audio">سماعات وساعات</option>
-                            <option value="gaming">ألعاب وملحقات</option>
-                            <option value="cameras">كاميرات وتصوير</option>
-                            <option value="smarthome">منزل ذكي</option>
-                            <option value="cables">شواحن ووصلات</option>
-                        </select>
-                        <input type="search" id="searchInput" oninput="filterProducts()" aria-label="ابحث في منتجات صقر العرب" placeholder="ابحث في صقر العرب عن منتج أو علامة تجارية..." class="w-full min-w-0 px-3 py-2.5 text-sm text-gray-900 outline-none placeholder-gray-400">
-                        <button id="voiceSearchButton" type="button" onclick="startVoiceSearch()" aria-label="البحث بالصوت باللغة العربية" title="البحث بالصوت"
-                            class="ml-1 flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-red-100 bg-white text-red-600 transition hover:border-red-200 hover:bg-red-50 active:scale-95">
-                            <i id="voiceSearchIcon" class="fa-solid fa-microphone text-base" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" onclick="filterProducts()" aria-label="بحث" class="mr-1 flex h-9 w-11 shrink-0 items-center justify-center rounded-full bg-amazon-orange text-amazon-navy transition-transform hover:bg-amazon-orangeHover active:scale-95 sm:w-12">
-                            <i class="fa-solid fa-magnifying-glass text-base sm:text-lg" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                    <button type="button" onclick="openProductQuiz()" class="shrink-0 rounded-md bg-amazon-navy px-3 py-2.5 text-[10px] font-black text-white hover:bg-amazon-lightNavy sm:px-4 sm:text-xs">
-                        <i class="fa-solid fa-wand-magic-sparkles ml-1 text-amazon-yellow" aria-hidden="true"></i><span class="hidden sm:inline">اعثر على منتجك</span><span class="sm:hidden">اختبار</span>
-                    </button>
-                </div>
-            </div>
-
             <!-- Right Actions Area -->
             <div class="store-header-actions flex min-w-0 items-center gap-1.5 text-xs sm:gap-2 md:gap-3">
                 <label for="currencySelect" title="أسعار تحويل تجريبية محفوظة محلياً وليست أسعاراً مباشرة" class="hidden items-center gap-1 font-bold text-white sm:flex">
@@ -859,24 +830,13 @@
                 </button>
 
                 <!-- Trash Bin Page -->
-                <div onclick="navigateTo('trash')" class="relative hidden cursor-pointer items-center gap-1.5 rounded border border-transparent p-1.5 sm:flex hover:border-white">
+                <button type="button" onclick="navigateTo('trash')" aria-label="سلة المهملات" class="relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-transparent p-1.5 hover:border-white">
                     <div class="relative">
                         <i class="fa-solid fa-trash-can text-red-400 text-xl"></i>
                         <span id="trashBadge" class="absolute -top-2 -right-2 bg-red-600 text-white font-extrabold text-[10px] rounded-full w-4 h-4 flex items-center justify-center">0</span>
                     </div>
                     <div class="hidden md:block leading-tight">
                         <span class="font-extrabold text-white">سلة المهملات</span>
-                    </div>
-                </div>
-
-                <!-- Shopping Cart Icon -->
-                <button type="button" onclick="toggleCartDrawer()" class="relative flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border border-transparent p-1.5 text-amazon-yellow transition hover:border-white/30 hover:bg-white/5">
-                    <div class="relative">
-                        <i class="fa-solid fa-cart-shopping text-2xl"></i>
-                        <span id="cartBadge" class="absolute -top-2 right-1.5 bg-amazon-orange text-amazon-navy font-black text-xs rounded-full w-5 h-5 flex items-center justify-center border border-amazon-navy shadow">0</span>
-                    </div>
-                    <div class="hidden sm:block leading-tight text-white">
-                        <span class="font-black text-amazon-yellow">السلة</span>
                     </div>
                 </button>
 
@@ -898,9 +858,6 @@
                     <i class="fa-solid fa-layer-group text-sm"></i> الكتالوج  (<span id="totalProductsCountText"></span> )
                 </button>
                 <button type="button" onclick="navigateTo('vip')" class="category-nav-item font-semibold"><i class="fa-solid fa-crown ml-1 text-amazon-yellow" aria-hidden="true"></i>اشتراك VIP</button>
-                <button type="button" onclick="navigateTo('auctions')" class="category-nav-item font-semibold"><i class="fa-solid fa-gavel ml-1 text-amazon-yellow" aria-hidden="true"></i>المزادات الحية</button>
-                <button type="button" onclick="navigateTo('partners')" class="category-nav-item font-semibold"><i class="fa-solid fa-handshake ml-1 text-amazon-yellow" aria-hidden="true"></i>عروض الشركاء</button>
-                <button type="button" onclick="navigateTo('recommendations')" class="category-nav-item font-semibold"><i class="fa-solid fa-wand-magic-sparkles ml-1 text-amazon-yellow" aria-hidden="true"></i>اقتراحات ذكية</button>
                 <button type="button" data-category="laptops" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">لابتوبات</button>
                 <button type="button" data-category="phones" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">الهواتف</button>
                 <button type="button" data-category="monitors" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">الشاشات</button>
@@ -909,10 +866,6 @@
                 <button type="button" data-category="cameras" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">الكاميرات</button>
                 <button type="button" data-category="smarthome" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">المنزل الذكي</button>
                 <button type="button" data-category="cables" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">الشواحن والوصلات</button>
-                <span class="text-gray-500">|</span>
-                <button onclick="navigateTo('trash')" class="hover:text-red-300 font-bold text-red-400 flex items-center gap-1">
-                    <i class="fa-solid fa-trash-arrow-up"></i> سلة المهملات
-                </button>
                 <button onclick="navigateTo('wishlist')" class="hover:text-emerald-300 font-bold text-emerald-300 flex items-center gap-1">
                     <i class="fa-solid fa-heart"></i> المفضلة
                 </button>
@@ -949,7 +902,7 @@
             <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <button type="button" onclick="navigateTo('home'); closeMobileMenu();" class="flex items-center gap-2 text-right text-amazon-yellow">
                     <span class="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-amazon-yellow/70 bg-amazon-navy shadow-[0_0_14px_rgba(30, 58, 138,.22)]">
-                        <img src="/falcon-logo.svg" alt="شعار متجر الندم" class="falcon-img-icon" width="50" height="50" loading="eager">
+                        <img src="/falcon-logo.svg" alt="شعار متجر صقر العرب" class="falcon-img-icon" width="50" height="50" loading="eager">
                     </span>
                     <span class="leading-tight"><span class="block text-lg font-black">صقر العرب</span><span class="block text-[9px] font-bold text-gray-300">عالمك التقني الموثوق</span></span>
                 </button>
@@ -977,7 +930,6 @@
                     <button type="button" onclick="navigateTo('recommendations'); closeMobileMenu();" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold text-amazon-yellow hover:bg-white/10"><i class="fa-solid fa-wand-magic-sparkles w-5"></i>اقتراحات ذكية</button>
                     <button type="button" onclick="openCompareModal(); closeMobileMenu();" class="flex min-h-12 w-full items-center justify-between rounded-lg px-3 text-right font-bold text-amazon-yellow hover:bg-white/10"><span class="flex items-center gap-3"><i class="fa-solid fa-code-compare w-5"></i>المقارنة والنصيحة</span><span id="mobileMenuCompareBadge" class="rounded-full bg-amazon-orange px-2 py-1 text-[10px] text-amazon-navy">0</span></button>
                     <button type="button" onclick="navigateTo('wishlist'); closeMobileMenu();" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold text-emerald-300 hover:bg-white/10"><i class="fa-solid fa-heart w-5"></i>المفضلة</button>
-                    <button type="button" onclick="toggleCartDrawer(true); closeMobileMenu();" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold text-amazon-yellow hover:bg-white/10"><i class="fa-solid fa-cart-shopping w-5"></i>سلة التسوق</button>
                     <button type="button" onclick="navigateTo('crm'); closeMobileMenu();" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold hover:bg-white/10"><i class="fa-solid fa-user-gear w-5 text-amazon-yellow"></i>ملف العميل</button>
                     <button id="mobileMenuAuthButton" type="button" onclick="handleMobileAuthAction(); closeMobileMenu();" class="mt-1 flex min-h-12 w-full items-center gap-3 rounded-lg border border-amazon-yellow px-3 text-right font-bold text-amazon-yellow hover:bg-amazon-yellow hover:text-amazon-navy"><i class="fa-solid fa-right-to-bracket w-5"></i><span id="mobileMenuAuthText">تسجيل الدخول</span></button>
                 </div>
@@ -987,6 +939,41 @@
 
     <!-- MAIN SPA ROUTER CONTAINER -->
     <main class="store-main flex-grow w-full mx-auto">
+        <section class="home-search-section" aria-labelledby="homeSearchTitle">
+            <div class="home-search-heading">
+                <span>اكتشف ما يناسبك</span>
+                <h2 id="homeSearchTitle">ابحث في منتجات متجر صقر العرب</h2>
+                <p>ابحث بالاسم أو العلامة التجارية، أو اختر القسم المناسب لك.</p>
+            </div>
+            <div class="store-search-row">
+                <div>
+                    <div>
+                        <select id="searchCategorySelect" onchange="filterProducts()" aria-label="تصفية البحث حسب القسم">
+                            <option value="all">جميع الأقسام</option>
+                            <option value="laptops">لابتوبات وكمبيوتر</option>
+                            <option value="phones">هواتف وتابلت</option>
+                            <option value="monitors">شاشات وتلفزيونات</option>
+                            <option value="audio">سماعات وساعات</option>
+                            <option value="gaming">ألعاب وملحقات</option>
+                            <option value="cameras">كاميرات وتصوير</option>
+                            <option value="smarthome">منزل ذكي</option>
+                            <option value="cables">شواحن ووصلات</option>
+                        </select>
+                        <input type="search" id="searchInput" oninput="filterProducts()" aria-label="ابحث في منتجات صقر العرب" placeholder="ابحث عن منتج أو علامة تجارية..." autocomplete="off">
+                        <button id="voiceSearchButton" type="button" onclick="startVoiceSearch()" aria-label="البحث بالصوت باللغة العربية" title="البحث بالصوت">
+                            <i id="voiceSearchIcon" class="fa-solid fa-microphone" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" onclick="filterProducts()" aria-label="بحث">
+                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                    <button type="button" onclick="openProductQuiz()" class="home-search-quiz">
+                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
+                        <span>ساعدني في اختيار المنتج</span>
+                    </button>
+                </div>
+            </div>
+        </section>
 
         <!-- ================= PAGE 1: HOME CATALOG & AMAZON DEALS ================= -->
 
@@ -1559,6 +1546,11 @@
         </div>
     </div>
 
+    <button id="floatingCartTrigger" type="button" class="floating-cart-trigger" onclick="toggleCartDrawer()" aria-label="فتح سلة التسوق">
+        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
+        <span id="floatingCartBadge" aria-label="عدد المنتجات في السلة">0</span>
+    </button>
+
     <!-- ================= SLIDE-OUT CART DRAWER ================= -->
     <div id="cartDrawer" class="fixed inset-0 z-50 overflow-hidden hidden">
         <div class="absolute inset-0 bg-black bg-opacity-60 transition-opacity" onclick="toggleCartDrawer()"></div>
@@ -1567,7 +1559,7 @@
 
                 <div class="bg-amazon-navy text-white px-4 py-3.5 flex items-center justify-between">
                     <h3 class="font-extrabold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-cart-shopping text-amazon-yellow"></i> عربة تسوق متجر الندم
+                        <i class="fa-solid fa-cart-shopping text-amazon-yellow"></i> عربة تسوق متجر صقر العرب
                     </h3>
                     <button onclick="toggleCartDrawer()" class="text-gray-300 hover:text-white text-xl">
                         <i class="fa-solid fa-xmark"></i>

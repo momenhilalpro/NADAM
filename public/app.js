@@ -945,7 +945,7 @@
                 showToast?.('يرجى استكمال جميع البيانات المطلوبة.', 'warning');
                 return;
             }
-            const text = `طلب دعم من متجر الندم\n\nالاسم: ${name}\nرقم الواتساب: ${phone}\n\nالرسالة:\n${message}`;
+            const text = `طلب دعم من متجر صقر العرب\n\nالاسم: ${name}\nرقم الواتساب: ${phone}\n\nالرسالة:\n${message}`;
             window.open(`https://wa.me/201024683950?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer');
             showToast?.('تم تجهيز رسالتك وفتح واتساب.', 'success');
         }
@@ -1745,7 +1745,7 @@
             const profileId = `firebase-${firebaseAuthenticatedUser.uid}`;
             const savedProfile = usersById[profileId];
             const name = firebaseAuthenticatedUser.displayName ||
-                firebaseAuthenticatedUser.email?.split('@')[0] || 'عميل متجر متجر الندم';
+                firebaseAuthenticatedUser.email?.split('@')[0] || 'عميل متجر صقر العرب';
             const profile = {
                 id: profileId,
                 name,
@@ -2390,7 +2390,7 @@
                 return;
             }
             const price = formatMoney(getEffectiveProductPrice(product));
-            const message = `مرحباً متجر الندم، أرغب في شراء هاتف من متجركم:\n\nالمنتج: ${product.name}\nالسعر: ${price}\nالمواصفات: ${product.specs}\n\nيرجى تأكيد توفر المنتج وطريقة الدفع والشحن.`;
+            const message = `مرحباً متجر صقر العرب، أرغب في شراء هاتف من متجركم:\n\nالمنتج: ${product.name}\nالسعر: ${price}\nالمواصفات: ${product.specs}\n\nيرجى تأكيد توفر المنتج وطريقة الدفع والشحن.`;
             window.open(`https://wa.me/201096429739?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer');
         }
 
@@ -5122,7 +5122,7 @@
                 const vipText = vip.membership
                     ? `\n*عضوية VIP:* ${vip.membership.planTitle}\n*خصم VIP (${vip.membership.discountPercent}%):* ${formatMoney(vipDiscount)}\n*الشحن:* مجاني حتى ${new Date(vip.membership.expiresAt).toLocaleDateString('ar-EG')}`
                     : '';
-                const message = `طلب جديد من متجر متجر الندم  🛒:\n\n*اسم العميل:* ${name}\n*رقم الواتساب:* ${phone}\n*عنوان التوصيل:* ${address}\n\n*وسيلة الدفع المختارة:* ${paymentTitle}${installmentText}\n*شركة الشحن:* ${shippingCompany}\n*تكلفة الشحن:* ${selectedShippingCost === 0 ? 'مجاني' : formatMoney(selectedShippingCost)}\n*كوبون الخصم:* ${appliedCouponCode || 'لا يوجد'} (${hasFreeShippingCoupon() ? 'شحن مجاني' : formatMoney(couponDiscount)})\n*خصم نقاط الولاء:* ${formatMoney(discount)} (${redeemedPoints.toLocaleString()} نقطة)${vipText}\n\n*قائمة المنتجات المطلوبة:*\n${itemsText}\n\n*إجمالي المبلغ النهائي:* ${formatMoney(finalTotal)}\n*النقاط المكتسبة من الطلب:* ${pointsEarned.toLocaleString()} نقطة\n\nيرجى تأكيد الطلب وتحديد طريقة التحويل!`;
+                const message = `طلب جديد من متجر صقر العرب  🛒:\n\n*اسم العميل:* ${name}\n*رقم الواتساب:* ${phone}\n*عنوان التوصيل:* ${address}\n\n*وسيلة الدفع المختارة:* ${paymentTitle}${installmentText}\n*شركة الشحن:* ${shippingCompany}\n*تكلفة الشحن:* ${selectedShippingCost === 0 ? 'مجاني' : formatMoney(selectedShippingCost)}\n*كوبون الخصم:* ${appliedCouponCode || 'لا يوجد'} (${hasFreeShippingCoupon() ? 'شحن مجاني' : formatMoney(couponDiscount)})\n*خصم نقاط الولاء:* ${formatMoney(discount)} (${redeemedPoints.toLocaleString()} نقطة)${vipText}\n\n*قائمة المنتجات المطلوبة:*\n${itemsText}\n\n*إجمالي المبلغ النهائي:* ${formatMoney(finalTotal)}\n*النقاط المكتسبة من الطلب:* ${pointsEarned.toLocaleString()} نقطة\n\nيرجى تأكيد الطلب وتحديد طريقة التحويل!`;
                 const whatsappUrl = `https://wa.me/201096429739?text=${encodeURIComponent(message)}`;
 
                 persistedOrders = nextPersistedOrders;
@@ -5171,7 +5171,7 @@
                 content.innerHTML = `
                     <header class="flex flex-col sm:flex-row justify-between gap-4 border-b-2 border-amazon-orange pb-4 mb-5">
                         <div>
-                            <p class="text-sm font-bold text-amazon-orange">متجر الندم</p>
+                            <p class="text-sm font-bold text-amazon-orange">متجر صقر العرب</p>
                             <h2 class="text-2xl font-black text-amazon-navy">فاتورة رقمية</h2>
                             <p class="text-xs text-gray-500 mt-1">نسخة إلكترونية من تفاصيل الطلب</p>
                         </div>
@@ -5216,7 +5216,7 @@
                         ${order.refundAmount ? `<div class="flex justify-between text-green-700"><span>المبلغ المسترد (محاكاة)</span><strong>${formatMoney(order.refundAmount)}</strong></div>` : ''}
                     </section>
                     <footer class="border-t mt-6 pt-3 text-center text-xs text-gray-500">
-                        شكراً لتسوقكم من متجر الندم — يرجى الاحتفاظ بهذه الفاتورة للرجوع إليها.
+                        شكراً لتسوقكم من متجر صقر العرب — يرجى الاحتفاظ بهذه الفاتورة للرجوع إليها.
                     </footer>
                     <div class="invoice-actions flex flex-wrap justify-center gap-3 mt-5">
                         <button type="button" onclick="printDigitalInvoice()" class="bg-amazon-navy hover:bg-amazon-lightNavy text-white font-bold px-5 py-2 rounded">
@@ -5676,7 +5676,7 @@
 
                     <section class="mt-4 rounded-xl border-2 border-emerald-500/80 bg-gradient-to-l from-emerald-500/10 via-slate-950 to-slate-950 p-4 shadow-[0_0_24px_rgba(30, 58, 138,0.12)]">
                         <div class="mb-2 flex items-center gap-2">
-                            <span class="rounded-md bg-emerald-500 px-2.5 py-1 text-[10px] font-black text-slate-950">توصية متجر الندم</span>
+                            <span class="rounded-md bg-emerald-500 px-2.5 py-1 text-[10px] font-black text-slate-950">توصية متجر صقر العرب</span>
                         </div>
                         <p class="text-sm font-bold leading-7 text-slate-100">${escapeHtml(String(recommendation)).replace(/\*\*(.+?)\*\*/g, '<strong class="text-emerald-400">$1</strong>')}</p>
                     </section>
@@ -5936,7 +5936,7 @@ function readSupportChatHistory() {
 
 const STORE_OWNER_PUBLIC_BIO = {
     name: 'مؤمن هلال محمود (عبدالمؤمن هلال محمود يس)',
-    role: 'مؤسس ومطوّر متجر متجر الندم للإلكترونيات، وطالب في الفرقة الرابعة بشعبة نظم معلومات الأعمال بالمعهد العالي لنظم التجارة الإلكترونية بسوهاج.',
+    role: 'مؤسس ومطوّر متجر صقر العرب للإلكترونيات، وطالب في الفرقة الرابعة بشعبة نظم معلومات الأعمال بالمعهد العالي لنظم التجارة الإلكترونية بسوهاج.',
     focus: 'تطوير الويب والأنظمة والبرمجة ونظم المعلومات.'
 };
 
@@ -5945,9 +5945,9 @@ function getStoreOwnerReply(message) {
         .replace(/[\u064B-\u065F\u0670]/g, '')
         .replace(/[أإآ]/g, 'ا');
     const asksAboutRole = /صاحب|مالك|مؤسس|مطور|تطوير|مصمم|صمم|مبرمج|برمج|عامل|عمل|انشأ|منشئ|صانع|صنع/.test(normalized);
-    const mentionsStore = /متجر|موقع|ويب|متجر الندم|مؤمن|الكترونيات/.test(normalized);
+    const mentionsStore = /متجر|موقع|ويب|صقر العرب|مؤمن|الكترونيات/.test(normalized);
     if (!asksAboutRole || !mentionsStore) return null;
-    return `يسعدني تعريفك بمؤسس ومطوّر متجر متجر الندم:\nالاسم: ${STORE_OWNER_PUBLIC_BIO.name}\nالصفة: ${STORE_OWNER_PUBLIC_BIO.role}\nمجالات التركيز: ${STORE_OWNER_PUBLIC_BIO.focus}`;
+    return `يسعدني تعريفك بمؤسس ومطوّر متجر صقر العرب:\nالاسم: ${STORE_OWNER_PUBLIC_BIO.name}\nالصفة: ${STORE_OWNER_PUBLIC_BIO.role}\nمجالات التركيز: ${STORE_OWNER_PUBLIC_BIO.focus}`;
 }
 
 function formatSupportChatText(role, text) {
@@ -6000,7 +6000,7 @@ function renderSupportChatHistory() {
     if (!history.length) {
         const greeting = activeUser
             ? `مرحباً ${activeUser.name}، كيف يمكننا مساعدتك في المنتجات أو الطلبات؟`
-            : 'مرحباً بك في متجر متجر الندم. اسألنا عن المنتجات أو اختر وضع الموظف للمساعدة في الطلبات والمرتجعات.';
+            : 'مرحباً بك في متجر صقر العرب. اسألنا عن المنتجات أو اختر وضع الموظف للمساعدة في الطلبات والمرتجعات.';
         appendSupportChatMessage('assistant', greeting, { persist: false });
         return;
     }
@@ -6018,7 +6018,7 @@ function updateSupportChatModeUI() {
     humanButton.setAttribute('aria-pressed', String(supportChatMode === 'human'));
     aiButton.className = `rounded px-2 py-1.5 text-[10px] font-bold ${supportChatMode === 'ai' ? 'bg-amazon-orange text-amazon-navy' : 'text-white hover:bg-white/10'}`;
     humanButton.className = `rounded px-2 py-1.5 text-[10px] font-bold ${supportChatMode === 'human' ? 'bg-amazon-orange text-amazon-navy' : 'text-white hover:bg-white/10'}`;
-    title.textContent = supportChatMode === 'human' ? 'موظف خدمة العملاء ' : 'مساعد متجر متجر الندم الذكي';
+    title.textContent = supportChatMode === 'human' ? 'موظف خدمة العملاء ' : 'مساعد متجر صقر العرب الذكي';
     input.placeholder = supportChatMode === 'human' ? 'اسأل الموظف عن طلبك أو الإرجاع...' : 'اسأل عن منتج أو خدمة...';
 }
 
@@ -6246,7 +6246,7 @@ async function getAIProductRecommendations(cartItems, recentlyViewed) {
 
     const budget = cartItems.reduce((sum, item) => sum + Number(item.price || item.unitPrice || 0) * Number(item.quantity || 1), 0);
     const targetCategory = cartItems[0]?.category || recentlyViewed?.[0] || 'all';
-    const prompt = `أنت محرك توصية منتجات لمتجر متجر الندم المصري.\n` +
+    const prompt = `أنت محرك توصية منتجات لمتجر صقر العرب المصري.\n` +
         `السياق: الفئة المستهدفة=${targetCategory}, الميزانية الحالية للسلة=${budget} ج.م, المنتجات في السلة=${JSON.stringify(cartItems)}.` +
         `المنتجات المتاحة=${JSON.stringify(availableProducts.map(product => ({ id: product.id, name: product.name, category: product.category, price: Number(product.price || product.unitPrice || 0) })))}` +
         `أرجع JSON array فقط بدون Markdown وبصيغة [{"productId":رقم,"reason":"سبب عربي مختصر"}]. اختر حتى 4 منتجات مناسبة، ولا تختَر منتجات موجودة في السلة.`;
@@ -6382,7 +6382,7 @@ async function sendChatMessage() {
             await new Promise(resolve => setTimeout(resolve, 700 + Math.floor(Math.random() * 500)));
             reply = getSimulatedAgentReply(userMessage);
         } else if (!reply) {
-            const systemPrompt = `أنت مساعد ذكي ومحترف لمتجر الندم للإلكترونيات. أجب بالعربية بأدب، واعتمد على معلومات المتجر والكتالوج المتاحة فقط، ولا تدّع تنفيذ طلب أو استرداد مالي.
+            const systemPrompt = `أنت مساعد ذكي ومحترف لمتجر صقر العرب للإلكترونيات. أجب بالعربية بأدب، واعتمد على معلومات المتجر والكتالوج المتاحة فقط، ولا تدّع تنفيذ طلب أو استرداد مالي.
 إذا سأل المستخدم عن صاحب المتجر أو مؤسسه أو مطوّره أو من صمّم الموقع، أجب بالمعلومات العامة التالية فقط:
 الاسم: ${STORE_OWNER_PUBLIC_BIO.name}
 الصفة: ${STORE_OWNER_PUBLIC_BIO.role}

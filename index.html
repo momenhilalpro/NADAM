@@ -704,7 +704,7 @@
                 left: 0.5rem !important;
             }
         }
-        /* شعار متجر الندم في شريط التنقل */
+        /* شعار متجر صقر العرب في شريط التنقل */
 .falcon-logo-image,
 .falcon-img-icon {
   display: block;
@@ -834,7 +834,7 @@
                 </button>
 
                 <!-- Trash Bin Page -->
-                <div onclick="navigateTo('trash')" class="relative hidden cursor-pointer items-center gap-1.5 rounded border border-transparent p-1.5 sm:flex hover:border-white">
+                <button type="button" onclick="navigateTo('trash')" aria-label="سلة المهملات" class="relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-transparent p-1.5 hover:border-white">
                     <div class="relative">
                         <i class="fa-solid fa-trash-can text-red-400 text-xl"></i>
                         <span id="trashBadge" class="absolute -top-2 -right-2 bg-red-600 text-white font-extrabold text-[10px] rounded-full w-4 h-4 flex items-center justify-center">0</span>
@@ -842,7 +842,7 @@
                     <div class="hidden md:block leading-tight">
                         <span class="font-extrabold text-white">سلة المهملات</span>
                     </div>
-                </div>
+                </button>
 
             </div>
             </div>
@@ -862,9 +862,6 @@
                     <i class="fa-solid fa-layer-group text-sm"></i> الكتالوج  (<span id="totalProductsCountText"></span> )
                 </button>
                 <button type="button" onclick="navigateTo('vip')" class="category-nav-item font-semibold"><i class="fa-solid fa-crown ml-1 text-amazon-yellow" aria-hidden="true"></i>اشتراك VIP</button>
-                <button type="button" onclick="navigateTo('auctions')" class="category-nav-item font-semibold"><i class="fa-solid fa-gavel ml-1 text-amazon-yellow" aria-hidden="true"></i>المزادات الحية</button>
-                <button type="button" onclick="navigateTo('partners')" class="category-nav-item font-semibold"><i class="fa-solid fa-handshake ml-1 text-amazon-yellow" aria-hidden="true"></i>عروض الشركاء</button>
-                <button type="button" onclick="navigateTo('recommendations')" class="category-nav-item font-semibold"><i class="fa-solid fa-wand-magic-sparkles ml-1 text-amazon-yellow" aria-hidden="true"></i>اقتراحات ذكية</button>
                 <button type="button" data-category="laptops" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">لابتوبات</button>
                 <button type="button" data-category="phones" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">الهواتف</button>
                 <button type="button" data-category="monitors" class="category-nav-item border-b-2 border-transparent px-1 py-1 hover:border-amazon-yellow hover:text-amazon-yellow font-semibold transition-colors">الشاشات</button>
@@ -906,7 +903,7 @@
             <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <button type="button" onclick="navigateTo('home'); closeMobileMenu();" class="flex items-center gap-2 text-right text-amazon-yellow">
                     <span class="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-amazon-yellow/70 bg-amazon-navy shadow-[0_0_14px_rgba(30, 58, 138,.22)]">
-                        <img src="./falcon-logo.svg" alt="شعار متجر الندم" class="falcon-img-icon" width="50" height="50" loading="eager">
+                        <img src="./falcon-logo.svg" alt="شعار متجر صقر العرب" class="falcon-img-icon" width="50" height="50" loading="eager">
                     </span>
                     <span class="leading-tight"><span class="block text-lg font-black">صقر العرب</span><span class="block text-[9px] font-bold text-gray-300">عالمك التقني الموثوق</span></span>
                 </button>
@@ -934,7 +931,6 @@
                     <button type="button" onclick="navigateTo('recommendations'); closeMobileMenu();" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold text-amazon-yellow hover:bg-white/10"><i class="fa-solid fa-wand-magic-sparkles w-5"></i>اقتراحات ذكية</button>
                     <button type="button" onclick="openCompareModal(); closeMobileMenu();" class="flex min-h-12 w-full items-center justify-between rounded-lg px-3 text-right font-bold text-amazon-yellow hover:bg-white/10"><span class="flex items-center gap-3"><i class="fa-solid fa-code-compare w-5"></i>المقارنة والنصيحة</span><span id="mobileMenuCompareBadge" class="rounded-full bg-amazon-orange px-2 py-1 text-[10px] text-amazon-navy">0</span></button>
                     <button type="button" onclick="navigateTo('wishlist'); closeMobileMenu();" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold text-emerald-300 hover:bg-white/10"><i class="fa-solid fa-heart w-5"></i>المفضلة</button>
-                    <button type="button" onclick="navigateTo('trash'); closeMobileMenu();" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold text-red-300 hover:bg-white/10"><i class="fa-solid fa-trash-can w-5"></i>سلة المهملات</button>
                     <button type="button" onclick="navigateTo('crm'); closeMobileMenu();" class="flex min-h-12 w-full items-center gap-3 rounded-lg px-3 text-right font-bold hover:bg-white/10"><i class="fa-solid fa-user-gear w-5 text-amazon-yellow"></i>ملف العميل</button>
                     <button id="mobileMenuAuthButton" type="button" onclick="handleMobileAuthAction(); closeMobileMenu();" class="mt-1 flex min-h-12 w-full items-center gap-3 rounded-lg border border-amazon-yellow px-3 text-right font-bold text-amazon-yellow hover:bg-amazon-yellow hover:text-amazon-navy"><i class="fa-solid fa-right-to-bracket w-5"></i><span id="mobileMenuAuthText">تسجيل الدخول</span></button>
                 </div>
@@ -947,7 +943,7 @@
             <section class="home-search-section" aria-labelledby="homeSearchTitle">
                 <div class="home-search-heading">
                     <span>اكتشف ما يناسبك</span>
-                    <h2 id="homeSearchTitle">ابحث في منتجات متجر الندم</h2>
+                    <h2 id="homeSearchTitle">ابحث في منتجات متجر صقر العرب</h2>
                     <p>ابحث بالاسم أو العلامة التجارية، أو اختر القسم المناسب لك.</p>
                 </div>
                 <div class="store-search-row">
@@ -987,7 +983,7 @@
             <div class="store-home-hero">
                 <div class="store-home-hero-copy">
                     <div class="store-home-hero-kicker">
-                        <span class="store-home-hero-label">متجر الندم <span aria-hidden="true">/</span> عالمك التقني</span>
+                        <span class="store-home-hero-label">متجر صقر العرب <span aria-hidden="true">/</span> عالمك التقني</span>
                         <span class="store-home-hero-timer"><i class="fa-regular fa-clock ml-1" aria-hidden="true"></i> ينتهي العرض خلال <strong id="dealTimer">--:--:--</strong></span>
                     </div>
                     <h1 class="store-home-hero-title">تقنية أقرب إلى <span>أسلوب حياتك</span></h1>
@@ -996,7 +992,7 @@
                         <button type="button" onclick="navigateTo('catalog')" class="store-home-primary">تصفّح المنتجات <i class="fa-solid fa-arrow-left mr-2" aria-hidden="true"></i></button>
                         <button type="button" onclick="openAiChat()" class="store-home-secondary"><i class="fa-solid fa-robot ml-2" aria-hidden="true"></i>اسأل المساعد الذكي</button>
                     </div>
-                    <button id="heroLoginPromotion" type="button" onclick="openAuthModal()" class="login-promo-banner mt-6 flex w-full max-w-xl items-center justify-between gap-3 rounded-lg border border-amazon-yellow/80 px-4 py-3 text-right shadow-[0_0_24px_rgba(30,58,138,.12)] sm:px-5" aria-label="تسجيل الدخول والاستفادة من مميزات متجر الندم">
+                    <button id="heroLoginPromotion" type="button" onclick="openAuthModal()" class="login-promo-banner mt-6 flex w-full max-w-xl items-center justify-between gap-3 rounded-lg border border-amazon-yellow/80 px-4 py-3 text-right shadow-[0_0_24px_rgba(30,58,138,.12)] sm:px-5" aria-label="تسجيل الدخول والاستفادة من مميزات متجر صقر العرب">
                         <span class="flex min-w-0 items-center gap-3">
                             <span class="login-promo-icon flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-amazon-yellow text-amazon-navy"><i class="fa-solid fa-user-plus text-lg" aria-hidden="true"></i></span>
                             <span class="min-w-0">
@@ -1116,6 +1112,51 @@
                 </div>
             </section>
 
+            <section id="homeAuctionsSection" class="home-auctions-section" aria-labelledby="homeAuctionsTitle">
+                <div class="home-auctions-heading">
+                    <div>
+                        <span class="home-auctions-kicker"><span class="auction-live-dot" aria-hidden="true"></span> مزادات مباشرة</span>
+                        <h2 id="homeAuctionsTitle">المزادات الحية</h2>
+                        <p>تابع أحدث المزايدات واكتشف الأجهزة المختارة قبل انتهاء الفرصة.</p>
+                    </div>
+                    <button type="button" onclick="navigateTo('auctions')">كل المزادات <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                </div>
+                <p id="homeAuctionsStatus" class="home-auctions-status" role="status" aria-live="polite">جار تحميل المزادات...</p>
+                <div id="homeAuctionsGrid" class="home-auctions-grid">
+                    <div class="home-auctions-empty">جار تجهيز أحدث المزادات...</div>
+                </div>
+            </section>
+
+            <section id="homeQuickLinksSection" class="home-quick-links-section" aria-labelledby="homeQuickLinksTitle">
+                <div class="home-quick-links-heading">
+                    <span>دليلك السريع</span>
+                    <h2 id="homeQuickLinksTitle">روابط مباشرة لأقسام المتجر</h2>
+                    <p>انتقل بسرعة إلى العروض والمزادات والمنتجات التي تبحث عنها.</p>
+                </div>
+                <div class="home-quick-links-grid">
+                    <button type="button" onclick="navigateTo('catalog')">
+                        <span class="home-quick-link-icon"><i class="fa-solid fa-layer-group" aria-hidden="true"></i></span>
+                        <span><strong>كتالوج المنتجات</strong><small>تصفح كل الأجهزة</small></span>
+                        <i class="fa-solid fa-arrow-left home-quick-link-arrow" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('auctions')">
+                        <span class="home-quick-link-icon"><i class="fa-solid fa-gavel" aria-hidden="true"></i></span>
+                        <span><strong>المزادات الحية</strong><small>زايد على اختيارات مميزة</small></span>
+                        <i class="fa-solid fa-arrow-left home-quick-link-arrow" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('partners')">
+                        <span class="home-quick-link-icon"><i class="fa-solid fa-handshake" aria-hidden="true"></i></span>
+                        <span><strong>عروض الشركاء</strong><small>روابط تسوق مختارة</small></span>
+                        <i class="fa-solid fa-arrow-left home-quick-link-arrow" aria-hidden="true"></i>
+                    </button>
+                    <button type="button" onclick="navigateTo('recommendations')">
+                        <span class="home-quick-link-icon"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i></span>
+                        <span><strong>الاقتراحات الذكية</strong><small>اكتشف ما يناسبك</small></span>
+                        <i class="fa-solid fa-arrow-left home-quick-link-arrow" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </section>
+
             <section id="referralLinksSection" class="referral-public-section rounded-3xl border p-5 sm:p-7" aria-labelledby="homeReferralLinksTitle">
                 <div class="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
                     <div>
@@ -1165,7 +1206,7 @@
                     </article>
 
                     <article class="promo-card promo-card-phone group relative overflow-hidden rounded-lg bg-[#172033] text-white" onclick="setCategoryFilter('phones'); navigateTo('catalog')">
-                        <img src="https://images.unsplash.com/photo-1695048133142-1a20484d2569?w=700&q=85" alt="عروض الهواتف الذكية" class="promo-card-image absolute inset-0 h-full w-full object-cover opacity-60">
+                        <img src="https://images.unsplash.com/photo-1511707171634-5f897ff02aa9?w=700&q=85" alt="عروض الهواتف الذكية" class="promo-card-image absolute inset-0 h-full w-full object-cover opacity-60">
                         <div class="absolute inset-0 bg-gradient-to-t from-[#172033] via-[#172033]/35 to-transparent"></div>
                         <div class="relative z-10 flex h-full flex-col justify-end p-4 sm:p-5">
                             <span class="mb-2 w-fit rounded-full bg-amazon-yellow/90 px-2.5 py-1 text-[9px] font-black text-amazon-navy">خصم حصري</span>
@@ -1296,7 +1337,7 @@
                     <div class="min-w-0">
                         <span class="mb-1.5 inline-flex items-center gap-2 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-[10px] font-black text-emerald-300">
                             <span class="h-1.5 w-1.5 rounded-full bg-emerald-400 shadow-[0_0_10px_#1E3A8A]"></span>
-                            متجر الندم للإلكترونيات
+                            متجر صقر العرب للإلكترونيات
                         </span>
                         <h1 class="text-xl font-black leading-tight text-black sm:text-3xl md:text-4xl">كتالوج المنتجات</h1>
                         <p class="mt-2 text-xs font-bold text-slate-300 sm:text-sm">اكتشف أحدث الإلكترونيات واختر ما يناسبك من منتجاتنا</p>
@@ -1306,7 +1347,7 @@
 
             <div class="flex flex-wrap justify-between items-center gap-4 rounded-xl border border-slate-700/60 bg-slate-900/80 p-4 shadow-lg">
                 <div>
-                    <h2 class="text-base font-black text-white sm:text-lg">منتجات متجر الندم</h2>
+                    <h2 class="text-base font-black text-white sm:text-lg">منتجات متجر صقر العرب</h2>
                     <p class="mt-1 text-xs text-slate-400"><span id="catalogCountText">0</span> منتج متاح للتصفح</p>
                 </div>
                 <div class="flex items-center gap-3 text-xs">
@@ -1732,7 +1773,7 @@
 
                 <div class="bg-amazon-navy text-white px-4 py-3.5 flex items-center justify-between">
                     <h3 class="font-extrabold text-base flex items-center gap-2">
-                        <i class="fa-solid fa-cart-shopping text-amazon-yellow"></i> عربة تسوق متجر الندم
+                        <i class="fa-solid fa-cart-shopping text-amazon-yellow"></i> عربة تسوق متجر صقر العرب
                     </h3>
                     <button onclick="toggleCartDrawer()" class="text-gray-300 hover:text-white text-xl">
                         <i class="fa-solid fa-xmark"></i>

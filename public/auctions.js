@@ -188,24 +188,80 @@
         `;
     }
 
-    function renderPublicAuctions() {
-        const grid = document.getElementById('publicAuctionsGrid');
+    function renderHomeAuctionCard(auction) {
+        const imageUrl = isSafeImageUrl(auction.imageUrl) ? auction.imageUrl : '';
+        return `
+            <article class="home-auction-card">
+                <div class="home-auction-media">
+                    ${imageUrl
+                        ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(auction.title)}" loading="lazy">`
+                        : '<i class="fa-solid fa-box-open" aria-hidden="true"></i>'}
+                    <span><span class="auction-live-dot" aria-hidden="true"></span> LIVE</span>
+                </div>
+                <div class="home-auction-content">
+                    <h3>${escapeHtml(auction.title)}</h3>
+                    <p>${escapeHtml(auction.description || 'قطعة مختارة للمزايدة المباشرة.')}</p>
+                    <div class="home-auction-price">
+                        <span>السعر الحالي</span>
+                        <strong>${escapeHtml(formatMoney(auction.currentBidEgp))}</strong>
+                    </div>
+                    <button type="button" onclick="navigateTo('auctions')">زايد الآن <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                </div>
+            </article>
+        `;
+    }
+
+    function renderHomeAuctions(errorMessage = '') {
+        const grid = document.getElementById('homeAuctionsGrid');
         if (!grid) return;
-        if (!state.auctions.length) {
-            grid.innerHTML = '';
-            setStatus('publicAuctionsStatus', 'لا توجد مزادات حالية أو منتهية حديثاً.');
+
+        const activeAuctions = state.auctions.filter(auction =>
+            auction.status === 'active' && !(Date.parse(auction.endsAt || '') <= Date.now())
+        ).slice(0, 3);
+        if (!activeAuctions.length) {
+            grid.innerHTML = `
+                <div class="home-auctions-empty">
+                    <i class="fa-solid fa-gavel" aria-hidden="true"></i>
+                    <p>${escapeHtml(errorMessage || 'لا توجد مزادات مباشرة الآن. تابعنا لاكتشاف الفرص القادمة.')}</p>
+                    <button type="button" onclick="navigateTo('auctions')">استكشف صفحة المزادات</button>
+                </div>
+            `;
+            setStatus(
+                'homeAuctionsStatus',
+                errorMessage || 'المزادات تُحدّث تلقائياً من المتجر.',
+                errorMessage ? 'error' : ''
+            );
             return;
         }
-        const openHistoryIds = new Set([...grid.querySelectorAll('details[data-auction-history][open]')]
-            .map(details => details.closest('[data-auction-id]')?.dataset.auctionId)
-            .filter(Boolean));
-        grid.innerHTML = state.auctions.map(renderAuctionCard).join('');
-        grid.querySelectorAll('details[data-auction-history]').forEach(details => {
-            if (openHistoryIds.has(details.closest('[data-auction-id]')?.dataset.auctionId)) {
-                details.open = true;
+
+        grid.innerHTML = activeAuctions.map(renderHomeAuctionCard).join('');
+        setStatus(
+            'homeAuctionsStatus',
+            errorMessage || `تُعرض ${activeAuctions.length.toLocaleString('ar-EG')} مزادات مباشرة.`,
+            errorMessage ? 'error' : ''
+        );
+    }
+
+    function renderPublicAuctions() {
+        const grid = document.getElementById('publicAuctionsGrid');
+        if (grid) {
+            if (!state.auctions.length) {
+                grid.innerHTML = '';
+                setStatus('publicAuctionsStatus', 'لا توجد مزادات حالية أو منتهية حديثاً.');
+            } else {
+                const openHistoryIds = new Set([...grid.querySelectorAll('details[data-auction-history][open]')]
+                    .map(details => details.closest('[data-auction-id]')?.dataset.auctionId)
+                    .filter(Boolean));
+                grid.innerHTML = state.auctions.map(renderAuctionCard).join('');
+                grid.querySelectorAll('details[data-auction-history]').forEach(details => {
+                    if (openHistoryIds.has(details.closest('[data-auction-id]')?.dataset.auctionId)) {
+                        details.open = true;
+                    }
+                });
+                setStatus('publicAuctionsStatus', `تُعرض ${state.auctions.length.toLocaleString('ar-EG')} مزادات. المزايدات تُحدّث مباشرة من الخادم.`);
             }
-        });
-        setStatus('publicAuctionsStatus', `تُعرض ${state.auctions.length.toLocaleString('ar-EG')} مزادات. المزايدات تُحدّث مباشرة من الخادم.`);
+        }
+        renderHomeAuctions();
         updateCountdowns();
     }
 
@@ -268,6 +324,7 @@
         } catch (error) {
             console.error('Public auctions could not be loaded:', error);
             setStatus('publicAuctionsStatus', error.message || 'تعذر تحميل المزادات حالياً.', 'error');
+            renderHomeAuctions(error.message || 'تعذر تحميل المزادات حالياً.');
         } finally {
             state.publicLoading = false;
         }
