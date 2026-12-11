@@ -7738,3 +7738,17 @@ body {
   background: #f0fdf4 !important;
   color: #166534 !important;
 }
+
+#storeHeader .store-category-nav button[onclick="navigateTo('catalog')"] {
+  border-color: #ffd814 !important;
+  background: #ffffff !important;
+  color: #0f1111 !important;
+}
+
+#storeHeader .store-category-nav button[onclick="navigateTo('catalog')"]:hover,
+#storeHeader .store-category-nav button[onclick="navigateTo('catalog')"]:focus-visible,
+#storeHeader .store-category-nav button[onclick="navigateTo('catalog')"][aria-current="true"] {
+  border-color: #ffd814 !important;
+  background: #ffd814 !important;
+  color: #0f1111 !important;
+}
