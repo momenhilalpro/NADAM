@@ -36,6 +36,7 @@ if (!admin.apps.length) {
             : admin.credential.applicationDefault(),
         ...(projectId ? { projectId } : {})
     });
+
 }
 
 const PRIMARY_ADMIN_EMAIL = 'momenhilal6942@gmail.com';
@@ -240,9 +241,14 @@ function getReferralLinkFields(body, partial = false) {
     }
     if (!partial) {
         fields.isActive = typeof body.isActive === 'boolean' ? body.isActive : true;
+        fields.homeFeatured = typeof body.homeFeatured === 'boolean' ? body.homeFeatured : false;
     } else if (hasField('isActive')) {
         if (typeof body.isActive !== 'boolean') return null;
         fields.isActive = body.isActive;
+    }
+    if (partial && hasField('homeFeatured')) {
+        if (typeof body.homeFeatured !== 'boolean') return null;
+        fields.homeFeatured = body.homeFeatured;
     }
 
     return Object.keys(fields).length ? fields : null;
@@ -280,6 +286,7 @@ function serializeReferralLink(document) {
         clicksCount: Number.isSafeInteger(data.clicksCount) && data.clicksCount >= 0 ? data.clicksCount : 0,
         estimatedEarningPerClickOrSale: data.estimatedEarningPerClickOrSale || '',
         isActive: data.isActive === true,
+        homeFeatured: data.homeFeatured === true,
         createdAt: timestampToIso(data.createdAt)
     };
 }
@@ -360,6 +367,7 @@ function serializePublicAuction(document, now = Date.now()) {
             createdAt: auctionTimestampToIso(bid.createdAt)
         })),
         winnerClaimStatus: data.winnerClaimStatus || 'unpaid',
+        homeFeatured: data.homeFeatured === true,
         startsAt: auctionTimestampToIso(data.startsAt),
         endsAt: auctionTimestampToIso(data.endsAt),
         status
@@ -397,6 +405,7 @@ function serializeAdminAuction(document) {
         winnerClaimDeliveryAddress: data.winnerClaimDeliveryAddress || '',
         winnerClaimSubmittedAt: auctionTimestampToIso(data.winnerClaimSubmittedAt),
         winnerClaimPaidAt: auctionTimestampToIso(data.winnerClaimPaidAt),
+        homeFeatured: data.homeFeatured === true,
         createdAt: auctionTimestampToIso(data.createdAt)
     };
 }
@@ -445,6 +454,7 @@ function serializeAd(document, now = Date.now()) {
     return {
         ...data,
         id: document.id,
+        homeFeatured: data.homeFeatured === true,
         status: expired ? 'expired' : data.status,
         createdAt: timestampToIso(data.createdAt),
         approvedAt: timestampToIso(data.approvedAt),
@@ -1140,7 +1150,8 @@ app.patch('/api/admin/auctions/:id', requireAdmin, async (request, response) => 
     const id = request.params.id;
     const action = request.body?.action;
     if (!id || id.length > 128 || id.includes('/') ||
-        !['end', 'paid', 'cancel'].includes(action)) {
+        !['end', 'paid', 'cancel', 'home'].includes(action) ||
+        (action === 'home' && typeof request.body?.homeFeatured !== 'boolean')) {
         return response.status(400).json({ error: 'معرّف المزاد أو الإجراء غير صالح.' });
     }
 
@@ -1152,7 +1163,12 @@ app.patch('/api/admin/auctions/:id', requireAdmin, async (request, response) => 
 
             const data = snapshot.data();
             const now = admin.firestore.Timestamp.now();
-            if (action === 'end') {
+            if (action === 'home') {
+                if (request.body.homeFeatured && data.status !== 'active') {
+                    return { error: 'not-active' };
+                }
+                transaction.update(auctionRef, { homeFeatured: request.body.homeFeatured });
+            } else if (action === 'end') {
                 if (data.status === 'ended') return { unchanged: true };
                 if (data.status !== 'active') return { error: 'not-active' };
                 transaction.update(auctionRef, {
@@ -1189,6 +1205,9 @@ app.patch('/api/admin/auctions/:id', requireAdmin, async (request, response) => 
 
         if (result.error === 'not-found') {
             return response.status(404).json({ error: 'المزاد غير موجود.' });
+        }
+        if (result.error === 'not-active') {
+            return response.status(409).json({ error: 'لا يمكن إضافة مزاد غير نشط إلى الرئيسية.' });
         }
         if (result.error === 'not-active') {
             return response.status(409).json({ error: 'لا يمكن إنهاء مزاد غير نشط.' });
@@ -1274,6 +1293,7 @@ app.get('/api/referrals', async (_request, response) => {
         const snapshot = await referralLinksCollection.where('isActive', '==', true).get();
         const referrals = snapshot.docs
             .map(serializeReferralLink)
+            .filter(referral => _request.query.home !== '1' || referral.homeFeatured)
             .filter(referral => {
                 const validTarget = getSafeReferralTargetUrl(referral.targetUrl);
                 const validImage = !referral.imageUrl || isSafeAdImageUrl(referral.imageUrl);
@@ -1367,6 +1387,9 @@ app.patch('/api/admin/referrals/:id', requireAdmin, async (request, response) =>
         const referralRef = referralLinksCollection.doc(id);
         const snapshot = await referralRef.get();
         if (!snapshot.exists) return response.status(404).json({ error: 'رابط الإحالة غير موجود.' });
+        if (fields.homeFeatured === true && snapshot.data().isActive !== true) {
+            return response.status(409).json({ error: 'فعّل رابط الشريك قبل إضافته إلى الرئيسية.' });
+        }
         await referralRef.update(fields);
         const updatedSnapshot = await referralRef.get();
         return response.status(200).json({ referral: serializeReferralLink(updatedSnapshot) });
@@ -1504,7 +1527,8 @@ app.get('/api/ads/active', async (_request, response) => {
             .filter(document => {
                 const expiresAt = document.data().expiresAt;
                 return expiresAt && typeof expiresAt.toMillis === 'function' &&
-                    expiresAt.toMillis() > now.toMillis();
+                    expiresAt.toMillis() > now.toMillis() &&
+                    (_request.query.home !== '1' || document.data().homeFeatured === true);
             })
             .map(document => {
                 const data = document.data();
@@ -1514,7 +1538,8 @@ app.get('/api/ads/active', async (_request, response) => {
                     adTitle: data.adTitle,
                     adDescription: data.adDescription,
                     imageUrl: data.imageUrl,
-                    targetUrl: data.targetUrl
+                    targetUrl: data.targetUrl,
+                    homeFeatured: data.homeFeatured === true
                 };
             })
             .sort((first, second) => Number(second.packageType === 'top_banner') - Number(first.packageType === 'top_banner'));
@@ -1655,6 +1680,30 @@ app.patch('/api/admin/ads/:id/status', requireAdmin, async (request, response) =
     } catch (error) {
         console.error(`Admin advertising status update failed for ${id}:`, error);
         return response.status(500).json({ error: 'تعذر تحديث حالة الإعلان.' });
+    }
+});
+
+app.patch('/api/admin/ads/:id/home', requireAdmin, async (request, response) => {
+    const id = request.params.id;
+    const homeFeatured = request.body?.homeFeatured;
+    if (!id || id.length > 128 || id.includes('/') || typeof homeFeatured !== 'boolean') {
+        return response.status(400).json({ error: 'معرّف الإعلان أو حالة الظهور في الرئيسية غير صالحة.' });
+    }
+    try {
+        const adRef = adsCollection.doc(id);
+        const snapshot = await adRef.get();
+        if (!snapshot.exists) return response.status(404).json({ error: 'طلب الإعلان غير موجود.' });
+        if (homeFeatured && snapshot.data().status !== 'approved') {
+            return response.status(409).json({ error: 'يجب تفعيل الإعلان قبل إضافته إلى الرئيسية.' });
+        }
+        await adRef.update({
+            homeFeatured,
+            updatedAt: admin.firestore.FieldValue.serverTimestamp()
+        });
+        return response.status(200).json({ success: true, id, homeFeatured });
+    } catch (error) {
+        console.error(`Admin home advertising update failed for ${id}:`, error);
+        return response.status(503).json({ error: 'تعذر تحديث ظهور الإعلان في الرئيسية.' });
     }
 });
 

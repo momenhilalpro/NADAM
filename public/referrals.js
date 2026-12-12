@@ -32,12 +32,15 @@
     function renderReferralLinks(referrals) {
         const grid = document.getElementById('referralLinksGrid');
         if (!grid) return;
+        const section = document.getElementById('referralLinksSection');
         if (!referrals.length) {
             grid.innerHTML = '';
+            section?.classList.add('hidden');
             setStatus('referralLinksStatus', 'لا توجد عروض شركاء منشورة حالياً.');
             return;
         }
 
+        section?.classList.remove('hidden');
         grid.innerHTML = referrals.map(referral => {
             const trackedHref = `/r/${encodeURIComponent(referral.id)}`;
             const image = referral.imageUrl
@@ -63,7 +66,8 @@
 
     async function loadReferralLinks() {
         try {
-            const response = await fetch('/api/referrals', {
+            const isHome = document.body.dataset.appPage === 'store';
+            const response = await fetch(`/api/referrals${isHome ? '?home=1' : ''}`, {
                 headers: { Accept: 'application/json' },
                 cache: 'no-store'
             });
@@ -71,6 +75,7 @@
             renderReferralLinks(Array.isArray(result.referrals) ? result.referrals : []);
         } catch (error) {
             console.error('Referral links could not be loaded:', error);
+            document.getElementById('referralLinksSection')?.classList.add('hidden');
             setStatus('referralLinksStatus', error.message || 'تعذر تحميل روابط الشركاء حالياً.', true);
         }
     }
@@ -140,6 +145,7 @@
                 </dl>
                 <div class="referral-admin-actions">
                     <button type="button" data-referral-action="edit" class="referral-admin-secondary">تعديل التفاصيل</button>
+                    ${(referral.isActive || referral.homeFeatured) ? `<button type="button" data-referral-action="home" data-home-featured="${String(referral.homeFeatured)}" class="referral-admin-secondary">${referral.homeFeatured ? 'إزالة من الرئيسية' : 'إضافة للرئيسية'}</button>` : ''}
                     <button type="button" data-referral-action="copy" class="referral-admin-secondary">نسخ رابط التتبع</button>
                     <button type="button" data-referral-action="toggle" data-is-active="${String(referral.isActive)}" class="referral-admin-secondary">${referral.isActive ? 'إيقاف الرابط' : 'تفعيل الرابط'}</button>
                     <button type="button" data-referral-action="delete" class="referral-admin-danger">حذف</button>
@@ -260,7 +266,7 @@
         const card = button.closest('[data-referral-id]');
         const id = card?.dataset.referralId;
         const action = button.dataset.referralAction;
-        if (!id || !['edit', 'copy', 'toggle', 'delete'].includes(action)) return;
+        if (!id || !['edit', 'copy', 'toggle', 'delete', 'home'].includes(action)) return;
         if (action === 'edit') {
             startEditingReferral(id);
             return;
@@ -276,6 +282,11 @@
             }
             if (action === 'delete') {
                 await adminRequest(`/api/admin/referrals/${encodeURIComponent(id)}`, { method: 'DELETE' });
+            } else if (action === 'home') {
+                await adminRequest(`/api/admin/referrals/${encodeURIComponent(id)}`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ homeFeatured: button.dataset.homeFeatured !== 'true' })
+                });
             } else {
                 await adminRequest(`/api/admin/referrals/${encodeURIComponent(id)}`, {
                     method: 'PATCH',

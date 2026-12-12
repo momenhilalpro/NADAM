@@ -8,6 +8,8 @@ import { firebaseConfig } from './firebase-config.js';
             createUserWithEmailAndPassword,
             signInWithEmailAndPassword,
             signInWithPopup,
+            signInWithRedirect,
+            getRedirectResult,
             GoogleAuthProvider,
             signInAnonymously as firebaseSignInAnonymously,
             signInWithPhoneNumber,
@@ -174,6 +176,7 @@ import { firebaseConfig } from './firebase-config.js';
             const modalTitle = document.getElementById('authModalTitle');
             const nameField = document.getElementById('authNameField');
             const signupPhoneField = document.getElementById('authSignupPhoneField');
+            const signupPhotoField = document.getElementById('authSignupPhotoField');
             const displayName = document.getElementById('authDisplayName');
             const signupPhone = document.getElementById('authSignupPhone');
             const password = document.getElementById('authPassword');
@@ -183,6 +186,7 @@ import { firebaseConfig } from './firebase-config.js';
             if (modalTitle) modalTitle.textContent = signup ? 'إنشاء حساب جديد' : 'تسجيل الدخول';
             nameField?.classList.toggle('hidden', !signup);
             signupPhoneField?.classList.toggle('hidden', !signup);
+            signupPhotoField?.classList.toggle('hidden', !signup);
             if (displayName) displayName.required = signup;
             if (signupPhone) signupPhone.required = signup;
             if (displayName) displayName.autocomplete = signup ? 'name' : 'off';
@@ -195,6 +199,38 @@ import { firebaseConfig } from './firebase-config.js';
                 ? 'rounded-md bg-white px-3 py-2 text-sm font-bold text-amazon-navy shadow'
                 : 'rounded-md px-3 py-2 text-sm font-bold text-gray-600';
             setAuthMessage('');
+        }
+
+        async function compressAuthSignupPhoto(file) {
+            if (!file) return '';
+            if (!/^image\/(jpeg|png|webp)$/.test(file.type)) throw new Error('اختر صورة للحساب بصيغة JPG أو PNG أو WebP.');
+            if (file.size > 12 * 1024 * 1024) throw new Error('حجم صورة الحساب كبير جداً؛ اختر صورة أصغر من 12 ميجابايت.');
+            const objectUrl = URL.createObjectURL(file);
+            try {
+                const image = new Image();
+                image.src = objectUrl;
+                await new Promise((resolve, reject) => {
+                    image.onload = resolve;
+                    image.onerror = () => reject(new Error('تعذر فتح صورة الحساب.'));
+                });
+                let width = Math.round(image.naturalWidth);
+                let height = Math.round(image.naturalHeight);
+                const scale = Math.min(1, 720 / Math.max(width, height));
+                width = Math.max(1, Math.round(width * scale));
+                height = Math.max(1, Math.round(height * scale));
+                const canvas = document.createElement('canvas');
+                canvas.width = width;
+                canvas.height = height;
+                const context = canvas.getContext('2d');
+                if (!context) throw new Error('المتصفح لا يدعم معالجة صورة الحساب.');
+                context.clearRect(0, 0, width, height);
+                context.drawImage(image, 0, 0, width, height);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                if (dataUrl.length > 390 * 1024) throw new Error('الصورة كبيرة جداً بعد الضغط؛ اختر صورة أصغر.');
+                return dataUrl;
+            } finally {
+                URL.revokeObjectURL(objectUrl);
+            }
         }
 
         // إنشاء حساب بالبريد أو تسجيل الدخول والتحقق من البيانات عبر Firebase Authentication.
@@ -216,12 +252,15 @@ import { firebaseConfig } from './firebase-config.js';
                         setAuthMessage('أدخل رقم الهاتف لإكمال إنشاء الحساب.');
                         return;
                     }
+                    const photoFile = document.getElementById('authSignupPhoto')?.files?.[0];
+                    const photoURL = await compressAuthSignupPhoto(photoFile);
                     const credential = await createUserWithEmailAndPassword(firebaseAuth, email, password);
-                    await updateProfile(credential.user, { displayName });
+                    await updateProfile(credential.user, { displayName, ...(photoURL ? { photoURL } : {}) });
                     const profileData = {
                         uid: credential.user.uid,
                         email: credential.user.email || email,
                         displayName,
+                        photoURL,
                         phoneNumber,
                         address: '',
                         role: 'customer',
@@ -244,13 +283,34 @@ import { firebaseConfig } from './firebase-config.js';
             }
         }
 
-        // تسجيل الدخول باستخدام نافذة Google المنبثقة.
+        async function syncGoogleAuthProfile(credential) {
+            const googlePhotoURL = String(credential?.user?.photoURL || '').trim();
+            const user = credential?.user;
+            if (!user) return;
+            if (googlePhotoURL) {
+                await updateProfile(user, { photoURL: googlePhotoURL });
+                await setDoc(doc(usersCollection, user.uid), {
+                    uid: user.uid,
+                    email: user.email || '',
+                    displayName: user.displayName || user.email?.split('@')[0] || '',
+                    photoURL: googlePhotoURL,
+                    provider: 'google',
+                    updatedAt: serverTimestamp(),
+                    lastSignInAt: serverTimestamp()
+                }, { merge: true });
+            }
+        }
+
+        // تسجيل الدخول عبر إعادة توجيه Google للتوافق الكامل مع المتصفح.
         async function signInWithGoogle() {
             setAuthMessage('');
             try {
                 await ensureAuthReady();
-                await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
-                setAuthMessage('تم تسجيل الدخول باستخدام Google.', false);
+                const provider = new GoogleAuthProvider();
+                provider.addScope('profile');
+                provider.addScope('email');
+                provider.setCustomParameters({ prompt: 'select_account' });
+                await signInWithRedirect(firebaseAuth, provider);
             } catch (error) {
                 console.error('Firebase Google sign-in failed:', error);
                 setAuthMessage(error?.message?.startsWith('تعذر تهيئة')
@@ -338,7 +398,34 @@ import { firebaseConfig } from './firebase-config.js';
             }
         }
 
-        // نشر معلومات جلسة غير حساسة محلياً وتحديث ملف CRM وصلاحية الإدارة.
+        const MAX_USER_STORE_ITEMS = 500;
+
+        function readUserStoreItems(items) {
+            if (!Array.isArray(items)) return undefined;
+            const validItems = items.filter(item =>
+                Number.isSafeInteger(item?.id) && item.id > 0 &&
+                Number.isSafeInteger(item?.qty) && item.qty > 0
+            ).slice(0, MAX_USER_STORE_ITEMS);
+            if (validItems.length !== items.length) {
+                console.warn('Invalid cart or recycle-bin entries were omitted from the Firebase profile.');
+            }
+            return validItems.map(({ id, qty }) => ({ id, qty }));
+        }
+
+        function validateUserStoreItems(items, label) {
+            if (!Array.isArray(items) || items.length > MAX_USER_STORE_ITEMS) {
+                throw new Error(`تعذر حفظ ${label}: عدد العناصر غير صالح.`);
+            }
+            return items.map(item => {
+                if (!Number.isSafeInteger(item?.id) || item.id < 1 ||
+                    !Number.isSafeInteger(item?.qty) || item.qty < 1) {
+                    throw new Error(`تعذر حفظ ${label}: بيانات أحد المنتجات غير صالحة.`);
+                }
+                return { id: item.id, qty: item.qty };
+            });
+        }
+
+        // نشر معلومات الجلسة وبيانات السلة المسموح بمزامنتها مع ملف المستخدم.
         function publishAuthState(user, role = 'customer', profileData = null) {
             const email = user?.email || '';
             const normalizedEmail = email.trim().toLowerCase();
@@ -347,8 +434,11 @@ import { firebaseConfig } from './firebase-config.js';
                 uid: user.uid,
                 email,
                 displayName: profileData?.displayName || user.displayName || '',
+                photoURL: profileData?.photoURL || user.photoURL || '',
                 phoneNumber: profileData?.phoneNumber || user.phoneNumber || '',
                 address: profileData?.address || '',
+                ...(Array.isArray(profileData?.cart) ? { cart: readUserStoreItems(profileData.cart) } : {}),
+                ...(Array.isArray(profileData?.trash) ? { trash: readUserStoreItems(profileData.trash) } : {}),
                 profileLoaded: Boolean(profileData),
                 provider: user.isAnonymous ? 'anonymous' : user.providerData[0]?.providerId || 'unknown',
                 emailVerified: user.emailVerified === true,
@@ -419,6 +509,7 @@ import { firebaseConfig } from './firebase-config.js';
                 uid: user.uid,
                 email: user.email || '',
                 displayName: existingProfile.data()?.displayName || user.displayName || '',
+                photoURL: existingProfile.data()?.photoURL || user.photoURL || '',
                 phoneNumber: existingProfile.data()?.phoneNumber || user.phoneNumber || '',
                 address: existingProfile.data()?.address || '',
                 role: currentFirestoreRole,
@@ -426,6 +517,8 @@ import { firebaseConfig } from './firebase-config.js';
                 lastSignInAt: serverTimestamp()
             };
             if (!existingProfile.exists()) {
+                profileData.cart = [];
+                profileData.trash = [];
                 profileData.createdAt = serverTimestamp();
                 const initialProfile = { ...profileData };
                 if (!initialProfile.phoneNumber) delete initialProfile.phoneNumber;
@@ -1619,9 +1712,27 @@ import { firebaseConfig } from './firebase-config.js';
             if (Object.prototype.hasOwnProperty.call(profile, 'address')) {
                 updates.address = String(profile.address || '').trim().slice(0, 300);
             }
+            if (Object.prototype.hasOwnProperty.call(profile, 'photoURL')) {
+                const photoURL = String(profile.photoURL || '').trim();
+                if (photoURL && !/^data:image\/(jpeg|png|webp);base64,/i.test(photoURL) && !/^https?:\/\//i.test(photoURL)) {
+                    throw new Error('صيغة صورة الحساب غير صالحة.');
+                }
+                updates.photoURL = photoURL;
+            }
+            if (Object.prototype.hasOwnProperty.call(profile, 'cart')) {
+                updates.cart = validateUserStoreItems(profile.cart, 'سلة التسوق');
+            }
+            if (Object.prototype.hasOwnProperty.call(profile, 'trash')) {
+                updates.trash = validateUserStoreItems(profile.trash, 'سلة المهملات');
+            }
             if (!Object.keys(updates).length) return;
 
-            if (updates.displayName) await updateProfile(user, { displayName: updates.displayName });
+            if (updates.displayName || updates.photoURL) {
+                await updateProfile(user, {
+                    ...(updates.displayName ? { displayName: updates.displayName } : {}),
+                    ...(updates.photoURL ? { photoURL: updates.photoURL } : {})
+                });
+            }
             const profileRef = doc(usersCollection, user.uid);
             const existingProfile = await getDoc(profileRef);
             if (existingProfile.exists()) {
@@ -1835,8 +1946,29 @@ import { firebaseConfig } from './firebase-config.js';
 
         // تفعيل استمرارية الجلسة ومزامنة كل انتقالات حالة Firebase بعد تحميل المتجر.
         try {
-            await setPersistence(firebaseAuth, browserLocalPersistence);
             authReady = true;
+            window.markStoreAuthReady?.();
+            try {
+                await Promise.race([
+                    setPersistence(firebaseAuth, browserLocalPersistence),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('انتهت مهلة تهيئة حفظ جلسة Firebase.')), 8000))
+                ]);
+            } catch (persistenceError) {
+                console.warn('Firebase persistence timed out; continuing with browser session fallback:', persistenceError);
+            }
+            authReady = true;
+            window.markStoreAuthReady?.();
+            try {
+                const redirectCredential = await getRedirectResult(firebaseAuth);
+                if (redirectCredential?.user) {
+                    await syncGoogleAuthProfile(redirectCredential);
+                    setAuthMessage('تم تسجيل الدخول باستخدام Google.', false);
+                }
+            } catch (redirectError) {
+                if (redirectError?.code !== 'auth/no-auth-event') {
+                    console.error('Firebase Google redirect result failed:', redirectError);
+                }
+            }
             onAuthStateChanged(firebaseAuth, async user => {
                 const revision = ++authStateRevision;
                 const previousUid = currentAuthUser?.uid || '';

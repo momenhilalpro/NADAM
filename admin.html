@@ -472,6 +472,42 @@
                 padding-inline: 0.75rem !important;
             }
 
+            body.admin-mode #page-admin,
+            body.admin-mode #page-admin > *,
+            body.admin-mode #page-admin section,
+            body.admin-mode #page-admin article {
+                min-width: 0;
+                max-width: 100%;
+            }
+
+            body.admin-mode #page-admin {
+                width: 100%;
+                overflow-x: hidden;
+            }
+
+            body.admin-mode #page-admin [class*="overflow-x-auto"] {
+                width: 100%;
+                max-width: 100%;
+                overflow-x: auto;
+                overscroll-behavior-inline: contain;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            body.admin-mode #page-admin .admin-dashboard-shortcuts {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                width: 100%;
+            }
+
+            body.admin-mode #page-admin .admin-dashboard-shortcuts > * {
+                width: 100%;
+                min-width: 0;
+                justify-content: center;
+                padding-inline: 0.65rem;
+                text-align: center;
+                white-space: normal;
+            }
+
             header > div:first-child {
                 flex-wrap: wrap;
                 padding-inline: 0.5rem;
@@ -748,7 +784,7 @@
     <!-- ================= HEADER (AMAZON ENTERPRISE STYLE) ================= -->
     <header id="storeHeader" class="sticky top-0 z-40 shadow-lg transition-shadow duration-300">
         <div id="announcementBar" class="relative h-8 overflow-hidden bg-amazon-yellow px-3 text-center text-[11px] font-black text-amazon-navy sm:h-9 sm:text-xs" role="region" aria-label="إعلانات المتجر">
-            <div id="announcementText" class="flex h-full items-center justify-center transition-all duration-500">متجر صقر العرب • فحص شامل قبل الشحن</div>
+            <a id="announcementText" href="./index.html?view=catalog" class="flex h-full items-center justify-center transition-all duration-500 hover:underline">كتالوج المنتجات</a>
         </div>
 
         <!-- Top Main Navigation Bar -->
@@ -774,6 +810,10 @@
 
             <!-- Right Actions Area -->
             <div class="store-header-actions flex min-w-0 items-center gap-1.5 text-xs sm:gap-2 md:gap-3">
+                <button id="headerLocationButton" type="button" onclick="requestHeaderLocation()" class="header-location-button hidden items-center gap-1.5 rounded-lg border border-emerald-300/40 px-2 py-1.5 font-black text-emerald-300 sm:flex" aria-label="تحديد موقع العميل الجغرافي" title="يظهر للموقع فقط بعد موافقتك">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span id="headerLocationText" class="max-w-[8rem] truncate" role="status" aria-live="polite">تحديد الموقع</span>
+                </button>
                 <label for="currencySelect" title="أسعار تحويل تجريبية محفوظة محلياً وليست أسعاراً مباشرة" class="hidden items-center gap-1 font-bold text-white sm:flex">
                     <i class="fa-solid fa-coins text-amazon-yellow" aria-hidden="true"></i>
                     <select id="currencySelect" onchange="setStoreCurrency(this.value)" aria-label="عملة المتجر" class="rounded bg-white px-2 py-1.5 text-amazon-navy">
@@ -798,7 +838,7 @@
                 <!-- Account / CRM Dropdown -->
                 <details class="relative hidden min-w-0 shrink-0 sm:block">
                     <summary class="flex max-w-[3rem] cursor-pointer list-none items-center gap-2 rounded-lg border border-transparent p-1.5 transition hover:border-white/30 hover:bg-white/5 lg:max-w-[11rem]">
-                        <i class="fa-solid fa-user-gear shrink-0 text-xl text-amazon-yellow"></i>
+                        <span id="accountHeaderAvatar" class="customer-avatar customer-avatar-header flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amazon-yellow/70 bg-amazon-navy text-sm font-black text-amazon-yellow" aria-label="صورة العميل"><i class="fa-solid fa-user-gear text-lg"></i></span>
                         <div class="hidden min-w-0 max-w-[8.75rem] leading-tight lg:block">
                             <span id="accountHeaderName" class="block truncate text-[10px] text-gray-300">مرحباً، تسجيل الدخول</span>
                             <span class="block truncate font-extrabold text-white">حسابي</span>
@@ -902,7 +942,7 @@
             <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <button type="button" onclick="navigateTo('home'); closeMobileMenu();" class="flex items-center gap-2 text-right text-amazon-yellow">
                     <span class="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-amazon-yellow/70 bg-amazon-navy shadow-[0_0_14px_rgba(30, 58, 138,.22)]">
-                        <img src="/falcon-logo.svg" alt="شعار متجر صقر العرب" class="falcon-img-icon" width="50" height="50" loading="eager">
+                        <img src="/falcon-logo.svg" alt="شعار صقر العرب" class="falcon-img-icon" width="50" height="50" loading="eager">
                     </span>
                     <span class="leading-tight"><span class="block text-lg font-black">صقر العرب</span><span class="block text-[9px] font-bold text-gray-300">عالمك التقني الموثوق</span></span>
                 </button>
@@ -2517,6 +2557,9 @@
                     </label>
                     <label id="authSignupPhoneField" class="hidden text-xs font-bold text-gray-700">رقم الهاتف
                         <input id="authSignupPhone" type="tel" maxlength="20" autocomplete="tel" dir="ltr" class="mt-1 w-full rounded-lg border p-2.5 font-normal">
+                    </label>
+                    <label id="authSignupPhotoField" class="hidden text-xs font-bold text-gray-700">صورة الحساب المرتبطة بالبريد
+                        <input id="authSignupPhoto" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full rounded-lg border p-2.5 text-xs text-gray-600">
                     </label>
                     <label class="block text-xs font-bold text-gray-700">البريد الإلكتروني
                         <input id="authEmail" type="email" required maxlength="160" autocomplete="email" dir="ltr" class="mt-1 w-full rounded-lg border p-2.5 font-normal">

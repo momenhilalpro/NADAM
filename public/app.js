@@ -382,7 +382,7 @@
         window.getDefaultStoreCatalogForFirestore = () =>
             defaultCatalogProducts.map(product => ({ ...product }));
         function isSyntheticCatalogPlaceholder(product) {
-            return /\(نسخة الفئة #\d+\)$/.test(String(product?.name || '')) &&
+            return /\(نسخة الفئة #\d+\)$/.test(String(product?.name || '')) ||
                 /ضمان الوكيل الأصلي #\d+/.test(String(product?.specs || ''));
         }
         window.isSyntheticCatalogPlaceholder = isSyntheticCatalogPlaceholder;
@@ -417,6 +417,7 @@
         const promoCouponStorageKey = 'alNadamSpinCouponsV1';
         const spinStateStorageKey = 'alNadamSpinStateV1';
         const pendingSpinCouponStorageKey = 'alNadamPendingSpinCouponV1';
+        const recentlyViewedStorageKey = 'saqarRecentlyViewedV1';
         const priceAlertsStorageKey = 'alNadamPriceAlertsV1';
         const quizCouponStorageKey = 'alNadamQuizCouponsV1';
         const supportChatHistoryStorageKey = 'alNadamSupportChatHistoryV1';
@@ -438,6 +439,7 @@
         let activeUserId = '';
         let activeUser = null;
         let firebaseAuthenticatedUser = null;
+        let firebaseStoreItemsSyncQueue = Promise.resolve();
         const PRIMARY_STORE_ADMIN_EMAIL = 'momenhilal6942@gmail.com';
         let firestoreUsers = [];
         let firestoreCategories = [];
@@ -445,6 +447,7 @@
         let appliedLoyaltyPoints = false;
         let appliedCouponCode = '';
         let wishlistProductIds = [];
+        let recentlyViewedProductIds = [];
         let userCart = [];
         let userTrash = [];
         let persistedOrders = [];
@@ -952,19 +955,23 @@
 
         function initPremiumHeader() {
             const announcements = [
-                'متجر صقر العرب • فحص شامل قبل الشحن',
-                'الدفع عند الاستلام أو عبر فودافون كاش وإنستاباي',
-                'ضمان استبدال ودعم فني سريع',
-                'توصيل آمن لجميع المحافظات'
+                { text: 'كتالوج المنتجات', href: './index.html?view=catalog' },
+                { text: 'المزادات الحية', href: './features.html?view=auctions' },
+                { text: 'الإعلانات وعروض الشركاء', href: './features.html?view=partners' },
+                { text: 'روابط التسوق الخارجية', href: './features.html?view=partners' },
+                { text: 'شحن آمن لجميع المحافظات', href: './index.html?view=catalog' }
             ];
             const text = document.getElementById('announcementText');
             let announcementIndex = 0;
             if (text) {
+                text.textContent = announcements[0].text;
+                text.href = announcements[0].href;
                 window.setInterval(() => {
                     text.classList.add('opacity-0', '-translate-y-1');
                     window.setTimeout(() => {
                         announcementIndex = (announcementIndex + 1) % announcements.length;
-                        text.textContent = announcements[announcementIndex];
+                        text.textContent = announcements[announcementIndex].text;
+                        text.href = announcements[announcementIndex].href;
                         text.classList.remove('opacity-0', '-translate-y-1');
                     }, 250);
                 }, 3600);
@@ -1125,6 +1132,8 @@
         // استعادة كل وحدات التخزين أولاً، ثم بناء الواجهات من الحالة المستعادة.
         document.addEventListener('DOMContentLoaded', () => {
             loadStoreDataFromStorage();
+            recentlyViewedProductIds = readRecentlyViewedProductIds();
+            document.getElementById('clearRecentlyViewedButton')?.addEventListener('click', clearRecentlyViewedProducts);
             window.addEventListener('storage', handleStoreStorageChange);
             const appPage = document.body.dataset.appPage || 'store';
             const requestedPage = new URLSearchParams(window.location.search).get('view');
@@ -1139,6 +1148,7 @@
             initPremiumHeader();
             syncMobileAuthControls();
             syncLoginPromotionVisibility();
+            initHeaderLocation();
             document.querySelectorAll('.category-nav-item[data-category]').forEach(button => {
                 button.addEventListener('click', () => setCategoryFilter(button.dataset.category));
             });
@@ -1168,6 +1178,7 @@
             if (footerYear) footerYear.textContent = new Date().getFullYear();
             if (appPage === 'store') {
                 renderHomeFeatured();
+                renderHomeScreenPromo();
                 renderHorizontalDeals();
                 filterProducts();
             }
@@ -1744,11 +1755,14 @@
             }
             const profileId = `firebase-${firebaseAuthenticatedUser.uid}`;
             const savedProfile = usersById[profileId];
+            const hasRemoteCart = Array.isArray(firebaseAuthenticatedUser.cart);
+            const hasRemoteTrash = Array.isArray(firebaseAuthenticatedUser.trash);
             const name = firebaseAuthenticatedUser.displayName ||
                 firebaseAuthenticatedUser.email?.split('@')[0] || 'عميل متجر صقر العرب';
             const profile = {
                 id: profileId,
                 name,
+                photoURL: firebaseAuthenticatedUser.photoURL || savedProfile?.photoURL || '',
                 phone: firebaseAuthenticatedUser.profileLoaded
                     ? firebaseAuthenticatedUser.phoneNumber
                     : (firebaseAuthenticatedUser.phoneNumber || savedProfile?.phone || ''),
@@ -1756,8 +1770,12 @@
                 address: firebaseAuthenticatedUser.profileLoaded
                     ? firebaseAuthenticatedUser.address
                     : (savedProfile?.address || ''),
-                cart: savedProfile?.cart || [],
-                trash: savedProfile?.trash || [],
+                cart: hasRemoteCart
+                    ? validateStoredCart(firebaseAuthenticatedUser.cart)
+                    : savedProfile?.cart || [],
+                trash: hasRemoteTrash
+                    ? validateStoredCart(firebaseAuthenticatedUser.trash)
+                    : savedProfile?.trash || [],
                 loyaltyPoints: savedProfile?.loyaltyPoints || 0,
                 appliedLoyaltyPoints: savedProfile?.appliedLoyaltyPoints === true,
                 wishlist: savedProfile?.wishlist || [],
@@ -1782,6 +1800,9 @@
             renderOrdersHistory();
             updateTrashUI();
             updateCartUI();
+            if (firebaseAuthenticatedUser.profileLoaded && (!hasRemoteCart || !hasRemoteTrash)) {
+                syncFirebaseStoreItems(profileId, cart, trash);
+            }
             if (isStoreAdmin()) renderAdminDashboard();
             if (document.body.dataset.appPage === 'admin' && isStoreAdmin()) navigateTo('admin');
         }
@@ -1798,11 +1819,26 @@
             submit.disabled = true;
             message.textContent = 'جارٍ حفظ الملف في Firestore...';
             try {
-                await window.updateFirestoreUserProfile({
+                const updates = {
                     displayName: document.getElementById('crmEditName').value.trim(),
                     phoneNumber: document.getElementById('crmEditPhone').value.trim(),
                     address: document.getElementById('crmEditAddress').value.trim()
-                });
+                };
+                const avatarInput = document.getElementById('crmEditAvatar');
+                const avatarFile = avatarInput?.files?.[0];
+                if (avatarFile) {
+                    updates.photoURL = await compressVipReceipt(avatarFile);
+                }
+                await window.updateFirestoreUserProfile(updates);
+                if (updates.photoURL) {
+                    firebaseAuthenticatedUser = { ...firebaseAuthenticatedUser, photoURL: updates.photoURL };
+                    if (activeUser) {
+                        activeUser = { ...activeUser, photoURL: updates.photoURL };
+                        usersById[activeUserId] = activeUser;
+                        saveStoreData();
+                        renderActiveUserUI();
+                    }
+                }
                 message.textContent = 'تم حفظ ملف العميل في Firestore.';
             } catch (error) {
                 console.error('Firebase customer profile update failed:', error);
@@ -1932,10 +1968,90 @@
             }
         }
 
+        function readRecentlyViewedProductIds() {
+            try {
+                const stored = localStorage.getItem(recentlyViewedStorageKey);
+                if (!stored) return [];
+                const parsed = JSON.parse(stored);
+                if (!Array.isArray(parsed)) throw new TypeError('Recently viewed product history is not an array');
+                return [...new Set(parsed
+                    .map(Number)
+                    .filter(id => Number.isSafeInteger(id) && productsData.some(product => product.id === id)))]
+                    .slice(0, 8);
+            } catch (error) {
+                console.error('Recently viewed product history could not be read:', error);
+                return [];
+            }
+        }
+
+        function renderRecentlyViewedProducts() {
+            const section = document.getElementById('recentlyViewedSection');
+            const grid = document.getElementById('recentlyViewedGrid');
+            if (!section || !grid) return;
+
+            const products = recentlyViewedProductIds
+                .map(id => productsData.find(product => product.id === id))
+                .filter(Boolean);
+            section.classList.toggle('hidden', products.length === 0);
+            if (products.length === 0) {
+                grid.innerHTML = '';
+                return;
+            }
+
+            grid.innerHTML = products.map(product => `
+                <article class="recently-viewed-card">
+                    <div class="recently-viewed-card-media">
+                        <button type="button" onclick="openProductModal(${product.id})" aria-label="عرض ${escapeHtml(product.name)}">
+                            <img src="${escapeHtml(product.img)}" alt="${escapeHtml(product.name)}" loading="lazy">
+                        </button>
+                        ${renderWishlistButton(product.id, 'h-9 w-9')}
+                    </div>
+                    <div class="recently-viewed-card-body">
+                        <span class="recently-viewed-brand">${escapeHtml(product.brand || 'صقر العرب')}</span>
+                        <button type="button" onclick="openProductModal(${product.id})" class="recently-viewed-title">${escapeHtml(product.name)}</button>
+                        <div class="recently-viewed-price">${renderProductPrice(product, 'text-sm')}</div>
+                        <button type="button" onclick="addToCart(${product.id})" ${product.stock <= 0 ? 'disabled' : ''} class="recently-viewed-cart-button">
+                            <i class="fa-solid fa-cart-plus" aria-hidden="true"></i>
+                            ${product.stock > 0 ? 'أضف إلى السلة' : 'نفدت الكمية'}
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        function rememberRecentlyViewedProduct(productId) {
+            recentlyViewedProductIds = [
+                productId,
+                ...recentlyViewedProductIds.filter(id => id !== productId)
+            ].slice(0, 8);
+            renderRecentlyViewedProducts();
+            try {
+                localStorage.setItem(recentlyViewedStorageKey, JSON.stringify(recentlyViewedProductIds));
+            } catch (error) {
+                console.error('Recently viewed product history could not be saved:', error);
+                showToast('تعذر حفظ المنتجات التي شاهدتها على هذا الجهاز.', 'error');
+            }
+        }
+
+        function clearRecentlyViewedProducts() {
+            try {
+                localStorage.removeItem(recentlyViewedStorageKey);
+            } catch (error) {
+                console.error('Recently viewed product history could not be cleared:', error);
+                showToast('تعذر مسح سجل المنتجات التي شاهدتها.', 'error');
+                return;
+            }
+            recentlyViewedProductIds = [];
+            renderRecentlyViewedProducts();
+            showToast('تم مسح سجل المنتجات التي شاهدتها.');
+        }
+
         // عرض المنتجات المميزة مع زر حفظ سريع في المفضلة.
         function renderHomeFeatured() {
             const container = document.getElementById('homeFeaturedGrid');
             if (!container) return;
+            renderRecentlyViewedProducts();
+            renderHomeScreenPromo();
             const featured = productsData.slice(0, 4);
             container.innerHTML = featured.map(product => {
                 const summary = getProductRatingSummary(product);
@@ -1957,7 +2073,7 @@
                             <div class="absolute left-3 top-3">${renderWishlistButton(product.id, 'h-10 w-10')}</div>
                             <div class="premium-card-actions absolute inset-x-3 bottom-3 flex gap-2">
                                 <button type="button" onclick="openProductModal(${product.id})" class="min-h-11 flex-1 rounded-lg bg-amazon-navy px-2 text-xs font-black text-white shadow-lg transition hover:bg-amazon-lightNavy"><i class="fa-solid fa-eye ml-1 text-amazon-yellow"></i>عرض سريع</button>
-                                <button type="button" onclick="addToCompare(${product.id})" class="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-[11px] font-black text-amazon-navy shadow-lg transition hover:bg-emerald-50" aria-label="إضافة ${escapeHtml(product.name)} إلى المقارنة">
+                                <button type="button" onclick="addToCompare(${product.id}, this)" class="flex min-h-11 items-center justify-center gap-1.5 rounded-lg bg-white px-3 text-[11px] font-black text-amazon-navy shadow-lg transition hover:bg-emerald-50" aria-label="إضافة ${escapeHtml(product.name)} إلى المقارنة">
                                     <i class="fa-solid fa-code-compare text-amazon-orange"></i>إضافة للمقارنة
                                 </button>
                             </div>
@@ -1989,6 +2105,42 @@
         }
 
         // عرض الصفقات الأفقية وإتاحة حفظ كل صفقة في قائمة المفضلة.
+        function renderHomeScreenPromo() {
+            const card = document.getElementById('homeScreenPromoCard');
+            const content = document.getElementById('homeScreenPromoContent');
+            if (!card || !content) return;
+            const screenNamePattern = /(شاش|monitor|display|شاشة|led|lcd|oled|ips|screen|تلفزيون|tv)/i;
+            const screenExcludePattern = /(san.?disk|usb|فلاش|ميكرو|sd card|storage|ssd|ram|هارد|ذاكرة)/i;
+            const screens = productsData.filter(product => {
+                if (product.category !== 'monitors' || isSyntheticCatalogPlaceholder(product)) return false;
+                const searchable = `${product.name || ''} ${product.specs || ''} ${product.categoryName || ''}`;
+                return screenNamePattern.test(searchable) && !screenExcludePattern.test(searchable);
+            });
+            if (!screens.length) {
+                card.classList.add('hidden');
+                content.replaceChildren();
+                return;
+            }
+
+            const product = screens[0];
+            card.classList.remove('hidden');
+            content.innerHTML = `
+                <div class="screen-promo-layout">
+                    <div class="screen-promo-copy">
+                        <span class="screen-promo-kicker"><i class="fa-solid fa-desktop" aria-hidden="true"></i> الشاشات</span>
+                        <h3>${escapeHtml(product.name)}</h3>
+                        <p class="screen-promo-price">${renderMoney(getEffectiveProductPrice(product.id))}</p>
+                        <div class="screen-promo-actions">
+                            <button type="button" onclick="addToCart(${product.id})" ${product.stock <= 0 ? 'disabled' : ''} class="screen-promo-cart">${product.stock > 0 ? 'أضف للسلة' : 'نفدت الكمية'}</button>
+                            <button type="button" onclick="setCategoryFilter('monitors'); navigateTo('catalog')" class="screen-promo-view">كل الشاشات (${screens.length})</button>
+                        </div>
+                    </div>
+                    <button type="button" onclick="openProductModal(${product.id})" class="screen-promo-media" aria-label="عرض ${escapeHtml(product.name)}">
+                        <img src="${escapeHtml(product.img)}" alt="${escapeHtml(product.name)}" loading="lazy" onerror="this.onerror=null;this.src='/falcon-logo.svg';">
+                    </button>
+                </div>`;
+        }
+
         function getDealCard(p) {
             const discountPercent = getProductDiscountPercentage(p);
             const currentPrice = Number(p.price) || 0;
@@ -2010,7 +2162,7 @@
                         <span class="text-[10px] font-bold text-emerald-600"><i class="fa-solid fa-star ml-1"></i>${escapeHtml(String(getProductRatingSummary(p).rating))}</span>
                         <button type="button" onclick="addToCart(${p.id})" ${p.stock <= 0 ? 'disabled' : ''} class="min-h-10 rounded bg-amazon-yellow px-3 text-[11px] font-black text-amazon-navy hover:bg-amazon-orange disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-cart-plus ml-1"></i>السلة</button>
                     </div>
-                    <button type="button" onclick="addToCompare(${p.id})" class="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded border border-amazon-orange bg-white px-3 text-[11px] font-black text-amazon-navy transition hover:bg-emerald-50" aria-label="إضافة ${escapeHtml(p.name)} إلى المقارنة">
+                    <button type="button" onclick="addToCompare(${p.id}, this)" class="mt-2 flex min-h-10 w-full items-center justify-center gap-1.5 rounded border border-amazon-orange bg-white px-3 text-[11px] font-black text-amazon-navy transition hover:bg-emerald-50" aria-label="إضافة ${escapeHtml(p.name)} إلى المقارنة">
                         <i class="fa-solid fa-code-compare text-amazon-orange"></i> إضافة إلى المقارنة
                     </button>
                 </article>
@@ -2258,6 +2410,111 @@
         }
         window.startVoiceSearch = startVoiceSearch;
 
+        const egyptGovernorateBounds = [
+            { name: 'القاهرة', lat: [29.72, 30.38], lng: [31.12, 31.78] },
+            { name: 'الجيزة', lat: [28.85, 30.15], lng: [30.35, 31.55] },
+            { name: 'الإسكندرية', lat: [30.78, 31.32], lng: [29.60, 30.18] },
+            { name: 'مطروح', lat: [28.55, 31.65], lng: [24.70, 29.95] },
+            { name: 'البحر الأحمر', lat: [22.00, 29.20], lng: [32.25, 35.45] },
+            { name: 'الإسماعيلية', lat: [30.30, 30.85], lng: [32.05, 32.72] },
+            { name: 'بورسعيد', lat: [31.15, 31.35], lng: [32.20, 32.38] },
+            { name: 'دمياط', lat: [31.20, 31.55], lng: [31.45, 32.08] },
+            { name: 'الدقهلية', lat: [30.75, 31.38], lng: [31.20, 32.05] },
+            { name: 'كفر الشيخ', lat: [31.05, 31.58], lng: [30.55, 31.30] },
+            { name: 'الغربية', lat: [30.65, 31.05], lng: [30.65, 31.20] },
+            { name: 'المنوفية', lat: [30.25, 30.72], lng: [30.75, 31.25] },
+            { name: 'القليوبية', lat: [30.15, 30.68], lng: [31.05, 31.55] },
+            { name: 'الشرقية', lat: [30.35, 31.08], lng: [31.15, 32.08] },
+            { name: 'بني سويف', lat: [28.65, 29.35], lng: [30.65, 31.55] },
+            { name: 'الفيوم', lat: [29.05, 29.60], lng: [30.35, 31.05] },
+            { name: 'المنيا', lat: [27.55, 28.85], lng: [30.20, 31.40] },
+            { name: 'أسيوط', lat: [26.95, 27.85], lng: [30.55, 31.55] },
+            { name: 'قنا', lat: [25.75, 26.80], lng: [31.65, 33.15] },
+            { name: 'سوهاج', lat: [26.15, 27.05], lng: [31.25, 32.15] },
+            { name: 'الأقصر', lat: [25.55, 26.05], lng: [32.45, 33.10] },
+            { name: 'أسوان', lat: [22.50, 25.50], lng: [31.65, 34.15] },
+            { name: 'الوادي الجديد', lat: [22.00, 28.20], lng: [28.00, 32.25] },
+            { name: 'شمال سيناء', lat: [30.65, 31.55], lng: [32.55, 34.90] },
+            { name: 'جنوب سيناء', lat: [27.45, 30.00], lng: [32.95, 34.90] },
+            { name: 'السويس', lat: [29.75, 30.20], lng: [32.35, 32.65] }
+        ];
+
+        function getApproximateEgyptLocation(position) {
+            if (!position || !Number.isFinite(position.latitude) || !Number.isFinite(position.longitude)) return null;
+            const match = egyptGovernorateBounds.find(area =>
+                position.latitude >= area.lat[0] && position.latitude <= area.lat[1] &&
+                position.longitude >= area.lng[0] && position.longitude <= area.lng[1]
+            );
+            if (!match) return null;
+            return `مصر، ${match.name}`;
+        }
+
+        function formatHeaderLocation(position) {
+            if (!position || !Number.isFinite(position.latitude) || !Number.isFinite(position.longitude)) return '';
+            const areaName = getApproximateEgyptLocation(position);
+            return areaName || 'مصر';
+        }
+
+        function updateHeaderLocationLabel(position) {
+            const text = formatHeaderLocation(position);
+            if (!text) return;
+            document.querySelectorAll('#headerLocationText').forEach(label => {
+                label.textContent = text;
+            });
+            document.querySelectorAll('#headerLocationButton').forEach(button => {
+                button.classList.add('is-location-active');
+                button.title = `${text} — تحديد تقريبي بدقة ${position.accuracy ? Math.round(position.accuracy) : 0} متر`;
+            });
+        }
+
+        function initHeaderLocation() {
+            try {
+                const saved = JSON.parse(localStorage.getItem('saqarHeaderLocation') || 'null');
+                if (saved) updateHeaderLocationLabel(saved);
+            } catch (_) {}
+        }
+
+        function requestHeaderLocation() {
+            if (!navigator.geolocation) {
+                showToast('تحديد الموقع غير مدعوم في هذا المتصفح.', 'error');
+                return;
+            }
+
+            document.querySelectorAll('#headerLocationText').forEach(label => {
+                label.textContent = 'جار تحديد الموقع...';
+            });
+
+            navigator.geolocation.getCurrentPosition(
+                position => {
+                    const location = {
+                        latitude: position.coords.latitude,
+                        longitude: position.coords.longitude,
+                        accuracy: position.coords.accuracy
+                    };
+                    localStorage.setItem('saqarHeaderLocation', JSON.stringify(location));
+                    updateHeaderLocationLabel(location);
+                    showToast('تم تحديد موقعك الجغرافي مع الحفاظ عليه في هذا الجهاز فقط.');
+                },
+                error => {
+                    document.querySelectorAll('#headerLocationText').forEach(label => {
+                        label.textContent = 'تحديد الموقع';
+                    });
+                    const message = error.code === error.PERMISSION_DENIED
+                        ? 'يرجى السماح للموقع بالوصول إلى الموقع الجغرافي من إعدادات المتصفح.'
+                        : error.code === error.POSITION_UNAVAILABLE
+                            ? 'تعذر تحديد الموقع الجغرافي حالياً.'
+                            : 'انتهت مهلة تحديد الموقع. حاول مرة أخرى.';
+                    showToast(message, 'error');
+                },
+                {
+                    enableHighAccuracy: false,
+                    timeout: 12000,
+                    maximumAge: 300000
+                }
+            );
+        }
+        window.requestHeaderLocation = requestHeaderLocation;
+
         function filterProducts() {
             if (!document.getElementById('productsGrid')) return;
             const searchVal = document.getElementById('searchInput').value.trim().toLocaleLowerCase();
@@ -2371,7 +2628,7 @@
                             <button type="button" onclick="addToCart(${product.id})" ${product.stock <= 0 ? 'disabled' : ''} class="catalog-add-to-cart" aria-label="إضافة ${escapeHtml(product.name)} إلى السلة">
                                 <i class="fa-solid fa-cart-plus" aria-hidden="true"></i> إضافة إلى السلة
                             </button>
-                            <button type="button" onclick="addToCompare(${product.id})" class="catalog-secondary-action" aria-label="إضافة ${escapeHtml(product.name)} إلى المقارنة">
+                            <button type="button" onclick="addToCompare(${product.id}, this)" class="catalog-secondary-action" aria-label="إضافة ${escapeHtml(product.name)} إلى المقارنة">
                                 <i class="fa-solid fa-code-compare" aria-hidden="true"></i> مقارنة
                             </button>
                             <button type="button" onclick="openProductModal(${product.id})" class="catalog-secondary-action">
@@ -2679,6 +2936,7 @@
                 showToast('تعذر العثور على المنتج المطلوب.', 'navy');
                 return;
             }
+            rememberRecentlyViewedProduct(product.id);
             stopProductSpeech();
             currentProductModalId = id;
             if (productSalesRefreshTimer) clearInterval(productSalesRefreshTimer);
@@ -2715,7 +2973,7 @@
                     <button onclick="addToCart(${product.id}); closeProductModal();" ${product.stock <= 0 ? 'disabled' : ''} class="w-full bg-amazon-orange hover:bg-amazon-orangeHover text-amazon-navy font-black py-2.5 rounded shadow text-xs disabled:cursor-not-allowed disabled:opacity-50">
                         ${product.stock > 0 ? 'إضافة إلى سلة الشراء فوراً' : 'نفدت الكمية'}
                     </button>
-                    <button type="button" onclick="addToCompare(${product.id})" class="flex min-h-11 w-full items-center justify-center gap-2 rounded border border-amazon-orange bg-white py-2.5 text-xs font-black text-amazon-navy transition hover:bg-emerald-50" aria-label="إضافة ${escapeHtml(product.name)} إلى المقارنة">
+                    <button type="button" onclick="addToCompare(${product.id}, this)" class="flex min-h-11 w-full items-center justify-center gap-2 rounded border border-amazon-orange bg-white py-2.5 text-xs font-black text-amazon-navy transition hover:bg-emerald-50" aria-label="إضافة ${escapeHtml(product.name)} إلى المقارنة">
                         <i class="fa-solid fa-code-compare text-amazon-orange"></i> إضافة إلى المقارنة
                     </button>
                 </div>
@@ -2777,6 +3035,11 @@
         // مزامنة التقييمات وبيانات الحساب عند تغيير التخزين في تبويب آخر.
         function handleStoreStorageChange(event) {
             try {
+                if (event.key === recentlyViewedStorageKey) {
+                    recentlyViewedProductIds = readRecentlyViewedProductIds();
+                    renderRecentlyViewedProducts();
+                    return;
+                }
                 if (event.key === flashSaleStorageKey) {
                     loadFlashSaleState();
                     if (flashSaleState.expired && flashSaleTimer) {
@@ -4002,7 +4265,8 @@
         function applyFirestoreProducts(products) {
             if (!Array.isArray(products)) return;
             const previousProducts = [...productsData];
-            const uniqueProducts = removeExactDuplicateCatalogProducts(products);
+            const uniqueProducts = removeExactDuplicateCatalogProducts(products)
+                .filter(product => !isSyntheticCatalogPlaceholder(product));
             productsData.splice(0, productsData.length, ...uniqueProducts);
             filteredProductsList = [...productsData];
             recordPriceDropNotifications(previousProducts, productsData);
@@ -4351,15 +4615,50 @@
             ordersHistory = [...persistedOrders];
         }
 
+        function areStoreItemsEqual(first, second) {
+            if (first.length !== second.length) return false;
+            return first.every((item, index) =>
+                item.id === second[index]?.id && item.qty === second[index]?.qty
+            );
+        }
+
+        function syncFirebaseStoreItems(profileId, cartItems, trashItems) {
+            const uid = activeUser?.firebaseUid;
+            if (!uid || uid !== firebaseAuthenticatedUser?.uid ||
+                !firebaseAuthenticatedUser.profileLoaded) return;
+            if (typeof window.updateFirestoreUserProfile !== 'function') {
+                showToast('تعذر مزامنة السلة مع Firestore؛ أعد تحميل الصفحة وحاول مجدداً.', 'error');
+                return;
+            }
+            const payload = {
+                cart: cartItems.map(({ id, qty }) => ({ id, qty })),
+                trash: trashItems.map(({ id, qty }) => ({ id, qty }))
+            };
+            firebaseStoreItemsSyncQueue = firebaseStoreItemsSyncQueue
+                .catch(() => {})
+                .then(async () => {
+                    if (activeUserId !== profileId || firebaseAuthenticatedUser?.uid !== uid) return;
+                    await window.updateFirestoreUserProfile(payload);
+                })
+                .catch(error => {
+                    console.error('Firebase cart and recycle-bin synchronization failed:', error);
+                    showToast('تعذر مزامنة سلة التسوق وسلة المهملات مع Firestore.', 'error');
+                });
+        }
+
         // حفظ بيانات الجلسة الحالية داخل ملف المستخدم النشط في عملية واحدة.
         function saveStoreData(options = {}) {
             if (!activeUser || !activeUserId) return false;
             try {
+                const nextCartItems = options.cartItems || cart;
+                const nextTrashItems = options.trashItems || trash;
+                const storeItemsChanged = !areStoreItemsEqual(activeUser.cart || [], nextCartItems) ||
+                    !areStoreItemsEqual(activeUser.trash || [], nextTrashItems);
                 const nextProfile = {
                     ...activeUser,
                     ...(options.profile || {}),
-                    cart: [...(options.cartItems || cart)],
-                    trash: [...(options.trashItems || trash)],
+                    cart: [...nextCartItems],
+                    trash: [...nextTrashItems],
                     wishlist: [...(options.wishlistItems ?? wishlistProductIds)],
                     loyaltyPoints: options.nextPoints ?? loyaltyPoints,
                     appliedLoyaltyPoints: options.appliedPoints ?? appliedLoyaltyPoints,
@@ -4372,6 +4671,9 @@
                 }));
                 usersById = nextUsers;
                 activeUser = nextProfile;
+                if (storeItemsChanged) {
+                    syncFirebaseStoreItems(activeUserId, nextProfile.cart, nextProfile.trash);
+                }
                 return true;
             } catch (error) {
                 showToast('تعذر حفظ تفضيلات التسوق على هذا الجهاز. تحقق من مساحة التخزين وحاول مجدداً.', 'navy');
@@ -4404,6 +4706,8 @@
             try {
                 applyPendingSpinCoupon();
                 const headerName = document.getElementById('accountHeaderName');
+                const headerAvatar = document.getElementById('accountHeaderAvatar');
+                const profileAvatar = document.getElementById('crmProfileAvatar');
                 const profileName = document.getElementById('crmProfileName');
                 const profilePhone = document.getElementById('crmProfilePhone');
                 const profileEmail = document.getElementById('crmProfileEmail');
@@ -4411,6 +4715,32 @@
                 const membership = document.getElementById('crmMembershipName');
 
                 if (headerName) headerName.textContent = activeUser ? `مرحباً، ${activeUser.name}` : 'مرحباً بك';
+                const safePhotoUrl = activeUser?.photoURL && /^https?:\/\//i.test(activeUser.photoURL)
+                    ? activeUser.photoURL
+                    : '';
+                const firstName = String(activeUser?.name || '').trim();
+                const fallbackInitial = firstName ? Array.from(firstName)[0] : 'ع';
+                [headerAvatar, profileAvatar].forEach(avatar => {
+                    if (!avatar) return;
+                    avatar.replaceChildren();
+                    avatar.classList.add('customer-avatar');
+                    if (safePhotoUrl) {
+                        const image = document.createElement('img');
+                        image.src = safePhotoUrl;
+                        image.alt = firstName ? `صورة ${firstName}` : 'صورة العميل';
+                        image.referrerPolicy = 'no-referrer';
+                        image.loading = 'eager';
+                        image.addEventListener('error', () => {
+                            image.remove();
+                            avatar.textContent = fallbackInitial;
+                            avatar.classList.add('customer-avatar-fallback');
+                        });
+                        avatar.appendChild(image);
+                    } else {
+                        avatar.textContent = fallbackInitial;
+                        avatar.classList.add('customer-avatar-fallback');
+                    }
+                });
                 if (profileName) profileName.textContent = activeUser ? activeUser.name : 'لا يوجد مستخدم نشط';
                 if (profilePhone) profilePhone.textContent = activeUser ? activeUser.phone : '—';
                 if (profileEmail) profileEmail.textContent = activeUser ? activeUser.email : '—';
@@ -4580,6 +4910,72 @@
         }
 
         // إضافة المنتج إلى سلة الحساب النشط فقط لمنع مشاركة السلال بين العملاء.
+        function animateProductToTarget(product, sourceElement, targetElement, targetType) {
+            if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+            if (!targetElement) return;
+
+            const sourceRect = sourceElement?.getBoundingClientRect?.();
+            const fallbackCardImage = sourceElement?.closest?.('article')?.querySelector?.('img')
+                || [...document.querySelectorAll('#compareModalContent img, #productModal img')]
+                    .find(image => image.alt === product.name);
+            const startRect = fallbackCardImage?.getBoundingClientRect?.() || (sourceRect && sourceRect.width
+                ? sourceRect
+                : null);
+            if (!startRect) return;
+
+            const flyer = document.createElement('div');
+            flyer.className = `product-flyer ${targetType}-flyer`;
+            flyer.setAttribute('aria-hidden', 'true');
+            const imageUrl = String(product.img || '').trim();
+            if (imageUrl) {
+                const image = document.createElement('img');
+                image.src = imageUrl;
+                image.alt = '';
+                image.addEventListener('error', () => image.remove());
+                flyer.appendChild(image);
+            } else {
+                const icon = document.createElement('i');
+                icon.className = 'fa-solid fa-box';
+                flyer.appendChild(icon);
+            }
+
+            const startX = startRect.left + Math.min(startRect.width / 2, 36);
+            const startY = startRect.top + Math.min(startRect.height / 2, 36);
+            const targetRect = targetElement.getBoundingClientRect();
+            const endX = targetRect.left + targetRect.width / 2;
+            const endY = targetRect.top + targetRect.height / 2;
+            flyer.style.left = `${startX - 32}px`;
+            flyer.style.top = `${startY - 32}px`;
+            flyer.style.setProperty('--product-fly-x', `${endX - startX}px`);
+            flyer.style.setProperty('--product-fly-y', `${endY - startY}px`);
+            document.body.appendChild(flyer);
+
+            flyer.addEventListener('animationend', () => {
+                flyer.remove();
+                const pulseClass = `${targetType}-arrival-pulse`;
+                targetElement.classList.remove(pulseClass);
+                void targetElement.offsetWidth;
+                targetElement.classList.add(pulseClass);
+                window.setTimeout(() => targetElement.classList.remove(pulseClass), 520);
+            }, { once: true });
+        }
+
+        function animateProductToCart(product, sourceElement) {
+            animateProductToTarget(
+                product,
+                sourceElement,
+                document.getElementById('floatingCartTrigger'),
+                'cart'
+            );
+        }
+
+        function animateProductToCompare(product, sourceElement) {
+            const target = window.matchMedia('(max-width: 767px)').matches
+                ? document.getElementById('mobileCompareTrigger')
+                : document.getElementById('compareHeaderTrigger');
+            animateProductToTarget(product, sourceElement, target, 'compare');
+        }
+
         function addToCart(productId) {
             if (!activeUser) {
                 showToast('سجّل الدخول أو أنشئ حساباً من لوحة CRM قبل التسوق.', 'navy');
@@ -4606,9 +5002,9 @@
             } else {
                 cart.push({ ...product, qty: 1 });
             }
+            animateProductToCart(product, document.activeElement);
             updateCartUI();
             showToast(`تمت إضافة "${product.name}" إلى عربة الشراء`);
-            toggleCartDrawer(true);
         }
 
         // إعادة رسم السلة وحساب الضريبة وخصم النقاط والإجمالي بعد كل تغيير.
@@ -4713,7 +5109,6 @@
             }
             item.qty = nextQty;
             updateCartUI();
-            saveStoreData();
         }
         window.changeCartQuantity = changeCartQuantity;
 
@@ -5441,7 +5836,7 @@
         }
 
         // Advanced Compare Logic with Smart Best Choice Recommendation
-        function addToCompare(id) {
+        function addToCompare(id, sourceElement) {
             const prod = productsData.find(p => p.id === id);
             if (!prod) {
                 showToast('تعذر العثور على المنتج المطلوب للمقارنة.', 'error');
@@ -5451,6 +5846,7 @@
                 if (compareItems.length >= 3) compareItems.shift();
                 compareItems.push(prod);
                 syncCompareBadges();
+                animateProductToCompare(prod, sourceElement || document.activeElement);
                 showToast(`تمت إضافة ${prod.name} لقائمة المقارنة والنصيحة`);
             } else {
                 showToast('هذا المنتج موجود بالفعل في قائمة المقارنة.', 'info');
@@ -6000,7 +6396,7 @@ function renderSupportChatHistory() {
     if (!history.length) {
         const greeting = activeUser
             ? `مرحباً ${activeUser.name}، كيف يمكننا مساعدتك في المنتجات أو الطلبات؟`
-            : 'مرحباً بك في متجر صقر العرب. اسألنا عن المنتجات أو اختر وضع الموظف للمساعدة في الطلبات والمرتجعات.';
+            : 'مرحباً بك في صقر العرب. اسألنا عن المنتجات أو اختر وضع الموظف للمساعدة في الطلبات والمرتجعات.';
         appendSupportChatMessage('assistant', greeting, { persist: false });
         return;
     }
@@ -6063,16 +6459,23 @@ function getSimulatedAgentReply(message) {
     return 'شكراً لتواصلك. أنا موظف افتراضي للمحاكاة، ويمكنني المساعدة في الطلبات والمرتجعات والتوصيل وطرق الدفع. اكتب رقم الطلب أو تفاصيل استفسارك لأرشدك بشكل أفضل.';
 }
 
+function openAiChat() {
+    const win = document.getElementById('aiChatWindow');
+    if (!win) return;
+    win.classList.remove('hidden');
+    renderSupportChatHistory();
+    document.getElementById('chatInput')?.focus();
+}
+
 // إظهار وإخفاء نافذة المحادثة وتحديث سجل الحساب النشط عند فتحها.
 function toggleAiChat() {
     const win = document.getElementById('aiChatWindow');
-    if (win) {
-        win.classList.toggle('hidden');
-        if (!win.classList.contains('hidden')) {
-            renderSupportChatHistory();
-            document.getElementById('chatInput')?.focus();
-        }
+    if (!win) return;
+    if (win.classList.contains('hidden')) {
+        openAiChat();
+        return;
     }
+    win.classList.add('hidden');
 }
 // دالة عداد الصفقات الخاطفة (Flash Deals Timer)
 function startDealTimer() {

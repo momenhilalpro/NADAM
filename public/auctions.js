@@ -212,28 +212,22 @@
     }
 
     function renderHomeAuctions(errorMessage = '') {
+        const section = document.getElementById('homeAuctionsSection');
         const grid = document.getElementById('homeAuctionsGrid');
         if (!grid) return;
 
         const activeAuctions = state.auctions.filter(auction =>
-            auction.status === 'active' && !(Date.parse(auction.endsAt || '') <= Date.now())
+            auction.homeFeatured === true &&
+            auction.status === 'active' &&
+            !(Date.parse(auction.endsAt || '') <= Date.now())
         ).slice(0, 3);
         if (!activeAuctions.length) {
-            grid.innerHTML = `
-                <div class="home-auctions-empty">
-                    <i class="fa-solid fa-gavel" aria-hidden="true"></i>
-                    <p>${escapeHtml(errorMessage || 'لا توجد مزادات مباشرة الآن. تابعنا لاكتشاف الفرص القادمة.')}</p>
-                    <button type="button" onclick="navigateTo('auctions')">استكشف صفحة المزادات</button>
-                </div>
-            `;
-            setStatus(
-                'homeAuctionsStatus',
-                errorMessage || 'المزادات تُحدّث تلقائياً من المتجر.',
-                errorMessage ? 'error' : ''
-            );
+            section?.classList.add('hidden');
+            grid.replaceChildren();
             return;
         }
 
+        section?.classList.remove('hidden');
         grid.innerHTML = activeAuctions.map(renderHomeAuctionCard).join('');
         setStatus(
             'homeAuctionsStatus',
@@ -565,6 +559,9 @@
         const pendingClaim = auction.winnerClaimStatus === 'pending_verification';
         const bidHistory = renderBidHistory(auction.bidsHistory);
         const actions = [
+            (status === 'active' || auction.homeFeatured)
+                ? `<button type="button" class="auction-admin-action rounded-lg border px-3 py-2 text-xs font-bold" data-admin-auction-action="home" data-home-featured="${String(!auction.homeFeatured)}" data-auction-id="${escapeHtml(auction.id)}">${auction.homeFeatured ? 'إزالة من الرئيسية' : 'إضافة للرئيسية'}</button>`
+                : '',
             status === 'active'
                 ? `<button type="button" class="auction-admin-action rounded-lg border px-3 py-2 text-xs font-bold" data-admin-auction-action="end" data-auction-id="${escapeHtml(auction.id)}">إنهاء الآن</button>`
                 : '',
@@ -704,7 +701,10 @@
             } else {
                 await adminRequest(`/api/admin/auctions/${encodeURIComponent(auctionId)}`, {
                     method: 'PATCH',
-                    body: JSON.stringify({ action })
+                    body: JSON.stringify({
+                        action,
+                        ...(action === 'home' ? { homeFeatured: button.dataset.homeFeatured === 'true' } : {})
+                    })
                 });
             }
             await Promise.all([loadAdminAuctions(), loadPublicAuctions()]);

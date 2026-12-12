@@ -748,7 +748,7 @@
     <!-- ================= HEADER (AMAZON ENTERPRISE STYLE) ================= -->
     <header id="storeHeader" class="sticky top-0 z-40 shadow-lg transition-shadow duration-300">
         <div id="announcementBar" class="relative h-8 overflow-hidden bg-amazon-yellow px-3 text-center text-[11px] font-black text-amazon-navy sm:h-9 sm:text-xs" role="region" aria-label="إعلانات المتجر">
-            <div id="announcementText" class="flex h-full items-center justify-center transition-all duration-500">متجر صقر العرب • فحص شامل قبل الشحن</div>
+            <a id="announcementText" href="./index.html?view=catalog" class="flex h-full items-center justify-center transition-all duration-500 hover:underline">كتالوج المنتجات</a>
         </div>
 
         <!-- Top Main Navigation Bar -->
@@ -774,6 +774,10 @@
 
             <!-- Right Actions Area -->
             <div class="store-header-actions flex min-w-0 items-center gap-1.5 text-xs sm:gap-2 md:gap-3">
+                <button id="headerLocationButton" type="button" onclick="requestHeaderLocation()" class="header-location-button hidden items-center gap-1.5 rounded-lg border border-emerald-300/40 px-2 py-1.5 font-black text-emerald-300 sm:flex" aria-label="تحديد موقع العميل الجغرافي" title="يظهر للموقع فقط بعد موافقتك">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span id="headerLocationText" class="max-w-[8rem] truncate" role="status" aria-live="polite">تحديد الموقع</span>
+                </button>
                 <label for="currencySelect" title="أسعار تحويل تجريبية محفوظة محلياً وليست أسعاراً مباشرة" class="hidden items-center gap-1 font-bold text-white sm:flex">
                     <i class="fa-solid fa-coins text-amazon-yellow" aria-hidden="true"></i>
                     <select id="currencySelect" onchange="setStoreCurrency(this.value)" aria-label="عملة المتجر" class="rounded bg-white px-2 py-1.5 text-amazon-navy">
@@ -798,7 +802,7 @@
                 <!-- Account / CRM Dropdown -->
                 <details class="relative hidden min-w-0 shrink-0 sm:block">
                     <summary class="flex max-w-[3rem] cursor-pointer list-none items-center gap-2 rounded-lg border border-transparent p-1.5 transition hover:border-white/30 hover:bg-white/5 lg:max-w-[11rem]">
-                        <i class="fa-solid fa-user-gear shrink-0 text-xl text-amazon-yellow"></i>
+                        <span id="accountHeaderAvatar" class="customer-avatar customer-avatar-header flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amazon-yellow/70 bg-amazon-navy text-sm font-black text-amazon-yellow" aria-label="صورة العميل"><i class="fa-solid fa-user-gear text-lg"></i></span>
                         <div class="hidden min-w-0 max-w-[8.75rem] leading-tight lg:block">
                             <span id="accountHeaderName" class="block truncate text-[10px] text-gray-300">مرحباً، تسجيل الدخول</span>
                             <span class="block truncate font-extrabold text-white">حسابي</span>
@@ -902,7 +906,7 @@
             <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <button type="button" onclick="navigateTo('home'); closeMobileMenu();" class="flex items-center gap-2 text-right text-amazon-yellow">
                     <span class="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-amazon-yellow/70 bg-amazon-navy shadow-[0_0_14px_rgba(30, 58, 138,.22)]">
-                        <img src="/falcon-logo.svg" alt="شعار متجر صقر العرب" class="falcon-img-icon" width="50" height="50" loading="eager">
+                        <img src="/falcon-logo.svg" alt="شعار صقر العرب" class="falcon-img-icon" width="50" height="50" loading="eager">
                     </span>
                     <span class="leading-tight"><span class="block text-lg font-black">صقر العرب</span><span class="block text-[9px] font-bold text-gray-300">عالمك التقني الموثوق</span></span>
                 </button>
@@ -939,41 +943,6 @@
 
     <!-- MAIN SPA ROUTER CONTAINER -->
     <main class="store-main flex-grow w-full mx-auto">
-        <section class="home-search-section" aria-labelledby="homeSearchTitle">
-            <div class="home-search-heading">
-                <span>اكتشف ما يناسبك</span>
-                <h2 id="homeSearchTitle">ابحث في منتجات متجر صقر العرب</h2>
-                <p>ابحث بالاسم أو العلامة التجارية، أو اختر القسم المناسب لك.</p>
-            </div>
-            <div class="store-search-row">
-                <div>
-                    <div>
-                        <select id="searchCategorySelect" onchange="filterProducts()" aria-label="تصفية البحث حسب القسم">
-                            <option value="all">جميع الأقسام</option>
-                            <option value="laptops">لابتوبات وكمبيوتر</option>
-                            <option value="phones">هواتف وتابلت</option>
-                            <option value="monitors">شاشات وتلفزيونات</option>
-                            <option value="audio">سماعات وساعات</option>
-                            <option value="gaming">ألعاب وملحقات</option>
-                            <option value="cameras">كاميرات وتصوير</option>
-                            <option value="smarthome">منزل ذكي</option>
-                            <option value="cables">شواحن ووصلات</option>
-                        </select>
-                        <input type="search" id="searchInput" oninput="filterProducts()" aria-label="ابحث في منتجات صقر العرب" placeholder="ابحث عن منتج أو علامة تجارية..." autocomplete="off">
-                        <button id="voiceSearchButton" type="button" onclick="startVoiceSearch()" aria-label="البحث بالصوت باللغة العربية" title="البحث بالصوت">
-                            <i id="voiceSearchIcon" class="fa-solid fa-microphone" aria-hidden="true"></i>
-                        </button>
-                        <button type="button" onclick="filterProducts()" aria-label="بحث">
-                            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-                        </button>
-                    </div>
-                    <button type="button" onclick="openProductQuiz()" class="home-search-quiz">
-                        <i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i>
-                        <span>ساعدني في اختيار المنتج</span>
-                    </button>
-                </div>
-            </div>
-        </section>
 
         <!-- ================= PAGE 1: HOME CATALOG & AMAZON DEALS ================= -->
 
@@ -1054,6 +1023,9 @@
                     </label>
                     <label class="block text-xs font-bold text-gray-700">عنوان التوصيل
                         <input id="crmEditAddress" type="text" maxlength="300" autocomplete="street-address" class="mt-1 w-full p-2 border rounded font-normal">
+                    </label>
+                    <label class="block text-xs font-bold text-gray-700">صورة الحساب
+                        <input id="crmEditAvatar" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full rounded border p-2 text-xs text-gray-600">
                     </label>
                     <button id="crmProfileSubmit" type="submit" class="rounded bg-amazon-navy px-4 py-2 text-sm font-bold text-white hover:bg-amazon-lightNavy disabled:cursor-not-allowed disabled:opacity-50">حفظ الملف في السحابة</button>
                     <p id="crmProfileMessage" class="min-h-5 text-xs text-gray-500" role="status" aria-live="polite"></p>
@@ -1201,6 +1173,9 @@
                     <h3 class="text-base font-extrabold text-amazon-navy border-b pb-2 flex items-center gap-2">
                         <i class="fa-solid fa-id-card text-amazon-orange"></i> حسابي
                     </h3>
+                    <div class="flex justify-center py-1">
+                        <span id="crmProfileAvatar" class="customer-avatar customer-avatar-profile flex h-20 w-20 items-center justify-center overflow-hidden rounded-full border-2 border-amazon-orange/50 bg-amazon-navy text-2xl font-black text-amazon-yellow" aria-label="صورة العميل"><i class="fa-solid fa-user text-xl"></i></span>
+                    </div>
                     <div class="space-y-3 text-xs">
                         <div>
                             <span class="text-gray-500 font-bold block">اسم العميل:</span>
@@ -2193,6 +2168,9 @@
                     </label>
                     <label id="authSignupPhoneField" class="hidden text-xs font-bold text-gray-700">رقم الهاتف
                         <input id="authSignupPhone" type="tel" maxlength="20" autocomplete="tel" dir="ltr" class="mt-1 w-full rounded-lg border p-2.5 font-normal">
+                    </label>
+                    <label id="authSignupPhotoField" class="hidden text-xs font-bold text-gray-700">صورة الحساب المرتبطة بالبريد
+                        <input id="authSignupPhoto" type="file" accept="image/jpeg,image/png,image/webp" class="mt-1 block w-full rounded-lg border p-2.5 text-xs text-gray-600">
                     </label>
                     <label class="block text-xs font-bold text-gray-700">البريد الإلكتروني
                         <input id="authEmail" type="email" required maxlength="160" autocomplete="email" dir="ltr" class="mt-1 w-full rounded-lg border p-2.5 font-normal">

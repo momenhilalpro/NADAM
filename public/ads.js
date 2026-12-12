@@ -363,15 +363,26 @@
         }
     }
 
-    function renderSponsoredAds(ads) {
+    function renderSponsoredAds(ads, loadError = '', allowEmptyCta = true) {
         const slot = document.getElementById('sponsoredAdsSlot');
         if (!slot) return;
         state.impressionObserver?.disconnect();
         state.impressionObserver = null;
         if (!ads.length) {
+            if (!allowEmptyCta) {
+                slot.replaceChildren();
+                return;
+            }
+            const statusClass = loadError
+                ? 'border-red-200 bg-red-50 text-red-800'
+                : 'border-slate-200 bg-slate-50 text-slate-800';
+            const statusText = loadError || 'لا توجد إعلانات ممولة نشطة حالياً.';
+            const helperText = loadError
+                ? 'يمكنك المحاولة لاحقاً أو طلب مساحة إعلانية.'
+                : 'يمكن للشركاء طلب مساحة إعلانية لعرض عروضهم هنا.';
             slot.innerHTML = `
-                <div class="flex min-h-24 flex-col items-start justify-between gap-3 rounded-xl bg-slate-50 p-4 sm:flex-row sm:items-center">
-                    <div><span class="text-sm font-black text-slate-800">مساحتك الإعلانية هنا — أعلن معنا</span><p class="mt-1 text-[11px] text-slate-500">اعرض علامتك التجارية لزوار المتجر.</p></div>
+                <div role="status" class="flex min-h-24 flex-col items-start justify-between gap-3 rounded-xl border p-4 sm:flex-row sm:items-center ${statusClass}">
+                    <div><span class="text-sm font-black">${escapeHtml(statusText)}</span><p class="mt-1 text-[11px]">${escapeHtml(helperText)}</p></div>
                     <button type="button" onclick="openAdvertiserModal()" class="min-h-10 shrink-0 rounded-lg bg-amazon-navy px-4 text-xs font-black text-white hover:bg-amazon-lightNavy">اطلب مساحة إعلانية</button>
                 </div>`;
             return;
@@ -419,12 +430,19 @@
 
     async function loadSponsoredAds() {
         try {
-            const response = await fetch('/api/ads/active', { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            const isHome = document.body.dataset.appPage === 'store';
+            const response = await fetch(`/api/ads/active${isHome ? '?home=1' : ''}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
             const result = await readJsonResponse(response);
-            renderSponsoredAds(Array.isArray(result.ads) ? result.ads : []);
+            const ads = Array.isArray(result.ads) ? result.ads : [];
+            renderSponsoredAds(ads, '', !isHome);
+            if (isHome) document.getElementById('sponsoredAdsSection')?.classList.toggle('hidden', ads.length === 0);
         } catch (error) {
             console.error('Active sponsored ads could not be loaded:', error);
-            renderSponsoredAds([]);
+            const isHome = document.body.dataset.appPage === 'store';
+            renderSponsoredAds([], 'تعذر تحميل الإعلانات الممولة حالياً. حاول لاحقاً.', !isHome);
+            if (isHome) {
+                document.getElementById('sponsoredAdsSection')?.classList.add('hidden');
+            }
         }
     }
 
@@ -484,6 +502,7 @@
             const actions = [
                 ...(ad.status !== 'approved' ? [`<button type="button" data-ad-action="approved" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg bg-emerald-700 px-3 text-[11px] font-black text-white hover:bg-emerald-600">تفعيل ونشر</button>`] : []),
                 ...(ad.status === 'approved' ? [`<button type="button" data-ad-action="paused" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-amber-300 bg-amber-50 px-3 text-[11px] font-bold text-amber-900 hover:bg-amber-100">إيقاف مؤقت</button>`] : []),
+                ...(ad.status === 'approved' || ad.homeFeatured ? [`<button type="button" data-ad-home-action="${String(!ad.homeFeatured)}" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-blue-200 bg-blue-50 px-3 text-[11px] font-bold text-blue-900 hover:bg-blue-100">${ad.homeFeatured ? 'إزالة من الرئيسية' : 'إضافة للرئيسية'}</button>`] : []),
                 ...(ad.status !== 'rejected' ? [`<button type="button" data-ad-action="rejected" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-[11px] font-bold text-rose-800 hover:bg-rose-100">رفض</button>`] : []),
                 `<button type="button" data-ad-action="delete" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-gray-300 bg-white px-3 text-[11px] font-bold text-gray-700 hover:bg-gray-50">حذف</button>`
             ].join('');
@@ -536,6 +555,24 @@
     }
 
     async function handleAdminAdAction(event) {
+        const homeButton = event.target.closest('[data-ad-home-action]');
+        if (homeButton) {
+            const adId = homeButton.dataset.adId;
+            if (!adId) return;
+            homeButton.disabled = true;
+            try {
+                await adminRequest(`/api/admin/ads/${encodeURIComponent(adId)}/home`, {
+                    method: 'PATCH',
+                    body: JSON.stringify({ homeFeatured: homeButton.dataset.adHomeAction === 'true' })
+                });
+                await loadAdminAds();
+            } catch (error) {
+                console.error('Admin home ad placement failed:', error);
+                document.getElementById('adminAdsStatus').textContent = error.message || 'تعذر تحديث ظهور الإعلان في الرئيسية.';
+                homeButton.disabled = false;
+            }
+            return;
+        }
         const button = event.target.closest('[data-ad-action]');
         if (!button) return;
         const { adAction, adId } = button.dataset;

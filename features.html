@@ -748,7 +748,7 @@
     <!-- ================= HEADER (AMAZON ENTERPRISE STYLE) ================= -->
     <header id="storeHeader" class="sticky top-0 z-40 shadow-lg transition-shadow duration-300">
         <div id="announcementBar" class="relative h-8 overflow-hidden bg-amazon-yellow px-3 text-center text-[11px] font-black text-amazon-navy sm:h-9 sm:text-xs" role="region" aria-label="إعلانات المتجر">
-            <div id="announcementText" class="flex h-full items-center justify-center transition-all duration-500">متجر صقر العرب • فحص شامل قبل الشحن</div>
+            <a id="announcementText" href="./index.html?view=catalog" class="flex h-full items-center justify-center transition-all duration-500 hover:underline">كتالوج المنتجات</a>
         </div>
 
         <!-- Top Main Navigation Bar -->
@@ -774,6 +774,10 @@
 
             <!-- Right Actions Area -->
             <div class="store-header-actions flex min-w-0 items-center gap-1.5 text-xs sm:gap-2 md:gap-3">
+                <button id="headerLocationButton" type="button" onclick="requestHeaderLocation()" class="header-location-button hidden items-center gap-1.5 rounded-lg border border-emerald-300/40 px-2 py-1.5 font-black text-emerald-300 sm:flex" aria-label="تحديد موقع العميل الجغرافي" title="يظهر للموقع فقط بعد موافقتك">
+                    <i class="fa-solid fa-location-dot" aria-hidden="true"></i>
+                    <span id="headerLocationText" class="max-w-[8rem] truncate" role="status" aria-live="polite">تحديد الموقع</span>
+                </button>
                 <label for="currencySelect" title="أسعار تحويل تجريبية محفوظة محلياً وليست أسعاراً مباشرة" class="hidden items-center gap-1 font-bold text-white sm:flex">
                     <i class="fa-solid fa-coins text-amazon-yellow" aria-hidden="true"></i>
                     <select id="currencySelect" onchange="setStoreCurrency(this.value)" aria-label="عملة المتجر" class="rounded bg-white px-2 py-1.5 text-amazon-navy">
@@ -798,7 +802,7 @@
                 <!-- Account / CRM Dropdown -->
                 <details class="relative hidden min-w-0 shrink-0 sm:block">
                     <summary class="flex max-w-[3rem] cursor-pointer list-none items-center gap-2 rounded-lg border border-transparent p-1.5 transition hover:border-white/30 hover:bg-white/5 lg:max-w-[11rem]">
-                        <i class="fa-solid fa-user-gear shrink-0 text-xl text-amazon-yellow"></i>
+                        <span id="accountHeaderAvatar" class="customer-avatar customer-avatar-header flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-amazon-yellow/70 bg-amazon-navy text-sm font-black text-amazon-yellow" aria-label="صورة العميل"><i class="fa-solid fa-user-gear text-lg"></i></span>
                         <div class="hidden min-w-0 max-w-[8.75rem] leading-tight lg:block">
                             <span id="accountHeaderName" class="block truncate text-[10px] text-gray-300">مرحباً، تسجيل الدخول</span>
                             <span class="block truncate font-extrabold text-white">حسابي</span>
@@ -902,7 +906,7 @@
             <div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
                 <button type="button" onclick="navigateTo('home'); closeMobileMenu();" class="flex items-center gap-2 text-right text-amazon-yellow">
                     <span class="flex h-[50px] w-[50px] shrink-0 items-center justify-center rounded-full border border-amazon-yellow/70 bg-amazon-navy shadow-[0_0_14px_rgba(30, 58, 138,.22)]">
-                        <img src="/falcon-logo.svg" alt="شعار متجر صقر العرب" class="falcon-img-icon" width="50" height="50" loading="eager">
+                        <img src="/falcon-logo.svg" alt="شعار صقر العرب" class="falcon-img-icon" width="50" height="50" loading="eager">
                     </span>
                     <span class="leading-tight"><span class="block text-lg font-black">صقر العرب</span><span class="block text-[9px] font-bold text-gray-300">عالمك التقني الموثوق</span></span>
                 </button>
@@ -1062,13 +1066,7 @@
             <button type="button" onclick="navigateTo('home')" class="mb-2 inline-flex min-h-10 items-center gap-2 rounded-lg border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800 hover:bg-slate-50"><i class="fa-solid fa-arrow-right" aria-hidden="true"></i>العودة إلى المتجر</button>
             <section id="sponsoredAdsSection" class="rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:p-5" aria-label="إعلانات ممولة">
                 <div id="sponsoredAdsSlot" class="min-h-24" aria-live="polite">
-                    <div class="flex min-h-24 items-center justify-between gap-4 rounded-xl bg-slate-50 p-4">
-                        <div>
-                            <span class="text-xs font-black text-slate-700">مساحتك الإعلانية هنا — أعلن معنا</span>
-                            <p class="mt-1 text-[11px] text-slate-500">اعرض علامتك التجارية لزوار المتجر</p>
-                        </div>
-                        <button type="button" onclick="openAdvertiserModal()" class="min-h-10 shrink-0 rounded-lg bg-amazon-navy px-4 text-xs font-black text-white hover:bg-amazon-lightNavy">أعلن معنا</button>
-                    </div>
+                    <p class="flex min-h-24 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-4 text-sm font-bold text-slate-600" role="status">جار تحميل الإعلانات الممولة...</p>
                 </div>
             </section>
 
