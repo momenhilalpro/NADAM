@@ -78,6 +78,7 @@ import { firebaseConfig } from './firebase-config.js';
         let adminDataUid = '';
         let initialProductsSeeded = false;
         let initialCategoriesSeeded = false;
+        let catalogListenersInitialized = false;
         let defaultCategoryNames = {
             laptops: 'لابتوبات وكمبيوتر',
             phones: 'هواتف وتابلت',
@@ -1005,9 +1006,11 @@ import { firebaseConfig } from './firebase-config.js';
                     if (currentFirestoreRole === 'admin') window.showToast?.(getFriendlyFirestoreError(error), 'error');
                 }
             }, error => {
-                console.error('Firestore product listener failed:', error);
-                setFirestoreAdminStatus(getFriendlyFirestoreError(error), true);
-                window.showToast?.(getFriendlyFirestoreError(error), 'error');
+                if (!['permission-denied', 'unauthenticated'].includes(error?.code)) {
+                    console.error('Firestore product listener failed:', error);
+                    setFirestoreAdminStatus(getFriendlyFirestoreError(error), true);
+                    window.showToast?.(getFriendlyFirestoreError(error), 'error');
+                }
             });
         }
 
@@ -1032,9 +1035,11 @@ import { firebaseConfig } from './firebase-config.js';
                     window.showToast?.(getFriendlyFirestoreError(error), 'error');
                 }
             }, error => {
-                console.error('Firestore category listener failed:', error);
-                setFirestoreAdminStatus(getFriendlyFirestoreError(error), true);
-                window.showToast?.(getFriendlyFirestoreError(error), 'error');
+                if (!['permission-denied', 'unauthenticated'].includes(error?.code)) {
+                    console.error('Firestore category listener failed:', error);
+                    setFirestoreAdminStatus(getFriendlyFirestoreError(error), true);
+                    window.showToast?.(getFriendlyFirestoreError(error), 'error');
+                }
             });
         }
 
@@ -1616,6 +1621,8 @@ import { firebaseConfig } from './firebase-config.js';
 
         // بدء المستمعين العامين للكتالوج والأقسام مرة واحدة عند تحميل الوحدة.
         function initializeFirestoreCatalog() {
+            if (catalogListenersInitialized) return;
+            catalogListenersInitialized = true;
             subscribeToFirestoreProducts();
             subscribeToFirestoreCategories();
         }
@@ -1942,8 +1949,6 @@ import { firebaseConfig } from './firebase-config.js';
         window.approveFirestoreOrderReturn = approveFirestoreOrderReturn;
         window.updateFirestoreOrderStatus = updateFirestoreOrderStatus;
         window.createFirestoreOrders = createFirestoreOrders;
-        initializeFirestoreCatalog();
-
         // تفعيل استمرارية الجلسة ومزامنة كل انتقالات حالة Firebase بعد تحميل المتجر.
         try {
             authReady = true;
@@ -1979,6 +1984,7 @@ import { firebaseConfig } from './firebase-config.js';
                 }
                 currentAuthUser = user;
                 window.markStoreAuthReady?.();
+                initializeFirestoreCatalog();
                 if (!user) {
                     currentFirestoreRole = 'customer';
                     if (roleUnsubscribe) roleUnsubscribe();
@@ -2019,7 +2025,7 @@ import { firebaseConfig } from './firebase-config.js';
                     window.showToast?.(getFriendlyFirestoreError(error), 'error');
                 }
             }, error => {
-                console.error('Firebase auth state listener failed:', error);
+                console.warn('Firebase auth state listener unavailable:', error?.code || error?.message || error);
                 setAuthMessage('تعذر التحقق من جلسة Firebase الحالية. أعد تحميل الصفحة.');
                 window.markStoreAuthUnavailable?.(error);
             });

@@ -9,6 +9,7 @@
         previewObjectUrl: null,
         trackedImpressions: new Set(),
         impressionObserver: null,
+        activeAdsLoading: false,
         adminLoading: false,
         submitting: false
     };
@@ -21,6 +22,34 @@
             '"': '&quot;',
             "'": '&#39;'
         })[character]);
+    }
+
+    function getRequestedAdId() {
+        const queryAdId = new URLSearchParams(window.location.search).get('ad');
+        if (queryAdId) return queryAdId.slice(0, 128);
+        const hash = window.location.hash;
+        if (!hash.startsWith('#ad-')) return '';
+        try {
+            return decodeURIComponent(hash.slice(4)).slice(0, 128);
+        } catch {
+            return '';
+        }
+    }
+
+    function getAdPermalink(adId) {
+        const url = new URL('./features.html?view=partners', window.location.href);
+        url.searchParams.set('ad', String(adId));
+        url.hash = `ad-${String(adId)}`;
+        return `${url.pathname}${url.search}${url.hash}`;
+    }
+
+    function scrollToRequestedAd() {
+        const adId = getRequestedAdId();
+        if (!adId) return;
+        const card = document.getElementById(`ad-${adId}`);
+        if (!card) return;
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        card.focus({ preventScroll: true });
     }
 
     async function readJsonResponse(response) {
@@ -387,10 +416,12 @@
                 </div>`;
             return;
         }
-        const visibleAds = ads.slice(0, 6);
+        const requestedAdId = getRequestedAdId();
+        const matchingAds = requestedAdId ? ads.filter(ad => String(ad.id) === requestedAdId) : ads;
+        const visibleAds = matchingAds.slice(0, 6);
         slot.innerHTML = `<div class="grid grid-cols-1 gap-3 ${visibleAds.length > 1 ? 'lg:grid-cols-2' : ''}">${visibleAds.map(ad => {
             const banner = ad.packageType === 'top_banner';
-            return `<article class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
+            return `<article id="ad-${escapeHtml(ad.id)}" tabindex="-1" class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
                 <a class="group flex h-full ${banner ? 'flex-col sm:flex-row' : 'flex-col'}" href="${escapeHtml(ad.targetUrl)}" target="_blank" rel="noopener noreferrer" data-sponsored-ad="${escapeHtml(ad.id)}" aria-label="إعلان ممول: ${escapeHtml(ad.adTitle)}">
                     <div class="${banner ? 'h-40 sm:h-auto sm:w-2/5' : 'h-44'} bg-slate-100"><img src="${escapeHtml(ad.imageUrl)}" alt="${escapeHtml(ad.adTitle)}" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover"></div>
                     <div class="flex min-w-0 flex-1 flex-col justify-center p-4">
@@ -400,9 +431,13 @@
                         <span class="mt-3 text-xs font-black text-amazon-blueLink">اكتشف المزيد <i class="fa-solid fa-arrow-left mr-1" aria-hidden="true"></i></span>
                     </div>
                 </a>
+                <div class="border-t border-slate-200 px-4 py-2 text-left">
+                    <a href="${escapeHtml(getAdPermalink(ad.id))}" class="text-xs font-bold text-slate-700 underline decoration-dotted underline-offset-4 hover:text-slate-950">رابط مباشر للإعلان</a>
+                </div>
             </article>`;
         }).join('')}</div>
         <div class="mt-3 text-center"><button type="button" onclick="openAdvertiserModal()" class="text-xs font-bold text-slate-500 underline decoration-dotted underline-offset-4 hover:text-emerald-700">أعلن معنا</button></div>`;
+        scrollToRequestedAd();
 
         const adLinks = [...slot.querySelectorAll('[data-sponsored-ad]')];
         const recordImpression = adId => {
@@ -429,20 +464,33 @@
     }
 
     async function loadSponsoredAds() {
+        const slot = document.getElementById('sponsoredAdsSlot');
+        if (!slot || state.activeAdsLoading) return;
+        state.activeAdsLoading = true;
         try {
             const isHome = document.body.dataset.appPage === 'store';
-            const response = await fetch(`/api/ads/active${isHome ? '?home=1' : ''}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
+            const requestedAdId = getRequestedAdId();
+            const query = isHome && !requestedAdId ? '?home=1' : '';
+            const response = await fetch(`/api/ads/active${query}`, { headers: { Accept: 'application/json' }, cache: 'no-store' });
             const result = await readJsonResponse(response);
-            const ads = Array.isArray(result.ads) ? result.ads : [];
-            renderSponsoredAds(ads, '', !isHome);
-            if (isHome) document.getElementById('sponsoredAdsSection')?.classList.toggle('hidden', ads.length === 0);
+            const activeAds = Array.isArray(result.ads) ? result.ads : [];
+            const ads = requestedAdId ? activeAds.filter(ad => String(ad.id) === requestedAdId) : activeAds;
+            const missingAdMessage = requestedAdId && !ads.length
+                ? 'الإعلان المطلوب غير متاح أو لم يعد نشطاً.'
+                : '';
+            renderSponsoredAds(ads, missingAdMessage, !isHome || Boolean(requestedAdId));
+            if (isHome) {
+                document.getElementById('sponsoredAdsSection')?.classList.toggle('hidden', ads.length === 0 && !requestedAdId);
+            }
         } catch (error) {
             console.error('Active sponsored ads could not be loaded:', error);
             const isHome = document.body.dataset.appPage === 'store';
-            renderSponsoredAds([], 'تعذر تحميل الإعلانات الممولة حالياً. حاول لاحقاً.', !isHome);
-            if (isHome) {
+            renderSponsoredAds([], 'تعذر تحميل الإعلانات الممولة حالياً. حاول لاحقاً.', !isHome || Boolean(getRequestedAdId()));
+            if (isHome && !getRequestedAdId()) {
                 document.getElementById('sponsoredAdsSection')?.classList.add('hidden');
             }
+        } finally {
+            state.activeAdsLoading = false;
         }
     }
 
@@ -625,6 +673,10 @@
     document.getElementById('adminAdsRows')?.addEventListener('click', handleAdminAdAction);
     document.getElementById('adPaymentInstructions')?.addEventListener('click', copyPaymentRecipient);
     loadSponsoredAds();
+    window.addEventListener('focus', loadSponsoredAds);
+    document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) loadSponsoredAds();
+    });
     window.setInterval(() => {
         if (!document.hidden && document.getElementById('page-admin')?.classList.contains('active')) {
             loadAdminAds();

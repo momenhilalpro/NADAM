@@ -552,11 +552,6 @@
                 margin-inline: auto;
             }
 
-            #cartDrawer > div.fixed {
-                width: min(92vw, 28rem) !important;
-                max-width: 92vw !important;
-            }
-
             #toastContainer {
                 left: 0.5rem !important;
                 right: 0.5rem !important;
@@ -832,6 +827,13 @@
                     <span id="wishlistBadge" class="absolute -top-1 -right-1 min-w-4 h-4 rounded-full bg-emerald-600 px-1 text-[9px] font-black text-white flex items-center justify-center">0</span>
                     <span class="hidden lg:inline text-white font-bold">المفضلة</span>
                 </button>
+            <button id="floatingCartTrigger" type="button" onclick="toggleCartDrawer()" aria-label="فتح سلة التسوق" class="relative flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg border border-white/10 px-2 text-amazon-yellow transition hover:border-white/40 hover:bg-white/5">
+                <span class="relative">
+                    <i class="fa-solid fa-cart-shopping text-xl" aria-hidden="true"></i>
+                    <span id="floatingCartBadge" aria-label="عدد المنتجات في السلة" class="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-orange-500 px-1 text-[9px] font-black text-white">0</span>
+                </span>
+                <span class="hidden md:block font-extrabold text-white">عربة التسوق</span>
+            </button>
 
                 <!-- Trash Bin Page -->
                 <button type="button" onclick="navigateTo('trash')" aria-label="سلة المهملات" class="relative flex shrink-0 cursor-pointer items-center gap-1.5 rounded border border-transparent p-1.5 hover:border-white">
@@ -1429,15 +1431,10 @@
         </div>
     </div>
 
-    <button id="floatingCartTrigger" type="button" class="floating-cart-trigger" onclick="toggleCartDrawer()" aria-label="فتح سلة التسوق">
-        <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i>
-        <span id="floatingCartBadge" aria-label="عدد المنتجات في السلة">0</span>
-    </button>
-
-    <!-- ================= SLIDE-OUT CART DRAWER ================= -->
-    <div id="cartDrawer" class="fixed inset-0 z-50 overflow-hidden hidden">
+    <!-- Cart state mount retained for shared cart rendering; navigation opens the storefront cart page. -->
+    <div id="cartDrawer" class="hidden">
         <div class="absolute inset-0 bg-black bg-opacity-60 transition-opacity" onclick="toggleCartDrawer()"></div>
-        <div class="fixed inset-y-0 left-0 max-w-full flex">
+        <div class="max-w-full flex">
             <div class="w-screen max-w-md bg-white shadow-2xl flex flex-col justify-between">
 
                 <div class="bg-amazon-navy text-white px-4 py-3.5 flex items-center justify-between">
@@ -1505,7 +1502,7 @@
                     <div class="space-y-1.5">
                         <label for="couponCodeInput" class="block text-xs font-bold text-gray-700">كود الخصم</label>
                         <div class="flex gap-2">
-                            <input id="couponCodeInput" type="text" maxlength="40" placeholder="مثال: ALNADAM10" class="min-w-0 flex-1 p-2 border rounded text-xs uppercase" autocomplete="off">
+                            <input id="couponCodeInput" type="text" maxlength="40" placeholder="مثال: SAQR10" class="min-w-0 flex-1 p-2 border rounded text-xs uppercase" autocomplete="off">
                             <button id="applyCouponButton" type="button" onclick="applyPromoCoupon()" class="bg-amazon-lightNavy hover:bg-amazon-navy text-white font-bold px-3 rounded text-xs">تطبيق</button>
                         </div>
                         <p id="couponStatus" class="min-h-4 text-[10px] text-gray-500" aria-live="polite"></p>
@@ -1883,7 +1880,7 @@
                     <div class="mt-3 space-y-2 text-xs text-slate-300">
                         <p><i class="fa-solid fa-location-dot ml-2 text-amazon-yellow" aria-hidden="true"></i>مصر، قنا</p>
                         <p><i class="fa-solid fa-phone ml-2 text-amazon-yellow" aria-hidden="true"></i><a href="tel:+201024683950" dir="ltr">+20 102 468 3950</a></p>
-                        <p class="break-all"><i class="fa-solid fa-envelope ml-2 text-amazon-yellow" aria-hidden="true"></i><a href="mailto:support@alnadam.store" dir="ltr">momenhilal6942@gmail.com</a></p>
+                        <p class="break-all"><i class="fa-solid fa-envelope ml-2 text-amazon-yellow" aria-hidden="true"></i><a href="mailto:momenhilal6942@gmail.com" dir="ltr">momenhilal6942@gmail.com</a></p>
                     </div>
                 </section>
 
@@ -2125,5 +2122,6 @@
     <script src="/category-ticker.js" defer></script>
     <script src="/newsletter.js" defer></script>
     <script src="/auctions.js" defer></script>
+    <script src="/modal-accessibility.js" defer></script>
 </body>
 </html>

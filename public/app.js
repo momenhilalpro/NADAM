@@ -430,7 +430,7 @@
         const currencyNames = { EGP: 'الجنيه المصري', SAR: 'الريال السعودي', USD: 'الدولار الأمريكي' };
         const productCategories = ['laptops', 'phones', 'monitors', 'audio', 'gaming', 'cameras', 'smarthome', 'cables'];
         const activePromoCoupons = {
-            ALNADAM10: { type: 'percentage', value: 10 },
+            SAQR10: { type: 'percentage', value: 10 },
             WELCOME: { type: 'fixed', value: 50 }
         };
         const loyaltyPointsPerPound = 2;
@@ -907,7 +907,7 @@
                 },
                 privacy: {
                     title: 'سياسة الخصوصية',
-                    html: `<div class="space-y-4"><p>نحن نحترم خصوصية بياناتك ونستخدمها لتقديم الطلبات، وتحسين تجربة المتجر، والتواصل بخصوص طلباتك واستفساراتك.</p><ul class="space-y-3 list-disc pr-5"><li>قد نستخدم الاسم ورقم الهاتف وعنوان التوصيل لإكمال ومعالجة الطلب.</li><li>بيانات الدفع لا تُحفظ في نماذج المتجر؛ ويتم تأكيد المدفوعات عبر القنوات المعتمدة.</li><li>قد تُحفظ بعض التفضيلات والإعدادات في المتصفح لتحسين تجربة الاستخدام.</li><li>لا يتم بيع بيانات العملاء أو مشاركتها لأغراض إعلانية خارج نطاق تشغيل الطلب والخدمات المرتبطة به.</li><li>يمكنك طلب مراجعة بياناتك أو حذفها عبر قناة الدعم، ما لم تتطلب قوانين الاحتفاظ سجلًا تجاريًا.</li></ul><p class="text-gray-600">للاستفسار عن استخدام بياناتك، راسلنا على <a href="mailto:support@alnadam.store" class="font-bold text-amazon-blueLink hover:underline">support@alnadam.store</a>.</p></div>`
+                    html: `<div class="space-y-4"><p>نحن نحترم خصوصية بياناتك ونستخدمها لتقديم الطلبات، وتحسين تجربة المتجر، والتواصل بخصوص طلباتك واستفساراتك.</p><ul class="space-y-3 list-disc pr-5"><li>قد نستخدم الاسم ورقم الهاتف وعنوان التوصيل لإكمال ومعالجة الطلب.</li><li>بيانات الدفع لا تُحفظ في نماذج المتجر؛ ويتم تأكيد المدفوعات عبر القنوات المعتمدة.</li><li>قد تُحفظ بعض التفضيلات والإعدادات في المتصفح لتحسين تجربة الاستخدام.</li><li>لا يتم بيع بيانات العملاء أو مشاركتها لأغراض إعلانية خارج نطاق تشغيل الطلب والخدمات المرتبطة به.</li><li>يمكنك طلب مراجعة بياناتك أو حذفها عبر قناة الدعم، ما لم تتطلب قوانين الاحتفاظ سجلًا تجاريًا.</li></ul><p class="text-gray-600">للاستفسار عن استخدام بياناتك، راسلنا على <a href="mailto:momenhilal6942@gmail.com" class="font-bold text-amazon-blueLink hover:underline">momenhilal6942@gmail.com</a>.</p></div>`
                 },
                 faq: {
                     title: 'الأسئلة الشائعة',
@@ -1137,12 +1137,15 @@
             window.addEventListener('storage', handleStoreStorageChange);
             const appPage = document.body.dataset.appPage || 'store';
             const requestedPage = new URLSearchParams(window.location.search).get('view');
+            const requestedAd = new URLSearchParams(window.location.search).get('ad');
             const initialPage = appPage === 'account'
                 ? (['wishlist', 'trash'].includes(requestedPage) ? requestedPage : 'crm')
                 : appPage === 'admin'
                     ? 'admin'
                     : appPage === 'features'
-                        ? (['vip', 'auctions', 'partners', 'recommendations'].includes(requestedPage) ? requestedPage : 'auctions')
+                        ? (['vip', 'auctions', 'partners', 'recommendations'].includes(requestedPage)
+                            ? requestedPage
+                            : requestedAd ? 'partners' : 'auctions')
                         : (requestedPage === 'catalog' ? 'catalog' : 'home');
             navigateTo(initialPage);
             initPremiumHeader();
@@ -1262,7 +1265,7 @@
                     throw new Error('Invalid promotional coupons');
                 }
                 Object.entries(parsedCoupons).forEach(([code, coupon]) => {
-                    if (/^NADAM-(5|15|SHIP)-[A-Z0-9]{5}$/.test(code) && coupon &&
+                    if (/^SAQR-(5|15|SHIP)-[A-Z0-9]{5}$/.test(code) && coupon &&
                         ((coupon.type === 'percentage' && [5, 15].includes(coupon.value)) ||
                             (coupon.type === 'freeShipping' && coupon.value === 0))) {
                         activePromoCoupons[code] = coupon;
@@ -1403,6 +1406,27 @@
             return `<div class="${className} flex flex-wrap items-baseline gap-x-2 gap-y-1 font-black text-amazon-navy">
                 <strong>${renderMoney(product.price)}</strong>
                 ${discount > 0 ? `<del class="text-xs font-normal text-gray-600">${renderMoney(product.oldPrice)}</del>` : ''}
+            </div>`;
+        }
+
+        function getProductAvailability(product) {
+            const stock = Number(product?.stock);
+            if (!Number.isFinite(stock) || stock <= 0) {
+                return { label: 'نفد المخزون', className: 'product-stock-out' };
+            }
+            if (stock <= 5) {
+                return { label: `متوفر — ${stock.toLocaleString('ar-EG')} فقط`, className: 'product-stock-low' };
+            }
+            return { label: 'متوفر', className: 'product-stock-ready' };
+        }
+
+        function renderProductIdentity(product) {
+            const availability = getProductAvailability(product);
+            return `<div class="product-identity" dir="rtl">
+                <span class="product-sku">رمز المنتج: <bdi dir="ltr">${escapeHtml(String(product.sku || product.id))}</bdi></span>
+                <span class="product-stock-status ${availability.className}">
+                    <span aria-hidden="true"></span>${availability.label}
+                </span>
             </div>`;
         }
 
@@ -1567,11 +1591,11 @@
                 { type: 'percentage', value: 15, label: 'خصم 15٪', codeType: '15' },
                 { type: 'freeShipping', value: 0, label: 'شحن مجاني', codeType: 'SHIP' }
             ][Math.floor(Math.random() * 3)];
-            const code = `NADAM-${result.codeType}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
+            const code = `SAQR-${result.codeType}-${Math.random().toString(36).slice(2, 7).toUpperCase()}`;
             try {
                 activePromoCoupons[code] = { type: result.type, value: result.value };
                 const savedCoupons = Object.fromEntries(Object.entries(activePromoCoupons)
-                    .filter(([couponCode]) => /^NADAM-(5|15|SHIP)-[A-Z0-9]{5}$/.test(couponCode)));
+                    .filter(([couponCode]) => /^SAQR-(5|15|SHIP)-[A-Z0-9]{5}$/.test(couponCode)));
                 localStorage.setItem(promoCouponStorageKey, JSON.stringify(savedCoupons));
                 localStorage.setItem(spinStateStorageKey, JSON.stringify({ used: true, code }));
                 spinState = { used: true, code };
@@ -1629,6 +1653,7 @@
             const pageOwner = {
                 home: 'store',
                 catalog: 'store',
+                cart: 'store',
                 crm: 'account',
                 wishlist: 'account',
                 trash: 'account',
@@ -2069,7 +2094,8 @@
                             <button type="button" onclick="openProductModal(${product.id})" class="flex h-full w-full items-center justify-center" aria-label="عرض سريع لـ ${escapeHtml(product.name)}">
                                 <img src="${escapeHtml(product.img)}" alt="${escapeHtml(product.name)}" class="premium-card-image max-h-full max-w-full object-contain">
                             </button>
-                            ${discount > 0 ? `<span class="absolute right-3 top-3 rounded-md bg-[#1E3A8A] px-2.5 py-1.5 text-sm font-black text-white shadow-md">خصم ${discount.toLocaleString('ar-EG')}٪</span>` : ''}
+                            ${product.isDeal ? '<span class="product-offer-badge absolute right-3 top-3">عرض خاص</span>' : ''}
+                            ${discount > 0 ? `<span class="product-discount-badge absolute right-3 top-12">خصم ${discount.toLocaleString('ar-EG')}٪</span>` : ''}
                             <div class="absolute left-3 top-3">${renderWishlistButton(product.id, 'h-10 w-10')}</div>
                             <div class="premium-card-actions absolute inset-x-3 bottom-3 flex gap-2">
                                 <button type="button" onclick="openProductModal(${product.id})" class="min-h-11 flex-1 rounded-lg bg-amazon-navy px-2 text-xs font-black text-white shadow-lg transition hover:bg-amazon-lightNavy"><i class="fa-solid fa-eye ml-1 text-amazon-yellow"></i>عرض سريع</button>
@@ -2080,6 +2106,7 @@
                         </div>
                         <div class="space-y-3 p-4 sm:p-5">
                             <h3 onclick="openProductModal(${product.id})" class="line-clamp-2 min-h-10 cursor-pointer text-sm font-black leading-5 text-amazon-navy transition hover:text-amazon-blueLink">${escapeHtml(product.name)}</h3>
+                            ${renderProductIdentity(product)}
                             <p class="line-clamp-1 text-xs text-gray-500">${escapeHtml(product.specs)}</p>
                             <div class="premium-card-rating flex items-center gap-2 text-emerald-500">
                                 <i class="fa-solid fa-star"></i>
@@ -2148,11 +2175,13 @@
                 <article class="deal-product-card relative min-w-[55vw] max-w-[55vw] snap-start overflow-hidden rounded-lg border border-gray-200 bg-white p-3 transition hover:-translate-y-0.5 hover:border-red-200 hover:shadow-lg sm:min-w-[260px] sm:max-w-[260px] lg:min-w-[280px] lg:max-w-[280px]">
                     <div class="absolute left-2 top-2 z-10">${renderWishlistButton(p.id, 'h-9 w-9')}</div>
                     <button type="button" onclick="openProductModal(${p.id})" class="block w-full text-right" aria-label="عرض ${escapeHtml(p.name)}">
-                        <div class="mb-2 flex h-[220px] items-center justify-center overflow-hidden rounded-md bg-gray-50 p-0 sm:h-[240px]">
+                        <div class="relative mb-2 flex h-[220px] items-center justify-center overflow-hidden rounded-md bg-gray-50 p-0 sm:h-[240px]">
                             <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" class="deal-card-image h-full w-full object-contain scale-[1.15] transition-transform duration-400">
+                            ${p.isDeal ? '<span class="product-offer-badge absolute right-2 top-2 z-10">عرض خاص</span>' : ''}
+                            ${discountPercent > 0 ? `<span class="product-discount-badge absolute right-2 top-11 z-10">خصم ${discountPercent.toLocaleString('ar-EG')}٪</span>` : ''}
                         </div>
-                        ${discountPercent > 0 ? `<span class="inline-flex rounded bg-[#1E3A8A] px-2 py-1 text-[10px] font-black text-white">خصم ${discountPercent.toLocaleString('ar-EG')}٪</span>` : ''}
                         <h4 class="mt-2 truncate text-sm font-black text-amazon-navy">${escapeHtml(p.name)}</h4>
+                        ${renderProductIdentity(p)}
                     </button>
                     <div class="mt-2 flex flex-wrap items-end gap-x-2 gap-y-1" dir="rtl">
                         <strong class="text-lg font-black text-[#1E3A8A]">${renderMoney(currentPrice)}</strong>
@@ -2613,10 +2642,13 @@
                             <img src="${escapeHtml(product.img)}" alt="${escapeHtml(product.name)}" loading="lazy" class="catalog-product-image">
                         </button>
                         <span class="catalog-product-category">${escapeHtml(getCatalogCategoryLabel(product.category))}</span>
+                        ${product.isDeal ? '<span class="product-offer-badge absolute right-2 top-2 z-10">عرض خاص</span>' : ''}
+                        ${getProductDiscountPercentage(product) > 0 ? `<span class="product-discount-badge absolute right-2 top-11 z-10">خصم ${getProductDiscountPercentage(product).toLocaleString('ar-EG')}٪</span>` : ''}
                         <div class="catalog-product-wishlist">${renderWishlistButton(product.id, 'h-10 w-10 border border-white bg-white text-emerald-500 shadow-sm')}</div>
                     </div>
                     <div class="catalog-product-body">
                         <button type="button" onclick="openProductModal(${product.id})" class="catalog-product-title">${escapeHtml(product.name)}</button>
+                        ${renderProductIdentity(product)}
                         <p class="catalog-product-specs">${escapeHtml(product.specs)}</p>
                         <div class="catalog-product-price-row">
                             <strong class="catalog-product-price">${getEffectiveProductPrice(product).toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م.</strong>
@@ -5089,9 +5121,13 @@
         }
 
         function toggleCartDrawer(forceOpen = false) {
-            const drawer = document.getElementById('cartDrawer');
-            if (forceOpen) drawer.classList.remove('hidden');
-            else drawer.classList.toggle('hidden');
+            const cartPage = document.getElementById('page-cart');
+            if (document.body.dataset.appPage === 'store' && cartPage) {
+                const isCartPageActive = cartPage.classList.contains('active');
+                navigateTo(forceOpen || !isCartPageActive ? 'cart' : 'home');
+                return;
+            }
+            navigateTo('cart');
         }
 
         function changeCartQuantity(id, change) {

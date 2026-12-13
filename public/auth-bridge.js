@@ -6,6 +6,7 @@
             resolveStoreAuthReady = resolve;
             rejectStoreAuthReady = reject;
         });
+        window.storeAuthReadyPromise.catch(() => {});
         window.markStoreAuthReady = function markStoreAuthReady() {
             window.storeAuthReadyState = 'ready';
             resolveStoreAuthReady?.(true);
@@ -18,7 +19,15 @@
             window.storeAuthReadyState = 'unavailable';
             rejectStoreAuthReady?.(error);
             const message = error?.message || 'خدمات تسجيل الدخول غير متاحة حالياً.';
-            document.getElementById('authMessage')?.replaceChildren(message);
+            const authMessage = document.getElementById('authMessage');
+            if (authMessage) {
+                authMessage.textContent = message;
+                authMessage.className = 'min-h-5 text-xs text-red-700';
+            }
+            document.querySelectorAll('[data-auth-action]').forEach(button => {
+                button.disabled = false;
+                button.classList.remove('cursor-wait', 'opacity-60');
+            });
         };
         window.waitForStoreAuth = async function waitForStoreAuth(timeoutMs = 12000) {
             if (window.storeAuthReadyState === 'ready') return true;

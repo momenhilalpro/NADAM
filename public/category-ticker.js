@@ -4,6 +4,7 @@
         if (!viewport) return;
 
         const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+        const searchInput = document.getElementById('searchInput');
         const state = {
             minimum: 0,
             maximum: 0,
@@ -12,6 +13,7 @@
             previousFrameTime: 0,
             resumeTimer: 0,
             cooldown: false,
+            searchActive: false,
             hovered: viewport.matches(':hover'),
             focused: viewport.matches(':focus-within'),
             pointerActive: false,
@@ -42,6 +44,7 @@
                 !state.cooldown &&
                 !state.hovered &&
                 !state.focused &&
+                !state.searchActive &&
                 !state.pointerActive &&
                 !state.dragging &&
                 state.maximum > state.minimum;
@@ -117,6 +120,19 @@
         viewport.addEventListener('touchend', resumeAfterInteraction, { passive: true });
         viewport.addEventListener('touchcancel', resumeAfterInteraction, { passive: true });
         viewport.addEventListener('wheel', resumeAfterInteraction, { passive: true });
+
+        searchInput?.addEventListener('focus', () => {
+            state.searchActive = true;
+            pauseNow();
+        });
+        searchInput?.addEventListener('input', () => {
+            state.searchActive = true;
+            pauseNow();
+        });
+        searchInput?.addEventListener('blur', () => {
+            state.searchActive = false;
+            resumeAfterInteraction();
+        });
 
         viewport.addEventListener('pointerdown', event => {
             if (event.pointerType === 'touch' || event.button !== 0) return;

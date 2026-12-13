@@ -1,4 +1,4 @@
-const CACHE_NAME = 'al-nadam-store-v6';
+const CACHE_NAME = 'saqr-arab-store-v1';
 const OFFLINE_URL = './offline.html';
 const MAIN_PAGE_URL = './index.html';
 const WELCOME_PAGE_URL = './splash.html';
@@ -32,7 +32,7 @@ self.addEventListener('activate', event => {
         const cacheNames = await caches.keys();
         await Promise.all(
             cacheNames
-                .filter(name => name.startsWith('al-nadam-store-') && name !== CACHE_NAME)
+                .filter(name => (name.startsWith('saqr-arab-store-') || name.startsWith('al-nadam-store-')) && name !== CACHE_NAME)
                 .map(name => caches.delete(name))
         );
         await self.clients.claim();
