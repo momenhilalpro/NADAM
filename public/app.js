@@ -5158,25 +5158,43 @@
             animateProductToTarget(product, sourceElement, target, 'compare');
         }
 
-        function addToCart(productId) {
+        function resolveStoreProduct(reference) {
+            if (reference && typeof reference === 'object') {
+                const match = productsData.find(product =>
+                    String(product.id) === String(reference.id) ||
+                    (reference.sku && String(product.sku || '') === String(reference.sku))
+                );
+                return match || reference;
+            }
+            const key = String(reference ?? '').trim();
+            if (!key) return null;
+            return productsData.find(product =>
+                String(product.id) === key ||
+                String(product.sku || '') === key
+            ) || null;
+        }
+
+        function addToCart(productReference, sourceElement = document.activeElement) {
             if (!activeUser) {
                 showToast('سجّل الدخول أو أنشئ حساباً من لوحة CRM قبل التسوق.', 'navy');
                 navigateTo('crm');
                 return;
             }
-            const product = productsData.find(p => p.id === productId);
+            const product = resolveStoreProduct(productReference);
             if (!product) {
                 showToast('تعذر العثور على المنتج لإضافته إلى السلة.', 'navy');
                 return;
             }
-            if (product.stock <= 0) {
+            const stock = Number(product.stock);
+            if (!Number.isFinite(stock) || stock <= 0) {
                 showToast('نفدت كمية هذا المنتج حالياً.', 'warning');
                 return;
             }
-            const existing = cart.find(item => item.id === productId);
+            const productKey = String(product.id ?? product.sku ?? '');
+            const existing = cart.find(item => String(item.id ?? item.sku ?? '') === productKey);
 
             if (existing) {
-                if (existing.qty >= product.stock) {
+                if (existing.qty >= stock) {
                     showToast('لا يمكن إضافة كمية أكبر من المخزون المتاح.', 'warning');
                     return;
                 }
@@ -5184,10 +5202,41 @@
             } else {
                 cart.push({ ...product, qty: 1 });
             }
-            animateProductToCart(product, document.activeElement);
-            updateCartUI();
+            try {
+                animateProductToCart(product, sourceElement);
+            } catch (error) {
+                console.warn('Cart animation could not start:', error);
+            }
+            try {
+                updateCartUI();
+            } catch (error) {
+                console.warn('Cart UI refresh failed after add:', error);
+                const quantity = cart.reduce((total, item) => total + Number(item.qty || 0), 0);
+                document.querySelectorAll('#cartBadge, #floatingCartBadge').forEach(badge => {
+                    badge.textContent = String(quantity);
+                });
+                try {
+                    saveStoreData();
+                } catch (storageError) {
+                    console.warn('Cart persistence failed after add:', storageError);
+                }
+            }
             showToast(`تمت إضافة "${product.name}" إلى عربة الشراء`);
         }
+
+        window.addToCart = addToCart;
+
+        document.addEventListener('click', event => {
+            const button = event.target.closest('button[onclick*="addToCart("]');
+            if (!button) return;
+            const match = button.getAttribute('onclick')?.match(/addToCart\(([^,)]+)/);
+            if (!match) return;
+            event.preventDefault();
+            event.stopImmediatePropagation();
+            const reference = match[1].trim().replace(/^(['"])(.*)\1$/, '$2');
+            addToCart(/^\d+$/.test(reference) ? Number(reference) : reference, button);
+            if (button.getAttribute('onclick')?.includes('closeProductModal')) closeProductModal();
+        }, true);
 
         // إعادة رسم السلة وحساب الضريبة وخصم النقاط والإجمالي بعد كل تغيير.
         function updateCartUI() {
