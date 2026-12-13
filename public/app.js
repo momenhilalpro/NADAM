@@ -416,6 +416,7 @@
         const currencyStorageKey = 'alNadamCurrencySettingsV1';
         const promoCouponStorageKey = 'alNadamSpinCouponsV1';
         const spinStateStorageKey = 'alNadamSpinStateV1';
+        const spinWheelSeenStorageKey = 'saqr_spin_wheel_seen_v1';
         const pendingSpinCouponStorageKey = 'alNadamPendingSpinCouponV1';
         const recentlyViewedStorageKey = 'saqarRecentlyViewedV1';
         const priceAlertsStorageKey = 'alNadamPriceAlertsV1';
@@ -470,6 +471,7 @@
         let lastViewedCategory = '';
         let selectedCurrency = 'EGP';
         let spinState = { used: false, code: '' };
+        let spinWheelSeen = false;
         let pendingSpinCoupon = '';
         let selectedShippingCost = 150;
         let deliverySimulationTimer = null;
@@ -1179,6 +1181,8 @@
             const backdrop = document.getElementById('megaMenuBackdrop');
             const button = document.getElementById('megaMenuButton');
             if (!panel || !backdrop) return;
+            const headerBottom = document.getElementById('storeHeader')?.getBoundingClientRect().bottom || 190;
+            document.documentElement.style.setProperty('--saqr-header-bottom', `${Math.round(headerBottom)}px`);
             panel.classList.remove('hidden');
             backdrop.classList.remove('hidden');
             button?.setAttribute('aria-expanded', 'true');
@@ -1318,7 +1322,7 @@
                 startSocialProofNotifications();
                 advanceDeliveryTracking();
                 deliverySimulationTimer = setInterval(advanceDeliveryTracking, 15000);
-                if (!spinState.used) setTimeout(openSpinWheel, 1200);
+                if (!spinWheelSeen && !spinState.used) setTimeout(openSpinWheel, 1200);
             }
             if (appPage === 'admin' && !firebaseAuthenticatedUser) openAuthModal();
             if (new URLSearchParams(window.location.search).get('auth') === '1') openAuthModal();
@@ -1463,6 +1467,16 @@
             if (!Number.isFinite(currentPrice) || currentPrice <= 0 ||
                 !Number.isFinite(previousPrice) || previousPrice <= currentPrice) return 0;
             return Math.floor(((previousPrice - currentPrice) / previousPrice) * 100);
+        }
+
+        function renderProductPromotionBadge(product, className = '') {
+            const discount = getProductDiscountPercentage(product);
+            if (discount > 0) {
+                return `<span class="product-discount-badge ${className}">خصم ${discount.toLocaleString('ar-EG')}٪</span>`;
+            }
+            return product.isDeal
+                ? `<span class="product-offer-badge ${className}">عرض خاص</span>`
+                : '';
         }
 
         // استعادة حملة التخفيض من التخزين المحلي أو بدء مؤقت جديد لأول زيارة فقط.
@@ -1660,6 +1674,7 @@
         // استعادة ما إذا كان زائر هذا المتصفح قد استخدم عجلة الحظ مسبقاً.
         function loadSpinState() {
             try {
+                spinWheelSeen = localStorage.getItem(spinWheelSeenStorageKey) === 'true';
                 const savedState = JSON.parse(localStorage.getItem(spinStateStorageKey) || 'null');
                 if (savedState && savedState.used === true && typeof savedState.code === 'string') {
                     spinState = { used: true, code: savedState.code };
@@ -1676,6 +1691,12 @@
         function openSpinWheel() {
             const modal = document.getElementById('spinWheelModal');
             if (!modal) return;
+            spinWheelSeen = true;
+            try {
+                localStorage.setItem(spinWheelSeenStorageKey, 'true');
+            } catch (error) {
+                console.warn('Spin wheel seen state could not be saved:', error);
+            }
             modal.classList.remove('hidden');
             const button = document.getElementById('spinWheelButton');
             const applyButton = document.getElementById('spinWheelApplyButton');
@@ -1691,6 +1712,12 @@
         // إغلاق نافذة العجلة دون حذف الكوبون الذي تم الفوز به.
         function closeSpinWheel() {
             document.getElementById('spinWheelModal')?.classList.add('hidden');
+            spinWheelSeen = true;
+            try {
+                localStorage.setItem(spinWheelSeenStorageKey, 'true');
+            } catch (error) {
+                console.warn('Spin wheel dismissal could not be saved:', error);
+            }
         }
 
         // تدوير العجلة مرة واحدة وحفظ المكافأة وكودها في التخزين المحلي.
@@ -2211,8 +2238,7 @@
                             <button type="button" onclick="openProductModal(${product.id})" class="flex h-full w-full items-center justify-center" aria-label="عرض سريع لـ ${escapeHtml(product.name)}">
                                 <img src="${escapeHtml(product.img)}" alt="${escapeHtml(product.name)}" class="premium-card-image max-h-full max-w-full object-contain">
                             </button>
-                            ${product.isDeal ? '<span class="product-offer-badge absolute right-3 top-3">عرض خاص</span>' : ''}
-                            ${discount > 0 ? `<span class="product-discount-badge absolute right-3 top-12">خصم ${discount.toLocaleString('ar-EG')}٪</span>` : ''}
+                            ${renderProductPromotionBadge(product, 'absolute right-3 top-3')}
                             <div class="absolute left-3 top-3">${renderWishlistButton(product.id, 'h-10 w-10')}</div>
                             <div class="premium-card-actions absolute inset-x-3 bottom-3 flex gap-2">
                                 <button type="button" onclick="openProductModal(${product.id})" class="min-h-11 flex-1 rounded-lg bg-amazon-navy px-2 text-xs font-black text-white shadow-lg transition hover:bg-amazon-lightNavy"><i class="fa-solid fa-eye ml-1 text-amazon-yellow"></i>عرض سريع</button>
@@ -2294,8 +2320,7 @@
                     <button type="button" onclick="openProductModal(${p.id})" class="block w-full text-right" aria-label="عرض ${escapeHtml(p.name)}">
                         <div class="relative mb-2 flex h-[220px] items-center justify-center overflow-hidden rounded-md bg-gray-50 p-0 sm:h-[240px]">
                             <img src="${escapeHtml(p.img)}" alt="${escapeHtml(p.name)}" class="deal-card-image h-full w-full object-contain scale-[1.15] transition-transform duration-400">
-                            ${p.isDeal ? '<span class="product-offer-badge absolute right-2 top-2 z-10">عرض خاص</span>' : ''}
-                            ${discountPercent > 0 ? `<span class="product-discount-badge absolute right-2 top-11 z-10">خصم ${discountPercent.toLocaleString('ar-EG')}٪</span>` : ''}
+                            ${renderProductPromotionBadge(p, 'absolute right-2 top-2 z-10')}
                         </div>
                         <h4 class="mt-2 truncate text-sm font-black text-amazon-navy">${escapeHtml(p.name)}</h4>
                         ${renderProductIdentity(p)}
@@ -2759,8 +2784,6 @@
                             <img src="${escapeHtml(product.img)}" alt="${escapeHtml(product.name)}" loading="lazy" class="catalog-product-image">
                         </button>
                         <span class="catalog-product-category">${escapeHtml(getCatalogCategoryLabel(product.category))}</span>
-                        ${product.isDeal ? '<span class="product-offer-badge absolute right-2 top-2 z-10">عرض خاص</span>' : ''}
-                        ${getProductDiscountPercentage(product) > 0 ? `<span class="product-discount-badge absolute right-2 top-11 z-10">خصم ${getProductDiscountPercentage(product).toLocaleString('ar-EG')}٪</span>` : ''}
                         <div class="catalog-product-wishlist">${renderWishlistButton(product.id, 'h-10 w-10 border border-white bg-white text-emerald-500 shadow-sm')}</div>
                     </div>
                     <div class="catalog-product-body">
@@ -2769,9 +2792,6 @@
                         <p class="catalog-product-specs">${escapeHtml(product.specs)}</p>
                         <div class="catalog-product-price-row">
                             <strong class="catalog-product-price">${getEffectiveProductPrice(product).toLocaleString('ar-EG', { maximumFractionDigits: 2 })} ج.م.</strong>
-                            <span class="catalog-stock-pill ${product.stock > 0 ? 'catalog-stock-available' : 'catalog-stock-empty'}">
-                                <span></span>${product.stock > 0 ? 'متوفر' : 'نفدت الكمية'}
-                            </span>
                         </div>
                         <div class="catalog-product-actions">
                             <button type="button" onclick="addToCart(${product.id})" ${product.stock <= 0 ? 'disabled' : ''} class="catalog-add-to-cart" aria-label="إضافة ${escapeHtml(product.name)} إلى السلة">
@@ -5126,7 +5146,7 @@
             animateProductToTarget(
                 product,
                 sourceElement,
-                document.getElementById('floatingCartTrigger'),
+                document.getElementById('cartHeaderTrigger'),
                 'cart'
             );
         }

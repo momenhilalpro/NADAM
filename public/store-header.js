@@ -61,7 +61,7 @@
                     <button type="button" onclick="navigateTo('trash')" class="saqr-icon-action saqr-trash" aria-label="سلة المهملات">
                         <i class="fa-solid fa-trash-can" aria-hidden="true"></i><span>المهملات</span><b id="trashBadge">0</b>
                     </button>
-                    <button id="floatingCartTrigger" type="button" onclick="toggleCartDrawer()" class="saqr-icon-action saqr-cart" aria-label="فتح سلة التسوق">
+                    <button id="cartHeaderTrigger" type="button" onclick="toggleCartDrawer()" class="saqr-icon-action saqr-cart" aria-label="فتح سلة التسوق">
                         <i class="fa-solid fa-cart-shopping" aria-hidden="true"></i><span>السلة</span><b id="floatingCartBadge">0</b>
                     </button>
                 </div>
@@ -108,14 +108,22 @@
             </div>
             <button type="button" onclick="openProductQuiz()" class="saqr-search-quiz"><i class="fa-solid fa-wand-magic-sparkles" aria-hidden="true"></i><span>اعثر على منتجك</span></button>
         </div>
-        <div id="megaMenuBackdrop" class="fixed inset-0 top-[13rem] z-[39] hidden bg-slate-950/45 backdrop-blur-sm" onclick="closeMegaMenu()"></div>
-        <div id="megaMenuPanel" class="absolute inset-x-0 top-full z-[41] hidden border-t border-slate-200 bg-white text-slate-900 shadow-2xl" dir="rtl">
-            <div class="mx-auto grid max-h-[min(520px,calc(100vh-13rem))] w-full max-w-7xl grid-cols-[220px_minmax(0,1fr)] overflow-hidden">
-                <aside class="border-l border-slate-200 bg-slate-50 p-3">
-                    <button type="button" data-mega-category="electronics" class="mega-main-category" data-main-category="electronics">الإلكترونيات</button>
-                    <button type="button" data-mega-category="phones" class="mega-main-category" data-main-category="phones">الهواتف والتابلت</button>
-                    <button type="button" data-mega-category="laptops" class="mega-main-category" data-main-category="laptops">اللابتوبات والكمبيوتر</button>
-                    <button type="button" data-mega-category="smart" class="mega-main-category" data-main-category="smart">الأجهزة الذكية</button>
+        <div id="megaMenuBackdrop" class="fixed inset-x-0 z-[39] hidden bg-slate-950/45 backdrop-blur-sm" onclick="closeMegaMenu()"></div>
+        <div id="megaMenuPanel" class="absolute inset-x-0 top-full z-[41] hidden border-t border-slate-200 bg-white text-slate-900 shadow-2xl" dir="rtl" role="dialog" aria-modal="true" aria-label="قائمة أقسام المتجر">
+            <header class="mega-menu-header">
+                <div>
+                    <p>أهلاً بك في</p>
+                    <h2>صقر العرب</h2>
+                    <button type="button" onclick="closeMegaMenu(); openAuthModal()" class="mega-menu-sign-in">تسجيل الدخول أو إنشاء حساب</button>
+                </div>
+                <button type="button" onclick="closeMegaMenu()" class="mega-menu-close" aria-label="إغلاق قائمة الأقسام"><i class="fa-solid fa-xmark"></i></button>
+            </header>
+            <div class="mx-auto grid max-h-[calc(100vh-18rem)] w-full max-w-7xl grid-cols-[220px_minmax(0,1fr)] overflow-hidden">
+                <aside class="border-l border-slate-200 bg-slate-50 p-3" aria-label="الفئات الرئيسية">
+                    <button type="button" data-mega-category="electronics" class="mega-main-category" data-main-category="electronics"><i class="fa-solid fa-microchip"></i>الإلكترونيات</button>
+                    <button type="button" data-mega-category="phones" class="mega-main-category" data-main-category="phones"><i class="fa-solid fa-mobile-screen-button"></i>الهواتف والتابلت</button>
+                    <button type="button" data-mega-category="laptops" class="mega-main-category" data-main-category="laptops"><i class="fa-solid fa-laptop"></i>اللابتوبات والكمبيوتر</button>
+                    <button type="button" data-mega-category="smart" class="mega-main-category" data-main-category="smart"><i class="fa-solid fa-house-signal"></i>الأجهزة الذكية</button>
                 </aside>
                 <section id="megaMenuContent" class="min-w-0 overflow-y-auto p-5"></section>
             </div>
