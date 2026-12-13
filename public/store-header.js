@@ -74,9 +74,6 @@
                 </button>
                 <button onclick="navigateTo('home')"><i class="fa-solid fa-house" aria-hidden="true"></i>الرئيسية</button>
                 <button onclick="navigateTo('catalog')"><i class="fa-solid fa-layer-group" aria-hidden="true"></i>الكتالوج <span id="totalProductsCountText"></span></button>
-                <button onclick="navigateTo('albums')"><i class="fa-solid fa-images" aria-hidden="true"></i>الألبومات</button>
-                <button onclick="navigateTo('auctions')"><i class="fa-solid fa-gavel" aria-hidden="true"></i>المزادات</button>
-                <button onclick="navigateTo('vip')"><i class="fa-solid fa-crown" aria-hidden="true"></i>اشتراك VIP</button>
                 <button type="button" data-category="laptops" class="category-nav-item">لابتوبات</button>
                 <button type="button" data-category="phones" class="category-nav-item">الهواتف</button>
                 <button type="button" data-category="monitors" class="category-nav-item">الشاشات</button>

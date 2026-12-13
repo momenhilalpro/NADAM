@@ -412,6 +412,264 @@ html body[data-app-page] #aiChatWindow input {
   }
 }
 
+/* Unified executive header: the same dark glass surface governs every page. */
+html body[data-app-page] #storeHeader {
+  border-bottom: 1px solid rgba(254, 189, 105, 0.18);
+  background:
+    linear-gradient(135deg, rgba(19, 25, 33, 0.96), rgba(35, 47, 62, 0.91)) !important;
+  box-shadow: 0 16px 38px rgba(15, 23, 42, 0.22);
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+
+html body[data-app-page] #storeHeader .saqr-topbar,
+html body[data-app-page] #storeHeader > div:nth-child(2) {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent !important;
+}
+
+html body[data-app-page] #storeHeader .store-brand-lockup {
+  border-color: rgba(254, 189, 105, 0.28);
+  background: rgba(255, 255, 255, 0.055);
+  box-shadow: none;
+}
+
+html body[data-app-page] #storeHeader .store-brand-mark {
+  border: 1px solid rgba(254, 189, 105, 0.42);
+  background: #131921;
+}
+
+html body[data-app-page] #storeHeader .store-brand-copy strong {
+  color: #ffffff;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+}
+
+html body[data-app-page] #storeHeader .store-brand-copy small {
+  color: #febd69;
+  letter-spacing: 0.02em;
+}
+
+html body[data-app-page] #storeHeader .store-header-actions {
+  gap: 0.4rem;
+}
+
+html body[data-app-page] #storeHeader :is(.saqr-header-action, .saqr-icon-action) {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+  box-shadow: none;
+}
+
+html body[data-app-page] #storeHeader :is(.saqr-header-action, .saqr-icon-action):hover,
+html body[data-app-page] #storeHeader :is(.saqr-header-action, .saqr-icon-action):focus-visible {
+  border-color: rgba(254, 189, 105, 0.58);
+  background: rgba(254, 189, 105, 0.13);
+  color: #febd69;
+}
+
+html body[data-app-page] #storeHeader .saqr-header-action small,
+html body[data-app-page] #storeHeader .saqr-account-copy small {
+  color: #cbd5e1;
+}
+
+html body[data-app-page] #storeHeader .saqr-header-action select {
+  color: #ffffff;
+}
+
+html body[data-app-page] #storeHeader .saqr-header-action select option {
+  background: #232f3e;
+  color: #ffffff;
+}
+
+html body[data-app-page] #storeHeader .saqr-account-menu summary {
+  border-color: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.07);
+  color: #ffffff;
+}
+
+html body[data-app-page] #storeHeader .customer-avatar-header {
+  background: rgba(254, 189, 105, 0.16);
+  color: #febd69;
+}
+
+html body[data-app-page] #storeHeader .saqr-account-popover {
+  border-color: #3b4a5b;
+  background: #192431;
+  box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+}
+
+html body[data-app-page] #storeHeader .saqr-account-popover :is(button, a) {
+  color: #ffffff;
+}
+
+html body[data-app-page] #storeHeader .saqr-account-popover :is(button, a):hover {
+  background: #273646;
+  color: #febd69;
+}
+
+html body[data-app-page] #storeHeader .store-category-nav {
+  border-top-color: rgba(255, 255, 255, 0.08);
+  background: rgba(19, 25, 33, 0.91) !important;
+  backdrop-filter: blur(14px) saturate(150%);
+  -webkit-backdrop-filter: blur(14px) saturate(150%);
+}
+
+html body[data-app-page] #storeHeader .store-search-row {
+  border-bottom-color: rgba(255, 255, 255, 0.09);
+  background: rgba(35, 47, 62, 0.86) !important;
+}
+
+html body[data-app-page] #storeHeader .saqr-search-shell {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.96);
+}
+
+html body[data-app-page] #storeHeader .saqr-search-quiz {
+  border-color: #febd69;
+  background: #febd69;
+  color: #131921;
+}
+
+@media (max-width: 1023px) {
+  html body[data-app-page] #storeHeader .store-header-actions {
+    gap: 0.3rem;
+  }
+
+  html body[data-app-page] #storeHeader .store-header-menu {
+    border-color: rgba(255, 255, 255, 0.16);
+    background: rgba(255, 255, 255, 0.07);
+    color: #ffffff;
+  }
+}
+
+/* Admin dashboard: crisp light surfaces, strong ink, and restrained semantic accents. */
+html body[data-app-page="admin"] #page-admin {
+  --admin-ink: #102a43;
+  --admin-muted: #486581;
+  --admin-border: #d8e2ec;
+  --admin-blue: #1668e8;
+  --admin-blue-soft: #eaf2ff;
+  --admin-teal: #0f766e;
+  --admin-teal-soft: #e6f7f5;
+  --admin-gold: #9a6700;
+  --admin-gold-soft: #fff7df;
+  color: var(--admin-ink);
+}
+
+html body[data-app-page="admin"] #page-admin > header {
+  border: 1px solid #25384d !important;
+  background: linear-gradient(135deg, #131921, #23303f) !important;
+  color: #ffffff !important;
+  box-shadow: 0 18px 42px rgba(15, 23, 42, 0.16) !important;
+}
+
+html body[data-app-page="admin"] #page-admin > header :is(h1, p, span, strong) {
+  color: #ffffff !important;
+}
+
+html body[data-app-page="admin"] #page-admin > header p {
+  color: #dbe5ef !important;
+}
+
+html body[data-app-page="admin"] #page-admin > header .admin-dashboard-shortcuts > :is(a, button) {
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  background: rgba(255, 255, 255, 0.07) !important;
+  color: #ffffff !important;
+}
+
+html body[data-app-page="admin"] #page-admin > header .admin-dashboard-shortcuts > :is(a, button):hover {
+  border-color: #febd69 !important;
+  background: rgba(254, 189, 105, 0.14) !important;
+  color: #febd69 !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(
+  section,
+  article,
+  form,
+  #adminCatalogSection,
+  #adminAdsSection,
+  #adminAlbumsSection,
+  #adminReferralsSection,
+  #adminSubscriptionsSection,
+  #adminNewsletterSection,
+  #adminAuctionsSection
+) {
+  border-color: var(--admin-border) !important;
+  background: #ffffff !important;
+  color: var(--admin-ink) !important;
+  box-shadow: 0 10px 28px rgba(15, 42, 67, 0.07) !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(h1, h2, h3, h4, strong, label, th) {
+  color: var(--admin-ink) !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(p, small, td, span[class*="text-"]) {
+  color: var(--admin-muted) !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(input, select, textarea) {
+  border: 1px solid var(--admin-border) !important;
+  background: #ffffff !important;
+  color: var(--admin-ink) !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(input, select, textarea)::placeholder {
+  color: #829ab1 !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(input, select, textarea):focus {
+  border-color: var(--admin-blue) !important;
+  box-shadow: 0 0 0 3px rgba(22, 104, 232, 0.14) !important;
+  outline: none;
+}
+
+html body[data-app-page="admin"] #page-admin table {
+  border: 1px solid var(--admin-border);
+  background: #ffffff;
+}
+
+html body[data-app-page="admin"] #page-admin table thead,
+html body[data-app-page="admin"] #page-admin table th {
+  background: #f4f7fa !important;
+  color: var(--admin-ink) !important;
+}
+
+html body[data-app-page="admin"] #page-admin table tbody tr {
+  border-color: var(--admin-border);
+}
+
+html body[data-app-page="admin"] #page-admin table tbody tr:hover {
+  background: #f8fafc;
+}
+
+html body[data-app-page="admin"] #page-admin table td {
+  border-color: var(--admin-border);
+  color: var(--admin-muted) !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(button, a)[class*="bg-emerald-"] {
+  background: var(--admin-teal) !important;
+  color: #ffffff !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(button, a)[class*="bg-blue-"],
+html body[data-app-page="admin"] #page-admin :is(button, a)[class*="bg-sky-"] {
+  background: var(--admin-blue) !important;
+  color: #ffffff !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(button, a)[class*="bg-amber-"] {
+  background: var(--admin-gold-soft) !important;
+  color: var(--admin-gold) !important;
+}
+
+html body[data-app-page="admin"] #page-admin :is(button, a)[class*="bg-rose-"] {
+  background: #fff1f0 !important;
+  color: #b42318 !important;
+}
+
 body {
   background-color: var(--store-paper);
   background-image:
