@@ -48,7 +48,7 @@
         body[data-app-page="store"] main > .page-tab:not(#page-home):not(#page-home-content):not(#page-catalog),
         body[data-app-page="account"] main > .page-tab:not(#page-crm):not(#page-wishlist):not(#page-trash),
         body[data-app-page="admin"] main > .page-tab:not(#page-admin),
-        body[data-app-page="features"] main > .page-tab:not(#page-vip):not(#page-auctions):not(#page-partners):not(#page-recommendations) {
+        body[data-app-page="features"] main > .page-tab:not(#page-vip):not(#page-auctions):not(#page-partners):not(#page-recommendations):not(#page-albums) {
             display: none !important;
         }
         body.admin-mode #storeAiAssistant,
@@ -2211,6 +2211,30 @@
                         </table>
                     </div>
                 </section>
+            </section>
+
+            <section id="adminAlbumsSection" class="album-admin-section" aria-labelledby="adminAlbumsTitle">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <span class="album-page-kicker">محتوى بصري مختار</span>
+                        <h2 id="adminAlbumsTitle" class="mt-2 text-xl font-black">إدارة الألبومات</h2>
+                        <p class="mt-1 text-xs text-slate-600">صيغة كل عنصر: العنوان|رابط الصورة|معرّف المنتج|الفئة|الوصف. ضع عنصرًا في كل سطر.</p>
+                    </div>
+                    <button type="button" onclick="loadAdminAlbums()" class="min-h-11 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800">تحديث الألبومات</button>
+                </div>
+                <form id="adminAlbumForm" class="album-admin-form mt-4">
+                    <input name="albumId" type="hidden">
+                    <label>عنوان الألبوم<input name="title" required maxlength="140"></label>
+                    <label>وصف الألبوم<textarea name="description" rows="2" maxlength="500"></textarea></label>
+                    <label>عناصر الألبوم<textarea name="items" required rows="7" placeholder="سماعات مميزة|https://...|5|audio|وصف مختصر"></textarea></label>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <label>الأولوية<input name="priority" type="number" min="0" max="1000" value="0"></label>
+                        <label class="flex items-center gap-2"><input name="active" type="checkbox" checked> نشر الألبوم</label>
+                    </div>
+                    <button id="adminAlbumSubmitButton" type="submit" class="min-h-11 rounded-xl bg-blue-700 px-4 text-sm font-black text-white">إنشاء الألبوم</button>
+                    <p id="adminAlbumsStatus" class="text-xs" role="status" aria-live="polite">الألبومات تُزامن مباشرة من Firestore.</p>
+                </form>
+                <div id="adminAlbumsRows" class="mt-4 grid gap-3"></div>
             </section>
 
             <section id="adminAdsSection" aria-labelledby="adminAdsTitle" class="space-y-5 rounded-3xl border border-emerald-500/30 bg-[#0F172A] p-5 text-white shadow-xl shadow-black/20 sm:p-7">
@@ -5153,6 +5177,7 @@
                 wishlist: './account.html?view=wishlist',
                 trash: './account.html?view=trash',
                 vip: './features.html?view=vip',
+                albums: './features.html?view=albums',
                 auctions: './features.html?view=auctions',
                 partners: './features.html?view=partners',
                 recommendations: './features.html?view=recommendations'
@@ -5175,6 +5200,7 @@
             if (pageId === 'admin') {
                 renderAdminDashboard();
                 window.loadAdminAds?.();
+                window.loadAdminAlbums?.();
                 window.loadAdminReferrals?.();
                 loadAdminSubscriptions();
             }
@@ -10200,6 +10226,7 @@ function escapeHtml(text) {
         const adsCollection = collection(firestore, 'ads');
         const auctionsCollection = collection(firestore, 'auctions');
         const subscriptionsCollection = collection(firestore, 'subscriptions');
+        const albumsCollection = collection(firestore, 'albums');
         const productCounterRef = doc(firestore, 'meta', 'productCatalog');
         let authMode = 'login';
         let phoneConfirmation = null;
@@ -12010,6 +12037,18 @@ function escapeHtml(text) {
             expiresAt: firebaseDateToIso(snapshot.data().expiresAt)
         });
 
+        const normalizeLiveAlbum = snapshot => ({
+            id: snapshot.id,
+            ...snapshot.data(),
+            title: String(snapshot.data().title || ''),
+            description: String(snapshot.data().description || ''),
+            active: snapshot.data().active !== false,
+            priority: Number(snapshot.data().priority || 0),
+            items: Array.isArray(snapshot.data().items) ? snapshot.data().items : [],
+            createdAt: firebaseDateToIso(snapshot.data().createdAt),
+            updatedAt: firebaseDateToIso(snapshot.data().updatedAt)
+        });
+
         function requireLiveUser() {
             if (!firebaseAuth.currentUser) throw new Error('سجّل الدخول قبل تنفيذ هذه العملية.');
             return firebaseAuth.currentUser;
@@ -12175,6 +12214,34 @@ function escapeHtml(text) {
             await updateDoc(doc(subscriptionsCollection, String(subscriptionId || '').trim()), payload);
         }
 
+        async function createLiveAlbum(album) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الألبومات.');
+            const ref = doc(albumsCollection);
+            await setDoc(ref, {
+                title: String(album.title || '').trim(),
+                description: String(album.description || '').trim(),
+                items: Array.isArray(album.items) ? album.items : [],
+                active: album.active !== false,
+                priority: Number(album.priority || 0),
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+            return ref.id;
+        }
+
+        async function updateLiveAlbum(albumId, updates) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الألبومات.');
+            await updateDoc(doc(albumsCollection, String(albumId || '').trim()), {
+                ...updates,
+                updatedAt: serverTimestamp()
+            });
+        }
+
+        async function deleteLiveAlbum(albumId) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الألبومات.');
+            await deleteDoc(doc(albumsCollection, String(albumId || '').trim()));
+        }
+
         window.storeFirebase = Object.freeze({
             db: firestore,
             auth: firebaseAuth,
@@ -12205,6 +12272,13 @@ function escapeHtml(text) {
                 snapshot => callback(snapshot.docs.map(normalizeLiveSubscription)),
                 onError
             ),
+            subscribeToAlbums: (callback, onError, includeInactive = false) => onSnapshot(
+                query(albumsCollection, ...(includeInactive
+                    ? [orderBy('priority', 'desc')]
+                    : [where('active', '==', true)])),
+                snapshot => callback(snapshot.docs.map(normalizeLiveAlbum).sort((first, second) => second.priority - first.priority)),
+                onError
+            ),
             createAd: createLiveAd,
             updateAd: updateLiveAd,
             trackAd: trackLiveAd,
@@ -12219,7 +12293,10 @@ function escapeHtml(text) {
                 const snapshot = await getDoc(doc(subscriptionsCollection, user.uid));
                 return snapshot.exists() ? normalizeLiveSubscription(snapshot) : null;
             },
-            updateSubscription: updateLiveSubscription
+            updateSubscription: updateLiveSubscription,
+            createAlbum: createLiveAlbum,
+            updateAlbum: updateLiveAlbum,
+            deleteAlbum: deleteLiveAlbum
         });
 
         window.navigateTo = navigateTo;
@@ -12407,6 +12484,8 @@ function escapeHtml(text) {
     });
 </script>
     <script src="/deep-links.js"></script>
+    <script src="/store-header.js" defer></script>
+    <script src="/albums.js" defer></script>
     <script src="/ads.js" defer></script>
     <script src="/referrals.js" defer></script>
     <script src="/category-ticker.js" defer></script>

@@ -48,7 +48,7 @@
         body[data-app-page="store"] main > .page-tab:not(#page-home):not(#page-home-content):not(#page-catalog),
         body[data-app-page="account"] main > .page-tab:not(#page-crm):not(#page-wishlist):not(#page-trash),
         body[data-app-page="admin"] main > .page-tab:not(#page-admin),
-        body[data-app-page="features"] main > .page-tab:not(#page-vip):not(#page-auctions):not(#page-partners):not(#page-recommendations) {
+        body[data-app-page="features"] main > .page-tab:not(#page-vip):not(#page-auctions):not(#page-partners):not(#page-recommendations):not(#page-albums) {
             display: none !important;
         }
         body.admin-mode #storeAiAssistant,
@@ -2270,6 +2270,8 @@
         updateConnectionStatus();
     });
 </script>
+    <script src="/store-header.js" defer></script>
+    <script src="/albums.js" defer></script>
     <script src="/ads.js" defer></script>
     <script src="/referrals.js" defer></script>
     <script src="/category-ticker.js" defer></script>

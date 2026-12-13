@@ -1258,7 +1258,7 @@
                 : appPage === 'admin'
                     ? 'admin'
                     : appPage === 'features'
-                        ? (['vip', 'auctions', 'partners', 'recommendations'].includes(requestedPage)
+                        ? (['vip', 'albums', 'auctions', 'partners', 'recommendations'].includes(requestedPage)
                             ? requestedPage
                             : requestedAd ? 'partners' : 'auctions')
                         : (requestedPage === 'catalog' ? 'catalog' : 'home');
@@ -1774,6 +1774,7 @@
                 trash: 'account',
                 admin: 'admin',
                 vip: 'features',
+                albums: 'features',
                 auctions: 'features',
                 partners: 'features',
                 recommendations: 'features'
@@ -1805,6 +1806,7 @@
             if (pageId === 'admin') {
                 renderAdminDashboard();
                 window.loadAdminAds?.();
+                window.loadAdminAlbums?.();
                 window.loadAdminReferrals?.();
                 loadAdminSubscriptions();
             }

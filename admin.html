@@ -48,7 +48,7 @@
         body[data-app-page="store"] main > .page-tab:not(#page-home):not(#page-home-content):not(#page-catalog),
         body[data-app-page="account"] main > .page-tab:not(#page-crm):not(#page-wishlist),
         body[data-app-page="admin"] main > .page-tab:not(#page-admin),
-        body[data-app-page="features"] main > .page-tab:not(#page-vip):not(#page-auctions):not(#page-partners):not(#page-recommendations) {
+        body[data-app-page="features"] main > .page-tab:not(#page-vip):not(#page-auctions):not(#page-partners):not(#page-recommendations):not(#page-albums) {
             display: none !important;
         }
         body.admin-mode #storeAiAssistant,
@@ -1443,6 +1443,30 @@
                 </section>
             </section>
 
+            <section id="adminAlbumsSection" class="album-admin-section" aria-labelledby="adminAlbumsTitle">
+                <div class="flex flex-wrap items-end justify-between gap-3">
+                    <div>
+                        <span class="album-page-kicker">محتوى بصري مختار</span>
+                        <h2 id="adminAlbumsTitle" class="mt-2 text-xl font-black">إدارة الألبومات</h2>
+                        <p class="mt-1 text-xs text-slate-600">صيغة كل عنصر: العنوان|رابط الصورة|معرّف المنتج|الفئة|الوصف. ضع عنصرًا في كل سطر.</p>
+                    </div>
+                    <button type="button" onclick="loadAdminAlbums()" class="min-h-11 rounded-xl border border-slate-300 bg-white px-4 text-sm font-bold text-slate-800">تحديث الألبومات</button>
+                </div>
+                <form id="adminAlbumForm" class="album-admin-form mt-4">
+                    <input name="albumId" type="hidden">
+                    <label>عنوان الألبوم<input name="title" required maxlength="140"></label>
+                    <label>وصف الألبوم<textarea name="description" rows="2" maxlength="500"></textarea></label>
+                    <label>عناصر الألبوم<textarea name="items" required rows="7" placeholder="سماعات مميزة|https://...|5|audio|وصف مختصر"></textarea></label>
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <label>الأولوية<input name="priority" type="number" min="0" max="1000" value="0"></label>
+                        <label class="flex items-center gap-2"><input name="active" type="checkbox" checked> نشر الألبوم</label>
+                    </div>
+                    <button id="adminAlbumSubmitButton" type="submit" class="min-h-11 rounded-xl bg-blue-700 px-4 text-sm font-black text-white">إنشاء الألبوم</button>
+                    <p id="adminAlbumsStatus" class="text-xs" role="status" aria-live="polite">الألبومات تُزامن مباشرة من Firestore.</p>
+                </form>
+                <div id="adminAlbumsRows" class="mt-4 grid gap-3"></div>
+            </section>
+
             <section id="adminAdsSection" aria-labelledby="adminAdsTitle" class="space-y-5 rounded-3xl border border-emerald-500/30 bg-[#0F172A] p-5 text-white shadow-xl shadow-black/20 sm:p-7">
                 <div class="flex flex-col gap-4 border-b border-gray-800 pb-5 sm:flex-row sm:items-end sm:justify-between">
                     <div>
@@ -2706,6 +2730,8 @@
         updateConnectionStatus();
     });
 </script>
+    <script src="/store-header.js" defer></script>
+    <script src="/albums.js" defer></script>
     <script src="/ads.js" defer></script>
     <script src="/referrals.js" defer></script>
     <script src="/category-ticker.js" defer></script>

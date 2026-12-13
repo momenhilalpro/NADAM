@@ -48,7 +48,7 @@
         body[data-app-page="store"] main > .page-tab:not(#page-home):not(#page-home-content):not(#page-catalog),
         body[data-app-page="account"] main > .page-tab:not(#page-crm):not(#page-wishlist),
         body[data-app-page="admin"] main > .page-tab:not(#page-admin),
-        body[data-app-page="features"] main > .page-tab:not(#page-vip):not(#page-auctions):not(#page-partners):not(#page-recommendations) {
+        body[data-app-page="features"] main > .page-tab:not(#page-vip):not(#page-auctions):not(#page-partners):not(#page-recommendations):not(#page-albums) {
             display: none !important;
         }
         body.admin-mode #storeAiAssistant,
@@ -1037,6 +1037,19 @@
                     <button id="vipCheckButton" type="submit" class="vip-outline-button rounded-lg px-5 py-2.5 font-bold">تحقق من الاشتراك</button>
                     <p id="vipCheckStatus" class="min-h-5 w-full text-xs sm:basis-full" role="status" aria-live="polite"></p>
                 </form>
+            </section>
+
+            <section id="page-albums" class="page-tab album-page" aria-labelledby="albumTitle">
+                <div class="album-page-header">
+                    <div>
+                        <span class="album-page-kicker">مختارات صقر العرب</span>
+                        <h1 id="albumTitle" class="mt-2 text-3xl font-black">الألبومات</h1>
+                        <p id="albumDescription" class="mt-2 max-w-2xl text-sm leading-7 text-slate-600">تصفح مجموعات المنتجات والصور المختارة، وانتقل مباشرة إلى المنتج أو الفئة المرتبط.</p>
+                    </div>
+                    <p id="albumStatus" class="text-xs font-bold text-slate-600" role="status" aria-live="polite">جارٍ تحميل الألبومات...</p>
+                </div>
+                <div id="albumSelector" class="album-selector mt-5" aria-label="اختيار الألبوم"></div>
+                <div id="albumContent" class="album-grid mt-5"></div>
             </section>
 
         </section>
@@ -2048,6 +2061,22 @@
     <!-- نافذة تسجيل الدخول وإنشاء الحساب المخصصة. -->
 
 
+    <div id="albumPreviewModal" class="fixed inset-0 z-[120] hidden items-center justify-center overflow-y-auto bg-slate-950/75 p-4" role="dialog" aria-modal="true" aria-labelledby="albumPreviewTitle">
+        <section class="album-preview-dialog">
+            <div class="flex items-start justify-between gap-4 p-5">
+                <div>
+                    <h2 id="albumPreviewTitle" class="text-xl font-black text-slate-900"></h2>
+                    <p id="albumPreviewDescription" class="mt-2 text-sm leading-6 text-slate-600"></p>
+                </div>
+                <button type="button" data-close-album-preview class="min-h-10 min-w-10 rounded-full border border-slate-200 text-xl" aria-label="إغلاق">×</button>
+            </div>
+            <img id="albumPreviewImage" alt="" class="block">
+            <div class="p-5">
+                <a id="albumPreviewLink" href="#" class="inline-flex min-h-11 items-center gap-2 rounded-xl bg-blue-700 px-4 text-sm font-black text-white">فتح العنصر المرتبط</a>
+            </div>
+        </section>
+    </div>
+
     <!-- ================= بيانات الكتالوج الافتراضي ================= -->
     <script src="/app.js"></script>
     <script src="/deep-links.js"></script>
@@ -2118,6 +2147,8 @@
         updateConnectionStatus();
     });
 </script>
+    <script src="/store-header.js" defer></script>
+    <script src="/albums.js" defer></script>
     <script src="/ads.js" defer></script>
     <script src="/referrals.js" defer></script>
     <script src="/category-ticker.js" defer></script>

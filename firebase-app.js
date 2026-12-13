@@ -64,6 +64,7 @@ import { firebaseConfig } from './firebase-config.js';
         const adsCollection = collection(firestore, 'ads');
         const auctionsCollection = collection(firestore, 'auctions');
         const subscriptionsCollection = collection(firestore, 'subscriptions');
+        const albumsCollection = collection(firestore, 'albums');
         const productCounterRef = doc(firestore, 'meta', 'productCatalog');
         let authMode = 'login';
         let phoneConfirmation = null;
@@ -168,6 +169,21 @@ import { firebaseConfig } from './firebase-config.js';
             };
         }
 
+        function normalizeAlbum(documentSnapshot) {
+            const data = documentSnapshot.data();
+            return {
+                id: documentSnapshot.id,
+                ...data,
+                title: String(data.title || ''),
+                description: String(data.description || ''),
+                active: data.active !== false,
+                priority: Number(data.priority || 0),
+                items: Array.isArray(data.items) ? data.items : [],
+                createdAt: toIsoDate(data.createdAt),
+                updatedAt: toIsoDate(data.updatedAt)
+            };
+        }
+
         function subscribeToAds(callback, onError, includeInactive = false) {
             const constraints = [where('active', '==', true), orderBy('priority', 'desc')];
             if (includeInactive) constraints.splice(0, 1);
@@ -206,6 +222,43 @@ import { firebaseConfig } from './firebase-config.js';
             return onSnapshot(query(subscriptionsCollection, orderBy('createdAt', 'desc')), snapshot => {
                 callback(snapshot.docs.map(normalizeSubscription));
             }, onError);
+        }
+
+        function subscribeToAlbums(callback, onError, includeInactive = false) {
+            const constraints = includeInactive
+                ? [orderBy('priority', 'desc')]
+                : [where('active', '==', true)];
+            return onSnapshot(query(albumsCollection, ...constraints), snapshot => {
+                callback(snapshot.docs.map(normalizeAlbum).sort((first, second) => second.priority - first.priority));
+            }, onError);
+        }
+
+        async function createAlbum(album) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الألبومات.');
+            const ref = doc(albumsCollection);
+            await setDoc(ref, {
+                title: String(album.title || '').trim(),
+                description: String(album.description || '').trim(),
+                items: Array.isArray(album.items) ? album.items : [],
+                active: album.active !== false,
+                priority: Number(album.priority || 0),
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+            return ref.id;
+        }
+
+        async function updateAlbum(albumId, updates) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الألبومات.');
+            await updateDoc(doc(albumsCollection, String(albumId || '').trim()), {
+                ...updates,
+                updatedAt: serverTimestamp()
+            });
+        }
+
+        async function deleteAlbum(albumId) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الألبومات.');
+            await deleteDoc(doc(albumsCollection, String(albumId || '').trim()));
         }
 
         async function createAd(ad) {
@@ -2268,6 +2321,7 @@ import { firebaseConfig } from './firebase-config.js';
             subscribeToAuctions,
             subscribeToAuctionBids,
             subscribeToSubscriptions,
+            subscribeToAlbums,
             createAd,
             updateAd,
             deleteAd,
@@ -2279,9 +2333,13 @@ import { firebaseConfig } from './firebase-config.js';
             upsertUserSubscription,
             getUserSubscription,
             updateSubscription,
+            createAlbum,
+            updateAlbum,
+            deleteAlbum,
             normalizeAd,
             normalizeAuction,
-            normalizeSubscription
+            normalizeSubscription,
+            normalizeAlbum
         });
         // تفعيل استمرارية الجلسة ومزامنة كل انتقالات حالة Firebase بعد تحميل المتجر.
         try {
