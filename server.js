@@ -667,9 +667,35 @@ app.post('/api/subscriptions', async (request, response) => {
         return response.status(400).json({ error: 'راجع الاسم ورقم الهاتف والباقة وطريقة الدفع، وأرفق صورة إيصال صالحة.' });
     }
 
-    const id = randomUUID();
+    const requestedFirebaseUid = typeof body.firebaseUid === 'string'
+        ? body.firebaseUid.trim()
+        : '';
+    let id = randomUUID();
+    let authenticatedUid = '';
+    let authenticatedEmail = '';
+    if (requestedFirebaseUid) {
+        const authorization = request.headers.authorization || '';
+        const token = authorization.startsWith('Bearer ') ? authorization.slice(7).trim() : '';
+        if (!token || requestedFirebaseUid.length > 128 || requestedFirebaseUid.includes('/')) {
+            return response.status(401).json({ error: 'يجب تسجيل الدخول بمستخدم صالح لمزامنة الاشتراك.' });
+        }
+        try {
+            const decoded = await admin.auth().verifyIdToken(token);
+            if (decoded.uid !== requestedFirebaseUid) {
+                return response.status(403).json({ error: 'لا يمكنك مزامنة اشتراك لحساب آخر.' });
+            }
+            authenticatedUid = decoded.uid;
+            authenticatedEmail = decoded.email || '';
+            id = requestedFirebaseUid;
+        } catch (error) {
+            console.error('Firebase subscription sync authorization failed:', error);
+            return response.status(401).json({ error: 'انتهت صلاحية جلسة الدخول. سجّل الدخول مجدداً.' });
+        }
+    }
     const subscription = {
         id,
+        ...(authenticatedUid ? { userId: authenticatedUid } : {}),
+        email: authenticatedEmail,
         customerName,
         phone,
         planId: body.planId,
@@ -686,7 +712,21 @@ app.post('/api/subscriptions', async (request, response) => {
     };
 
     try {
-        await subscriptionsCollection.doc(id).create(subscription);
+        if (authenticatedUid) {
+            const subscriptionRef = subscriptionsCollection.doc(id);
+            const existing = await subscriptionRef.get();
+            const existingData = existing.exists ? existing.data() : {};
+            await subscriptionRef.set({
+                ...subscription,
+                status: existingData.status || 'pending',
+                createdAt: existingData.createdAt || subscription.createdAt,
+                activatedAt: existingData.activatedAt || null,
+                expiresAt: existingData.expiresAt || null,
+                updatedAt: admin.firestore.Timestamp.now()
+            }, { merge: true });
+        } else {
+            await subscriptionsCollection.doc(id).create(subscription);
+        }
         response.set('Cache-Control', 'no-store');
         return response.status(201).json({
             id,

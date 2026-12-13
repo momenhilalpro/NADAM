@@ -7,11 +7,50 @@
         bidSubmitting: false,
         claimSubmitting: false,
         claimReceiptDataUrl: '',
-        adminImageDataUrl: ''
+        adminImageDataUrl: '',
+        publicUnsubscribe: null,
+        adminUnsubscribe: null,
+        bidUnsubscribes: new Map()
     };
 
     const MAX_COMPRESSED_IMAGE_BYTES = 300 * 1024;
     const PUBLIC_REFRESH_MS = 30_000;
+
+    async function waitForStoreFirebase() {
+        if (window.storeFirebase) return window.storeFirebase;
+        await Promise.race([
+            window.storeAuthReadyPromise || Promise.reject(new Error('Firebase غير متاح.')),
+            new Promise((_, reject) => window.setTimeout(() => reject(new Error('انتهت مهلة تهيئة Firebase.')), 12000))
+        ]);
+        if (!window.storeFirebase) throw new Error('خدمات Firebase غير متاحة حالياً.');
+        return window.storeFirebase;
+    }
+
+    function syncAuctionBidListeners(firebase, auctions) {
+        const activeIds = new Set(auctions.map(auction => auction.id));
+        state.bidUnsubscribes.forEach((unsubscribe, auctionId) => {
+            if (!activeIds.has(auctionId)) {
+                unsubscribe();
+                state.bidUnsubscribes.delete(auctionId);
+            }
+        });
+        auctions.forEach(auction => {
+            if (state.bidUnsubscribes.has(auction.id)) return;
+            state.bidUnsubscribes.set(auction.id, firebase.subscribeToAuctionBids(
+                auction.id,
+                bids => {
+                    const current = state.auctions.find(item => item.id === auction.id);
+                    if (!current) return;
+                    current.bidsHistory = bids;
+                    renderPublicAuctions();
+                },
+                error => {
+                    console.warn(`Auction bid history listener unavailable for ${auction.id}:`, error?.code || error?.message);
+                    state.bidUnsubscribes.delete(auction.id);
+                }
+            ));
+        });
+    }
 
     function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -191,7 +230,7 @@
     function renderHomeAuctionCard(auction) {
         const imageUrl = isSafeImageUrl(auction.imageUrl) ? auction.imageUrl : '';
         return `
-            <article class="home-auction-card">
+            <article class="home-auction-card" data-auction-id="${escapeHtml(auction.id)}">
                 <div class="home-auction-media">
                     ${imageUrl
                         ? `<img src="${escapeHtml(imageUrl)}" alt="${escapeHtml(auction.title)}" loading="lazy">`
@@ -205,7 +244,7 @@
                         <span>السعر الحالي</span>
                         <strong>${escapeHtml(formatMoney(auction.currentBidEgp))}</strong>
                     </div>
-                    <button type="button" onclick="navigateTo('auctions')">زايد الآن <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
+                    <button type="button" onclick="window.location.href='./features.html?view=auctions&amp;auction=${encodeURIComponent(auction.id)}'">زايد الآن <i class="fa-solid fa-arrow-left" aria-hidden="true"></i></button>
                 </div>
             </article>
         `;
@@ -308,6 +347,31 @@
         state.publicLoading = true;
         setStatus('publicAuctionsStatus', 'جار تحميل المزادات...');
         try {
+            const firebase = await waitForStoreFirebase();
+            if (state.publicUnsubscribe) {
+                setStatus('publicAuctionsStatus', 'المزادات متزامنة مباشرة من Firestore.');
+                return;
+            }
+            state.publicUnsubscribe = firebase.subscribeToAuctions(auctions => {
+                state.auctions = auctions;
+                syncAuctionBidListeners(firebase, auctions);
+                renderPublicAuctions();
+            }, error => {
+                console.warn('Firestore auctions listener unavailable; using API fallback:', error?.code || error?.message);
+                state.publicUnsubscribe = null;
+                loadPublicAuctionsFromApi();
+            });
+            return;
+        } catch (error) {
+            console.warn('Firebase auctions unavailable; using API fallback:', error?.message);
+            await loadPublicAuctionsFromApi();
+        } finally {
+            state.publicLoading = false;
+        }
+    }
+
+    async function loadPublicAuctionsFromApi() {
+        try {
             const response = await fetch('/api/auctions', {
                 headers: { Accept: 'application/json' },
                 cache: 'no-store'
@@ -319,8 +383,6 @@
             console.error('Public auctions could not be loaded:', error);
             setStatus('publicAuctionsStatus', error.message || 'تعذر تحميل المزادات حالياً.', 'error');
             renderHomeAuctions(error.message || 'تعذر تحميل المزادات حالياً.');
-        } finally {
-            state.publicLoading = false;
         }
     }
 
@@ -445,6 +507,18 @@
         button.setAttribute('aria-busy', 'true');
         setStatus('auctionBidStatus', 'جار تسجيل المزايدة...');
         try {
+            const firebase = await waitForStoreFirebase();
+            if (firebase.auth?.currentUser) {
+                await firebase.placeAuctionBid(
+                    auctionId,
+                    bidAmount,
+                    document.getElementById('auctionBidderName').value.trim()
+                );
+                setStatus('auctionBidStatus', 'تم تسجيل مزايدتك بنجاح.', 'success');
+                closeAuctionModal('auctionBidModal');
+                form.reset();
+                return;
+            }
             const response = await fetch(`/api/auctions/${encodeURIComponent(auctionId)}/bid`, {
                 method: 'POST',
                 headers: {
@@ -620,6 +694,33 @@
         state.adminLoading = true;
         setStatus('adminAuctionsStatus', 'جار تحميل بيانات المزادات...');
         try {
+            const firebase = await waitForStoreFirebase();
+            if (state.adminUnsubscribe) {
+                setStatus('adminAuctionsStatus', 'المزادات متزامنة مباشرة من Firestore.', 'success');
+                return;
+            }
+            state.adminUnsubscribe = firebase.subscribeToAuctions(auctions => {
+                const rows = document.getElementById('adminAuctionsRows');
+                rows.innerHTML = auctions.length
+                    ? auctions.map(renderAdminAuction).join('')
+                    : '<p class="auction-admin-card p-5 text-sm">لا توجد مزادات مسجلة بعد.</p>';
+                setStatus('adminAuctionsStatus', `تم تحميل ${auctions.length.toLocaleString('ar-EG')} مزادات.`, 'success');
+            }, error => {
+                console.warn('Firestore admin auctions listener unavailable; using API fallback:', error?.code || error?.message);
+                state.adminUnsubscribe = null;
+                loadAdminAuctionsFromApi();
+            });
+            return;
+        } catch (error) {
+            console.warn('Firebase admin auctions unavailable; using API fallback:', error?.message);
+            await loadAdminAuctionsFromApi();
+        } finally {
+            state.adminLoading = false;
+        }
+    }
+
+    async function loadAdminAuctionsFromApi() {
+        try {
             const payload = await adminRequest('/api/admin/auctions');
             const auctions = Array.isArray(payload.auctions) ? payload.auctions : [];
             const rows = document.getElementById('adminAuctionsRows');
@@ -630,8 +731,6 @@
         } catch (error) {
             console.error('Admin auctions could not be loaded:', error);
             setStatus('adminAuctionsStatus', error.message || 'تعذر تحميل المزادات.', 'error');
-        } finally {
-            state.adminLoading = false;
         }
     }
 
@@ -660,6 +759,7 @@
             const endsAtInput = String(formData.get('endsAt') || '').trim();
             const endsAt = endsAtInput ? new Date(endsAtInput).toISOString() : '';
             const payload = {
+                productId: String(formData.get('productId') || '').trim(),
                 title: String(formData.get('title') || '').trim(),
                 description: String(formData.get('description') || '').trim(),
                 condition: String(formData.get('condition') || '').trim(),
@@ -668,6 +768,23 @@
                 minIncrementEgp: Number(formData.get('minIncrementEgp')),
                 ...(endsAt ? { endsAt } : { durationHours: Number(formData.get('durationHours')) })
             };
+            const firebase = await waitForStoreFirebase();
+            if (firebase.isAdmin()) {
+                await firebase.createAuction({
+                    productId: payload.productId,
+                    title: payload.title,
+                    description: payload.description,
+                    condition: payload.condition,
+                    imageUrl: payload.imageUrl,
+                    startingPrice: payload.startingPriceEgp,
+                    minIncrement: payload.minIncrementEgp,
+                    endsAt: payload.endsAt || new Date(Date.now() + payload.durationHours * 3600000).toISOString()
+                });
+                form.reset();
+                state.adminImageDataUrl = '';
+                setStatus('adminAuctionFormStatus', 'تم إنشاء المزاد بنجاح.', 'success');
+                return;
+            }
             await adminRequest('/api/admin/auctions', {
                 method: 'POST',
                 body: JSON.stringify(payload)
@@ -694,6 +811,21 @@
 
         button.disabled = true;
         try {
+            const firebase = await waitForStoreFirebase();
+            if (firebase.isAdmin()) {
+                if (action === 'delete') await firebase.deleteAuction(auctionId);
+                else if (action === 'home') {
+                    await firebase.updateAuction(auctionId, { homeFeatured: button.dataset.homeFeatured === 'true' });
+                } else if (action === 'end') {
+                    await firebase.updateAuction(auctionId, { status: 'ended' });
+                } else if (action === 'cancel') {
+                    await firebase.updateAuction(auctionId, { status: 'cancelled' });
+                } else {
+                    throw new Error('الإجراء المطلوب غير مدعوم في مزامنة Firestore.');
+                }
+                button.disabled = false;
+                return;
+            }
             if (action === 'delete') {
                 await adminRequest(`/api/admin/auctions/${encodeURIComponent(auctionId)}`, {
                     method: 'DELETE'

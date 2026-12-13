@@ -2227,6 +2227,46 @@
                     </button>
                 </div>
                 <p id="adminAdsStatus" class="text-xs text-slate-300" role="status" aria-live="polite">اضغط على تحديث الطلبات لعرض الطلبات المسجلة.</p>
+                <form id="adminAdForm" class="grid grid-cols-1 gap-3 rounded-2xl border border-gray-700 bg-slate-900/60 p-4 sm:grid-cols-2">
+                    <input name="adId" type="hidden">
+                    <label class="text-xs font-bold">عنوان الإعلان
+                        <input name="title" required maxlength="140" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">نص إضافي
+                        <input name="subtitle" maxlength="300" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold sm:col-span-2">رابط الصورة
+                        <input name="imageUrl" type="url" required maxlength="2048" dir="ltr" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-left text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold sm:col-span-2">الرابط المستهدف
+                        <input name="targetLink" required maxlength="2048" dir="ltr" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-left text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">الفئة
+                        <input name="category" maxlength="80" placeholder="phones أو #page-catalog" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">نوع الشارة
+                        <select name="badgeType" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                            <option value="offer">عرض</option>
+                            <option value="discount">خصم</option>
+                        </select>
+                    </label>
+                    <label class="text-xs font-bold">نص الشارة
+                        <input name="badgeText" maxlength="80" placeholder="خصم 20%" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">الأولوية
+                        <input name="priority" type="number" min="0" max="1000" value="0" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">بداية العرض
+                        <input name="startsAt" type="datetime-local" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">نهاية العرض
+                        <input name="endsAt" type="datetime-local" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="flex items-center gap-2 text-xs font-bold sm:col-span-2">
+                        <input name="active" type="checkbox" checked class="h-4 w-4"> نشر الإعلان فوراً
+                    </label>
+                    <button id="adminAdSubmitButton" type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white hover:bg-emerald-500 sm:col-span-2">إضافة إعلان</button>
+                </form>
                 <div id="adminAdsRows" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
             </section>
 
@@ -2339,6 +2379,9 @@
                 <form id="adminAuctionForm" class="auction-admin-form grid grid-cols-1 gap-3 rounded-2xl border p-4 sm:grid-cols-2" autocomplete="off">
                     <label class="block text-xs font-bold sm:col-span-2">اسم الجهاز أو القطعة
                         <input name="title" type="text" required maxlength="140" class="mt-1.5 min-h-11 w-full rounded-lg border px-3 text-sm">
+                    </label>
+                    <label class="block text-xs font-bold sm:col-span-2">معرّف المنتج (اختياري)
+                        <input name="productId" type="text" maxlength="128" placeholder="ID من كتالوج المنتجات" class="mt-1.5 min-h-11 w-full rounded-lg border px-3 text-sm">
                     </label>
                     <label class="block text-xs font-bold">الحالة
                         <select name="condition" required class="mt-1.5 min-h-11 w-full rounded-lg border px-3 text-sm">
@@ -3847,6 +3890,23 @@
         let vipCheckoutLookupTimer = null;
         let vipReceiptDataUrl = '';
         let adminSubscriptionsLoading = false;
+        let subscriptionsUnsubscribe = null;
+
+        async function waitForStoreFirebase() {
+            if (window.storeFirebase) return window.storeFirebase;
+            await Promise.race([
+                window.storeAuthReadyPromise || Promise.reject(new Error('Firebase غير متاح.')),
+                new Promise((_, reject) => window.setTimeout(() => reject(new Error('انتهت مهلة تهيئة Firebase.')), 12000))
+            ]);
+            if (!window.storeFirebase) throw new Error('خدمات Firebase غير متاحة حالياً.');
+            return window.storeFirebase;
+        }
+
+        function subscriptionIsActive(subscription) {
+            return subscription?.status === 'active' &&
+                Number.isFinite(Date.parse(subscription.expiresAt || '')) &&
+                Date.parse(subscription.expiresAt) > Date.now();
+        }
 
         let ordersHistory = [];
 
@@ -3926,6 +3986,24 @@
             }
 
             try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.auth?.currentUser) {
+                    const subscription = await firebase.getUserSubscription();
+                    if (subscriptionIsActive(subscription)) {
+                        activeVipMembership = {
+                            phone: normalizedPhone,
+                            planId: subscription.planId,
+                            planTitle: subscription.planTitle || vipMembershipPlans[subscription.planId]?.planTitle || 'VIP',
+                            discountPercent: Number(subscription.discountPercent),
+                            freeShipping: subscription.freeShipping === true,
+                            expiresAt: subscription.expiresAt
+                        };
+                        setVipStatus('checkoutVipStatus', `تم التحقق من اشتراكك حتى ${new Date(subscription.expiresAt).toLocaleDateString('ar-EG')}.`);
+                        updateCartUI();
+                        updateCheckoutTotals();
+                        return activeVipMembership;
+                    }
+                }
                 const response = await fetch(`/api/subscriptions/check?phone=${encodeURIComponent(normalizedPhone)}`, {
                     headers: { Accept: 'application/json' },
                     cache: 'no-store'
@@ -4002,7 +4080,7 @@
             fetchVipMembership(phone);
         }
 
-        function checkVipMembership(event) {
+        async function checkVipMembership(event) {
             event?.preventDefault();
             const phone = document.getElementById('vipCheckPhone')?.value || '';
             const normalizedPhone = normalizeVipPhone(phone);
@@ -4011,6 +4089,18 @@
                 return;
             }
             setVipStatus('vipCheckStatus', 'جارٍ التحقق من حالة العضوية...');
+            try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.auth?.currentUser) {
+                    const subscription = await firebase.getUserSubscription();
+                    if (subscriptionIsActive(subscription) && subscription.phone === normalizedPhone) {
+                        setVipStatus('vipCheckStatus', `اشتراك فعّال: ${subscription.planTitle} — خصم ${Number(subscription.discountPercent)}% وشحن مجاني حتى ${new Date(subscription.expiresAt).toLocaleDateString('ar-EG')}.`);
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.warn('Firestore subscription check unavailable; using API fallback:', error?.message);
+            }
             fetch(`/api/subscriptions/check?phone=${encodeURIComponent(normalizedPhone)}`, {
                 headers: { Accept: 'application/json' },
                 cache: 'no-store'
@@ -4132,17 +4222,57 @@
             setVipStatus('vipSubscriptionFormStatus', 'جارٍ إرسال طلب الاشتراك...');
             try {
                 const receiptDataUrl = vipReceiptDataUrl || await compressVipReceipt(receiptFile);
+                const plan = vipMembershipPlans[planId];
+                let firestoreSaved = false;
+                try {
+                    const firebase = await waitForStoreFirebase();
+                    if (firebase.auth?.currentUser) {
+                        await firebase.upsertUserSubscription({
+                            phone,
+                            customerName,
+                            planId,
+                            plan: planId,
+                            planTitle: plan.planTitle,
+                            priceEgp: plan.priceEgp,
+                            discountPercent: plan.discountPercent,
+                            freeShipping: plan.freeShipping,
+                            paymentMethod,
+                            receiptDataUrl
+                        });
+                        firestoreSaved = true;
+                    }
+                } catch (error) {
+                    console.warn('Firestore subscription save unavailable; using API fallback:', error?.message);
+                }
                 const response = await fetch('/api/subscriptions', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                    body: JSON.stringify({ customerName, phone, planId, paymentMethod, receiptDataUrl })
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        ...(firestoreSaved && window.getStoreIdToken
+                            ? { Authorization: `Bearer ${await window.getStoreIdToken()}` }
+                            : {})
+                    },
+                    body: JSON.stringify({
+                        customerName,
+                        phone,
+                        planId,
+                        paymentMethod,
+                        receiptDataUrl,
+                        firebaseUid: firestoreSaved ? window.storeFirebase.auth.currentUser.uid : undefined
+                    })
                 });
                 const payload = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(payload.error || 'تعذر إرسال طلب الاشتراك.');
+                if (!response.ok && !firestoreSaved) throw new Error(payload.error || 'تعذر إرسال طلب الاشتراك.');
                 form.reset();
                 vipReceiptDataUrl = '';
                 document.getElementById('vipReceiptPreviewWrap')?.classList.add('hidden');
-                setVipStatus('vipSubscriptionFormStatus', 'تم استلام طلبك بنجاح. ستُراجع الإدارة الإيصال يدوياً قبل تفعيل المزايا.');
+                setVipStatus(
+                    'vipSubscriptionFormStatus',
+                    firestoreSaved
+                        ? 'تم حفظ طلب الاشتراك في Firestore، وستراجعه الإدارة قبل تفعيل المزايا.'
+                        : 'تم استلام طلبك بنجاح. ستُراجع الإدارة الإيصال يدوياً قبل تفعيل المزايا.'
+                );
             } catch (error) {
                 setVipStatus('vipSubscriptionFormStatus', error.message || 'تعذر إرسال الطلب. حاول مجدداً.', true);
             } finally {
@@ -4208,6 +4338,30 @@
             adminSubscriptionsLoading = true;
             setVipStatus('adminSubscriptionsStatus', 'جارٍ تحميل طلبات الاشتراك...');
             try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.isAdmin()) {
+                    subscriptionsUnsubscribe?.();
+                    subscriptionsUnsubscribe = firebase.subscribeToSubscriptions(subscriptions => {
+                        renderAdminSubscriptions(subscriptions);
+                        setVipStatus('adminSubscriptionsStatus', `تم تحميل ${subscriptions.length} اشتراكاً من Firestore.`);
+                    }, error => {
+                        console.warn('Firestore subscriptions listener unavailable; using API fallback:', error?.code || error?.message);
+                        subscriptionsUnsubscribe = null;
+                        loadAdminSubscriptionsFromApi();
+                    });
+                    return;
+                }
+                await loadAdminSubscriptionsFromApi();
+            } catch (error) {
+                setVipStatus('adminSubscriptionsStatus', error.message || 'تعذر تحميل الاشتراكات.', true);
+                console.error('VIP subscriptions admin load failed:', error);
+            } finally {
+                adminSubscriptionsLoading = false;
+            }
+        }
+
+        async function loadAdminSubscriptionsFromApi() {
+            try {
                 const token = await window.getStoreIdToken();
                 if (!token) throw new Error('انتهت جلسة الإدارة. سجّل الدخول مجدداً.');
                 const response = await fetch('/api/admin/subscriptions', {
@@ -4221,8 +4375,6 @@
             } catch (error) {
                 setVipStatus('adminSubscriptionsStatus', error.message || 'تعذر تحميل الاشتراكات.', true);
                 console.error('VIP subscriptions admin load failed:', error);
-            } finally {
-                adminSubscriptionsLoading = false;
             }
         }
 
@@ -4230,6 +4382,12 @@
             if (!id || !['active', 'expired', 'rejected'].includes(status)) return;
             button.disabled = true;
             try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.isAdmin()) {
+                    await firebase.updateSubscription(id, { status });
+                    button.disabled = false;
+                    return;
+                }
                 const token = await window.getStoreIdToken();
                 if (!token) throw new Error('انتهت جلسة الإدارة. سجّل الدخول مجدداً.');
                 const response = await fetch(`/api/admin/subscriptions/${encodeURIComponent(id)}`, {
@@ -5893,6 +6051,9 @@
                 button.setAttribute('aria-current', isActive ? 'true' : 'false');
             });
             navigateTo('catalog');
+            const categoryUrl = new URL(window.location.href);
+            categoryUrl.searchParams.set('category', cat);
+            window.history.replaceState({ pageId: 'catalog', category: cat }, '', categoryUrl);
             filterProducts();
             renderRecommendations();
             const productsGrid = document.getElementById('productsGrid');
@@ -6157,6 +6318,11 @@
                 showToast('تعذر العثور على المنتج المطلوب.', 'navy');
                 return;
             }
+            const productUrl = new URL(window.location.href);
+            if (productUrl.searchParams.get('product') !== String(product.id)) {
+                productUrl.searchParams.set('product', String(product.id));
+                window.history.pushState({ productId: product.id }, '', productUrl);
+            }
             stopProductSpeech();
             currentProductModalId = id;
             if (productSalesRefreshTimer) clearInterval(productSalesRefreshTimer);
@@ -6228,6 +6394,11 @@
         function closeProductModal() {
             stopProductSpeech();
             document.getElementById('productModal').classList.add('hidden');
+            const productUrl = new URL(window.location.href);
+            if (productUrl.searchParams.has('product')) {
+                productUrl.searchParams.delete('product');
+                window.history.replaceState({}, '', productUrl);
+            }
             currentProductModalId = null;
             if (productSalesRefreshTimer) clearInterval(productSalesRefreshTimer);
             productSalesRefreshTimer = null;
@@ -9996,10 +10167,13 @@ function escapeHtml(text) {
             query,
             where,
             limit,
+            orderBy,
             onSnapshot,
             writeBatch,
             runTransaction,
-            serverTimestamp
+            serverTimestamp,
+            increment,
+            Timestamp
         } from 'firebase/firestore';
 
         const missingFirebaseConfig = Object.entries(firebaseConfig)
@@ -10023,6 +10197,9 @@ function escapeHtml(text) {
         const ratingsCollection = collection(firestore, 'ratings');
         const ordersCollection = collection(firestore, 'orders');
         const auditLogsCollection = collection(firestore, 'audit_logs');
+        const adsCollection = collection(firestore, 'ads');
+        const auctionsCollection = collection(firestore, 'auctions');
+        const subscriptionsCollection = collection(firestore, 'subscriptions');
         const productCounterRef = doc(firestore, 'meta', 'productCatalog');
         let authMode = 'login';
         let phoneConfirmation = null;
@@ -11778,6 +11955,283 @@ function escapeHtml(text) {
             await logAdminAction('CHANGE_ORDER_STATUS', `تم تغيير حالة الطلب ${safeDocumentId} إلى ${statusLabel}.`);
         }
 
+        const firebaseDateToIso = value => {
+            if (!value) return null;
+            if (typeof value.toDate === 'function') return value.toDate().toISOString();
+            const date = value instanceof Date ? value : new Date(value);
+            return Number.isNaN(date.getTime()) ? null : date.toISOString();
+        };
+
+        const normalizeLiveAd = snapshot => {
+            const data = snapshot.data();
+            return {
+                id: snapshot.id,
+                ...data,
+                adTitle: data.title || data.adTitle || '',
+                adDescription: data.subtitle || data.adDescription || '',
+                imageUrl: data.imageUrl || '',
+                targetUrl: data.targetLink || data.targetUrl || '',
+                category: data.category || '',
+                badgeText: data.badgeText || '',
+                badgeType: data.badgeType || 'offer',
+                active: data.active !== false,
+                priority: Number(data.priority || 0),
+                startsAt: firebaseDateToIso(data.startsAt),
+                endsAt: firebaseDateToIso(data.endsAt),
+                createdAt: firebaseDateToIso(data.createdAt),
+                updatedAt: firebaseDateToIso(data.updatedAt)
+            };
+        };
+
+        const normalizeLiveAuction = snapshot => {
+            const data = snapshot.data();
+            const currentBid = Number(data.currentBid ?? data.currentBidEgp ?? data.startingPrice ?? 0);
+            return {
+                id: snapshot.id,
+                ...data,
+                startingPriceEgp: Number(data.startingPrice ?? data.startingPriceEgp ?? currentBid),
+                currentBidEgp: currentBid,
+                minIncrementEgp: Number(data.minIncrement ?? data.minIncrementEgp ?? 1),
+                highestBidderName: data.highestBidderName || '',
+                highestBidderUid: data.highestBidderUid || '',
+                bidsCount: Number(data.bidsCount || 0),
+                endsAt: firebaseDateToIso(data.endsAt),
+                status: data.status || 'active',
+                homeFeatured: data.homeFeatured === true
+            };
+        };
+
+        const normalizeLiveSubscription = snapshot => ({
+            id: snapshot.id,
+            ...snapshot.data(),
+            createdAt: firebaseDateToIso(snapshot.data().createdAt),
+            updatedAt: firebaseDateToIso(snapshot.data().updatedAt),
+            activatedAt: firebaseDateToIso(snapshot.data().activatedAt),
+            expiresAt: firebaseDateToIso(snapshot.data().expiresAt)
+        });
+
+        function requireLiveUser() {
+            if (!firebaseAuth.currentUser) throw new Error('سجّل الدخول قبل تنفيذ هذه العملية.');
+            return firebaseAuth.currentUser;
+        }
+
+        async function createLiveAd(ad) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الإعلانات.');
+            if (!String(ad.title || '').trim() || !String(ad.imageUrl || '').trim()) {
+                throw new Error('أدخل عنوان الإعلان وصورة صالحة.');
+            }
+            const ref = doc(adsCollection);
+            await setDoc(ref, {
+                title: String(ad.title || '').trim(),
+                subtitle: String(ad.subtitle || '').trim(),
+                imageUrl: String(ad.imageUrl || '').trim(),
+                badgeText: String(ad.badgeText || '').trim(),
+                badgeType: ['offer', 'discount'].includes(ad.badgeType) ? ad.badgeType : 'offer',
+                targetLink: String(ad.targetLink || '').trim(),
+                category: String(ad.category || '').trim(),
+                active: ad.active !== false,
+                priority: Number(ad.priority || 0),
+                startsAt: ad.startsAt ? Timestamp.fromDate(new Date(ad.startsAt)) : null,
+                endsAt: ad.endsAt ? Timestamp.fromDate(new Date(ad.endsAt)) : null,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+            return ref.id;
+        }
+
+        async function updateLiveAd(adId, updates) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الإعلانات.');
+            const payload = { updatedAt: serverTimestamp() };
+            ['title', 'subtitle', 'imageUrl', 'badgeText', 'badgeType', 'targetLink', 'category', 'homeFeatured'].forEach(key => {
+                if (Object.prototype.hasOwnProperty.call(updates, key)) payload[key] = String(updates[key] || '').trim();
+            });
+            if (Object.prototype.hasOwnProperty.call(updates, 'active')) payload.active = updates.active === true;
+            if (Object.prototype.hasOwnProperty.call(updates, 'priority')) payload.priority = Number(updates.priority || 0);
+            if (Object.prototype.hasOwnProperty.call(updates, 'startsAt')) payload.startsAt = updates.startsAt ? Timestamp.fromDate(new Date(updates.startsAt)) : null;
+            if (Object.prototype.hasOwnProperty.call(updates, 'endsAt')) payload.endsAt = updates.endsAt ? Timestamp.fromDate(new Date(updates.endsAt)) : null;
+            await updateDoc(doc(adsCollection, String(adId || '').trim()), payload);
+        }
+
+        async function trackLiveAd(adId, event) {
+            if (!['impression', 'click'].includes(event)) throw new Error('نوع تتبع الإعلان غير صالح.');
+            await updateDoc(doc(adsCollection, String(adId || '').trim()), {
+                [event === 'click' ? 'clicks' : 'impressions']: increment(1),
+                updatedAt: serverTimestamp()
+            });
+        }
+
+        async function createLiveAuction(auction) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة المزادات.');
+            const startingPrice = Number(auction.startingPrice);
+            const minIncrement = Number(auction.minIncrement);
+            const endsAt = new Date(auction.endsAt);
+            if (!Number.isFinite(startingPrice) || startingPrice < 1 ||
+                !Number.isFinite(minIncrement) || minIncrement < 1 ||
+                Number.isNaN(endsAt.getTime()) || endsAt.getTime() <= Date.now()) {
+                throw new Error('بيانات المزاد أو موعد الانتهاء غير صالحة.');
+            }
+            const ref = doc(auctionsCollection);
+            await setDoc(ref, {
+                productId: String(auction.productId || '').trim(),
+                title: String(auction.title || '').trim(),
+                description: String(auction.description || '').trim(),
+                condition: String(auction.condition || '').trim(),
+                imageUrl: String(auction.imageUrl || '').trim(),
+                startingPrice,
+                currentBid: startingPrice,
+                minIncrement,
+                highestBidderUid: '',
+                highestBidderName: '',
+                bidsCount: 0,
+                endsAt: Timestamp.fromDate(endsAt),
+                status: 'active',
+                homeFeatured: auction.homeFeatured === true,
+                createdAt: serverTimestamp(),
+                updatedAt: serverTimestamp()
+            });
+            return ref.id;
+        }
+
+        async function updateLiveAuction(auctionId, updates) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة المزادات.');
+            const payload = { updatedAt: serverTimestamp() };
+            ['status', 'homeFeatured', 'title', 'description', 'condition', 'imageUrl', 'productId'].forEach(key => {
+                if (Object.prototype.hasOwnProperty.call(updates, key)) payload[key] = updates[key];
+            });
+            if (Object.prototype.hasOwnProperty.call(updates, 'endsAt')) payload.endsAt = Timestamp.fromDate(new Date(updates.endsAt));
+            await updateDoc(doc(auctionsCollection, String(auctionId || '').trim()), payload);
+        }
+
+        async function placeLiveAuctionBid(auctionId, amount, bidderName) {
+            const user = requireLiveUser();
+            const bidAmount = Number(amount);
+            const auctionRef = doc(auctionsCollection, String(auctionId || '').trim());
+            const bidRef = doc(collection(auctionRef, 'bids'));
+            await runTransaction(firestore, async transaction => {
+                const snapshot = await transaction.get(auctionRef);
+                if (!snapshot.exists()) throw new Error('المزاد غير موجود.');
+                const auction = snapshot.data();
+                const endsAt = auction.endsAt?.toMillis?.() || Date.parse(auction.endsAt || '');
+                if (auction.status !== 'active' || !Number.isFinite(endsAt) || endsAt <= Date.now()) {
+                    throw new Error('انتهى هذا المزاد.');
+                }
+                const currentBid = Number(auction.currentBid ?? auction.currentBidEgp ?? auction.startingPrice ?? 0);
+                const minimumBid = currentBid + Number(auction.minIncrement ?? auction.minIncrementEgp ?? 1);
+                if (bidAmount < minimumBid) {
+                    const error = new Error(`الحد الأدنى للمزايدة التالية هو ${minimumBid.toLocaleString('ar-EG')} ج.م.`);
+                    error.minimumBidEgp = minimumBid;
+                    throw error;
+                }
+                transaction.update(auctionRef, {
+                    currentBid: bidAmount,
+                    highestBidderUid: user.uid,
+                    highestBidderName: String(bidderName || user.displayName || user.email?.split('@')[0] || 'مزايد').trim(),
+                    bidsCount: increment(1),
+                    updatedAt: serverTimestamp()
+                });
+                transaction.set(bidRef, {
+                    bidderUid: user.uid,
+                    bidderName: String(bidderName || user.displayName || 'مزايد').trim(),
+                    amount: bidAmount,
+                    createdAt: serverTimestamp()
+                });
+            });
+        }
+
+        async function upsertLiveSubscription(subscription) {
+            const user = requireLiveUser();
+            const ref = doc(subscriptionsCollection, user.uid);
+            const existing = await getDoc(ref);
+            const previous = existing.exists() ? existing.data() : {};
+            await setDoc(ref, {
+                userId: user.uid,
+                email: user.email || String(subscription.email || '').trim(),
+                phone: String(subscription.phone || previous.phone || '').trim(),
+                customerName: String(subscription.customerName || user.displayName || '').trim(),
+                plan: String(subscription.plan || subscription.planId || previous.plan || '').trim(),
+                planId: String(subscription.planId || subscription.plan || previous.planId || '').trim(),
+                planTitle: String(subscription.planTitle || previous.planTitle || '').trim(),
+                priceEgp: Number(subscription.priceEgp || previous.priceEgp || 0),
+                discountPercent: Number(subscription.discountPercent || previous.discountPercent || 0),
+                freeShipping: subscription.freeShipping === true || previous.freeShipping === true,
+                paymentMethod: String(subscription.paymentMethod || previous.paymentMethod || '').trim(),
+                receiptDataUrl: String(subscription.receiptDataUrl || previous.receiptDataUrl || '').trim(),
+                status: previous.status || 'pending',
+                createdAt: previous.createdAt || serverTimestamp(),
+                updatedAt: serverTimestamp()
+            }, { merge: true });
+            return normalizeLiveSubscription(await getDoc(ref));
+        }
+
+        async function updateLiveSubscription(subscriptionId, updates) {
+            if (!requireVerifiedFirebaseAdmin()) throw new Error('غير مصرح لك بإدارة الاشتراكات.');
+            const payload = { updatedAt: serverTimestamp() };
+            if (Object.prototype.hasOwnProperty.call(updates, 'status')) payload.status = updates.status;
+            if (updates.status === 'active') {
+                const current = (await getDoc(doc(subscriptionsCollection, String(subscriptionId || '').trim()))).data();
+                payload.activatedAt = serverTimestamp();
+                payload.expiresAt = Timestamp.fromMillis(Date.now() + (current.planId === 'quarterly' ? 90 : 30) * 86400000);
+            }
+            await updateDoc(doc(subscriptionsCollection, String(subscriptionId || '').trim()), payload);
+        }
+
+        window.storeFirebase = Object.freeze({
+            db: firestore,
+            auth: firebaseAuth,
+            isAdmin: requireVerifiedFirebaseAdmin,
+            subscribeToAds: (callback, onError, includeInactive = false) => onSnapshot(
+                query(adsCollection, ...(includeInactive ? [orderBy('priority', 'desc')] : [where('active', '==', true), orderBy('priority', 'desc')])),
+                snapshot => callback(snapshot.docs.map(normalizeLiveAd)),
+                onError
+            ),
+            subscribeToAuctions: (callback, onError, includeEnded = true) => onSnapshot(
+                query(auctionsCollection, ...(includeEnded ? [orderBy('endsAt', 'desc')] : [where('status', '==', 'active'), orderBy('endsAt', 'asc')])),
+                snapshot => callback(snapshot.docs.map(normalizeLiveAuction)),
+                onError
+            ),
+            subscribeToAuctionBids: (auctionId, callback, onError) => onSnapshot(
+                query(collection(doc(auctionsCollection, String(auctionId || '').trim()), 'bids'), orderBy('createdAt', 'desc'), limit(20)),
+                snapshot => callback(snapshot.docs.map(bidSnapshot => ({
+                    id: bidSnapshot.id,
+                    bidderUid: bidSnapshot.data().bidderUid || '',
+                    maskedName: bidSnapshot.data().bidderName || 'مزايد',
+                    amountEgp: Number(bidSnapshot.data().amount || 0),
+                    createdAt: firebaseDateToIso(bidSnapshot.data().createdAt)
+                }))),
+                onError
+            ),
+            subscribeToSubscriptions: (callback, onError) => onSnapshot(
+                query(subscriptionsCollection, orderBy('createdAt', 'desc')),
+                snapshot => callback(snapshot.docs.map(normalizeLiveSubscription)),
+                onError
+            ),
+            createAd: createLiveAd,
+            updateAd: updateLiveAd,
+            trackAd: trackLiveAd,
+            deleteAd: adId => deleteDoc(doc(adsCollection, String(adId || '').trim())),
+            createAuction: createLiveAuction,
+            updateAuction: updateLiveAuction,
+            deleteAuction: auctionId => deleteDoc(doc(auctionsCollection, String(auctionId || '').trim())),
+            placeAuctionBid: placeLiveAuctionBid,
+            upsertUserSubscription: upsertLiveSubscription,
+            getUserSubscription: async () => {
+                const user = requireLiveUser();
+                const snapshot = await getDoc(doc(subscriptionsCollection, user.uid));
+                return snapshot.exists() ? normalizeLiveSubscription(snapshot) : null;
+            },
+            updateSubscription: updateLiveSubscription
+        });
+
+        window.navigateTo = navigateTo;
+        window.setCategoryFilter = setCategoryFilter;
+        window.openProductModal = openProductModal;
+        window.closeProductModal = closeProductModal;
+        window.loadAdminSubscriptions = loadAdminSubscriptions;
+        window.checkVipMembership = checkVipMembership;
+        window.openVipSubscribeModal = openVipSubscribeModal;
+        window.closeVipSubscribeModal = closeVipSubscribeModal;
+        window.submitVipSubscription = submitVipSubscription;
+        window.handleVipReceiptChange = handleVipReceiptChange;
         window.addFirestoreProduct = addFirestoreProduct;
         window.updateFirestoreProduct = updateFirestoreProduct;
         window.deleteFirestoreProduct = deleteFirestoreProduct;
@@ -11803,7 +12257,6 @@ function escapeHtml(text) {
                     stopOrderTrackingListener();
                 }
                 currentAuthUser = user;
-                window.markStoreAuthReady?.();
                 initializeFirestoreCatalog();
                 if (!user) {
                     currentFirestoreRole = 'customer';
@@ -11815,6 +12268,7 @@ function escapeHtml(text) {
                     adminUsersUnsubscribe = null;
                     adminDataUid = '';
                     publishAuthState(null);
+                    window.markStoreAuthReady?.();
                     window.dispatchEvent(new CustomEvent('alnadam:firestore-users', { detail: [] }));
                     return;
                 }
@@ -11832,6 +12286,7 @@ function escapeHtml(text) {
                     watchCurrentUserOrders(user);
                     watchCurrentUserRole(user);
                     if (currentFirestoreRole === 'admin') await ensureDefaultFirestoreData();
+                    window.markStoreAuthReady?.();
                 } catch (error) {
                     console.error('Firestore user profile initialization failed:', error);
                     const allowlistedAdmin =
@@ -11843,6 +12298,7 @@ function escapeHtml(text) {
                     if (allowlistedAdmin) watchAuditLogs();
                     setFirestoreAdminStatus(getFriendlyFirestoreError(error), true);
                     window.showToast?.(getFriendlyFirestoreError(error), 'error');
+                    window.markStoreAuthReady?.();
                 }
             }, error => {
                 console.warn('Firebase auth state listener unavailable:', error?.code || error?.message || error);
@@ -11950,6 +12406,7 @@ function escapeHtml(text) {
         updateConnectionStatus();
     });
 </script>
+    <script src="/deep-links.js"></script>
     <script src="/ads.js" defer></script>
     <script src="/referrals.js" defer></script>
     <script src="/category-ticker.js" defer></script>

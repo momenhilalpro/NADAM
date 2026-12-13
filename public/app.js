@@ -487,6 +487,23 @@
         let vipCheckoutLookupTimer = null;
         let vipReceiptDataUrl = '';
         let adminSubscriptionsLoading = false;
+        let subscriptionsUnsubscribe = null;
+
+        async function waitForStoreFirebase() {
+            if (window.storeFirebase) return window.storeFirebase;
+            await Promise.race([
+                window.storeAuthReadyPromise || Promise.reject(new Error('Firebase غير متاح.')),
+                new Promise((_, reject) => window.setTimeout(() => reject(new Error('انتهت مهلة تهيئة Firebase.')), 12000))
+            ]);
+            if (!window.storeFirebase) throw new Error('خدمات Firebase غير متاحة حالياً.');
+            return window.storeFirebase;
+        }
+
+        function subscriptionIsActive(subscription) {
+            return subscription?.status === 'active' &&
+                Number.isFinite(Date.parse(subscription.expiresAt || '')) &&
+                Date.parse(subscription.expiresAt) > Date.now();
+        }
 
         let ordersHistory = [];
 
@@ -566,6 +583,24 @@
             }
 
             try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.auth?.currentUser) {
+                    const subscription = await firebase.getUserSubscription();
+                    if (subscriptionIsActive(subscription)) {
+                        activeVipMembership = {
+                            phone: normalizedPhone,
+                            planId: subscription.planId,
+                            planTitle: subscription.planTitle || vipMembershipPlans[subscription.planId]?.planTitle || 'VIP',
+                            discountPercent: Number(subscription.discountPercent),
+                            freeShipping: subscription.freeShipping === true,
+                            expiresAt: subscription.expiresAt
+                        };
+                        setVipStatus('checkoutVipStatus', `تم التحقق من اشتراكك حتى ${new Date(subscription.expiresAt).toLocaleDateString('ar-EG')}.`);
+                        updateCartUI();
+                        updateCheckoutTotals();
+                        return activeVipMembership;
+                    }
+                }
                 const response = await fetch(`/api/subscriptions/check?phone=${encodeURIComponent(normalizedPhone)}`, {
                     headers: { Accept: 'application/json' },
                     cache: 'no-store'
@@ -642,7 +677,7 @@
             fetchVipMembership(phone);
         }
 
-        function checkVipMembership(event) {
+        async function checkVipMembership(event) {
             event?.preventDefault();
             const phone = document.getElementById('vipCheckPhone')?.value || '';
             const normalizedPhone = normalizeVipPhone(phone);
@@ -651,6 +686,18 @@
                 return;
             }
             setVipStatus('vipCheckStatus', 'جارٍ التحقق من حالة العضوية...');
+            try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.auth?.currentUser) {
+                    const subscription = await firebase.getUserSubscription();
+                    if (subscriptionIsActive(subscription) && subscription.phone === normalizedPhone) {
+                        setVipStatus('vipCheckStatus', `اشتراك فعّال: ${subscription.planTitle} — خصم ${Number(subscription.discountPercent)}% وشحن مجاني حتى ${new Date(subscription.expiresAt).toLocaleDateString('ar-EG')}.`);
+                        return;
+                    }
+                }
+            } catch (error) {
+                console.warn('Firestore subscription check unavailable; using API fallback:', error?.message);
+            }
             fetch(`/api/subscriptions/check?phone=${encodeURIComponent(normalizedPhone)}`, {
                 headers: { Accept: 'application/json' },
                 cache: 'no-store'
@@ -772,17 +819,57 @@
             setVipStatus('vipSubscriptionFormStatus', 'جارٍ إرسال طلب الاشتراك...');
             try {
                 const receiptDataUrl = vipReceiptDataUrl || await compressVipReceipt(receiptFile);
+                const plan = vipMembershipPlans[planId];
+                let firestoreSaved = false;
+                try {
+                    const firebase = await waitForStoreFirebase();
+                    if (firebase.auth?.currentUser) {
+                        await firebase.upsertUserSubscription({
+                            phone,
+                            customerName,
+                            planId,
+                            plan: planId,
+                            planTitle: plan.planTitle,
+                            priceEgp: plan.priceEgp,
+                            discountPercent: plan.discountPercent,
+                            freeShipping: plan.freeShipping,
+                            paymentMethod,
+                            receiptDataUrl
+                        });
+                        firestoreSaved = true;
+                    }
+                } catch (error) {
+                    console.warn('Firestore subscription save unavailable; using API fallback:', error?.message);
+                }
                 const response = await fetch('/api/subscriptions', {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-                    body: JSON.stringify({ customerName, phone, planId, paymentMethod, receiptDataUrl })
+                    headers: {
+                        'Content-Type': 'application/json',
+                        Accept: 'application/json',
+                        ...(firestoreSaved && window.getStoreIdToken
+                            ? { Authorization: `Bearer ${await window.getStoreIdToken()}` }
+                            : {})
+                    },
+                    body: JSON.stringify({
+                        customerName,
+                        phone,
+                        planId,
+                        paymentMethod,
+                        receiptDataUrl,
+                        firebaseUid: firestoreSaved ? window.storeFirebase.auth.currentUser.uid : undefined
+                    })
                 });
                 const payload = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(payload.error || 'تعذر إرسال طلب الاشتراك.');
+                if (!response.ok && !firestoreSaved) throw new Error(payload.error || 'تعذر إرسال طلب الاشتراك.');
                 form.reset();
                 vipReceiptDataUrl = '';
                 document.getElementById('vipReceiptPreviewWrap')?.classList.add('hidden');
-                setVipStatus('vipSubscriptionFormStatus', 'تم استلام طلبك بنجاح. ستُراجع الإدارة الإيصال يدوياً قبل تفعيل المزايا.');
+                setVipStatus(
+                    'vipSubscriptionFormStatus',
+                    firestoreSaved
+                        ? 'تم حفظ طلب الاشتراك في Firestore، وستراجعه الإدارة قبل تفعيل المزايا.'
+                        : 'تم استلام طلبك بنجاح. ستُراجع الإدارة الإيصال يدوياً قبل تفعيل المزايا.'
+                );
             } catch (error) {
                 setVipStatus('vipSubscriptionFormStatus', error.message || 'تعذر إرسال الطلب. حاول مجدداً.', true);
             } finally {
@@ -848,6 +935,30 @@
             adminSubscriptionsLoading = true;
             setVipStatus('adminSubscriptionsStatus', 'جارٍ تحميل طلبات الاشتراك...');
             try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.isAdmin()) {
+                    subscriptionsUnsubscribe?.();
+                    subscriptionsUnsubscribe = firebase.subscribeToSubscriptions(subscriptions => {
+                        renderAdminSubscriptions(subscriptions);
+                        setVipStatus('adminSubscriptionsStatus', `تم تحميل ${subscriptions.length} اشتراكاً من Firestore.`);
+                    }, error => {
+                        console.warn('Firestore subscriptions listener unavailable; using API fallback:', error?.code || error?.message);
+                        subscriptionsUnsubscribe = null;
+                        loadAdminSubscriptionsFromApi();
+                    });
+                    return;
+                }
+                await loadAdminSubscriptionsFromApi();
+            } catch (error) {
+                setVipStatus('adminSubscriptionsStatus', error.message || 'تعذر تحميل الاشتراكات.', true);
+                console.error('VIP subscriptions admin load failed:', error);
+            } finally {
+                adminSubscriptionsLoading = false;
+            }
+        }
+
+        async function loadAdminSubscriptionsFromApi() {
+            try {
                 const token = await window.getStoreIdToken();
                 if (!token) throw new Error('انتهت جلسة الإدارة. سجّل الدخول مجدداً.');
                 const response = await fetch('/api/admin/subscriptions', {
@@ -861,8 +972,6 @@
             } catch (error) {
                 setVipStatus('adminSubscriptionsStatus', error.message || 'تعذر تحميل الاشتراكات.', true);
                 console.error('VIP subscriptions admin load failed:', error);
-            } finally {
-                adminSubscriptionsLoading = false;
             }
         }
 
@@ -870,6 +979,12 @@
             if (!id || !['active', 'expired', 'rejected'].includes(status)) return;
             button.disabled = true;
             try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.isAdmin()) {
+                    await firebase.updateSubscription(id, { status });
+                    button.disabled = false;
+                    return;
+                }
                 const token = await window.getStoreIdToken();
                 if (!token) throw new Error('انتهت جلسة الإدارة. سجّل الدخول مجدداً.');
                 const response = await fetch(`/api/admin/subscriptions/${encodeURIComponent(id)}`, {
@@ -2704,6 +2819,9 @@
                 button.setAttribute('aria-current', isActive ? 'true' : 'false');
             });
             navigateTo('catalog');
+            const categoryUrl = new URL(window.location.href);
+            categoryUrl.searchParams.set('category', cat);
+            window.history.replaceState({ pageId: 'catalog', category: cat }, '', categoryUrl);
             filterProducts();
             renderRecommendations();
             const productsGrid = document.getElementById('productsGrid');
@@ -2968,6 +3086,11 @@
                 showToast('تعذر العثور على المنتج المطلوب.', 'navy');
                 return;
             }
+            const productUrl = new URL(window.location.href);
+            if (productUrl.searchParams.get('product') !== String(product.id)) {
+                productUrl.searchParams.set('product', String(product.id));
+                window.history.pushState({ productId: product.id }, '', productUrl);
+            }
             rememberRecentlyViewedProduct(product.id);
             stopProductSpeech();
             currentProductModalId = id;
@@ -3037,6 +3160,11 @@
         function closeProductModal() {
             stopProductSpeech();
             document.getElementById('productModal').classList.add('hidden');
+            const productUrl = new URL(window.location.href);
+            if (productUrl.searchParams.has('product')) {
+                productUrl.searchParams.delete('product');
+                window.history.replaceState({}, '', productUrl);
+            }
             currentProductModalId = null;
             if (productSalesRefreshTimer) clearInterval(productSalesRefreshTimer);
             productSalesRefreshTimer = null;

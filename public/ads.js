@@ -11,8 +11,27 @@
         impressionObserver: null,
         activeAdsLoading: false,
         adminLoading: false,
-        submitting: false
+        submitting: false,
+        publicUnsubscribe: null,
+        adminUnsubscribe: null
     };
+
+    async function waitForStoreFirebase() {
+        if (window.storeFirebase) return window.storeFirebase;
+        await Promise.race([
+            window.storeAuthReadyPromise || Promise.reject(new Error('Firebase غير متاح.')),
+            new Promise((_, reject) => window.setTimeout(() => reject(new Error('انتهت مهلة تهيئة Firebase.')), 12000))
+        ]);
+        if (!window.storeFirebase) throw new Error('خدمات Firebase غير متاحة حالياً.');
+        return window.storeFirebase;
+    }
+
+    function adIsCurrentlyActive(ad, now = Date.now()) {
+        if (ad.active !== true) return false;
+        const startsAt = ad.startsAt ? Date.parse(ad.startsAt) : 0;
+        const endsAt = ad.endsAt ? Date.parse(ad.endsAt) : Infinity;
+        return (!startsAt || startsAt <= now) && (!Number.isFinite(endsAt) || endsAt > now);
+    }
 
     function escapeHtml(value) {
         return String(value ?? '').replace(/[&<>"']/g, character => ({
@@ -41,6 +60,14 @@
         url.searchParams.set('ad', String(adId));
         url.hash = `ad-${String(adId)}`;
         return `${url.pathname}${url.search}${url.hash}`;
+    }
+
+    function resolveAdTarget(ad) {
+        const target = String(ad.targetLink || ad.targetUrl || '').trim();
+        if (!target) return '#sponsoredAdsSection';
+        if (/^(?:#|\?|\.\/|\/)/.test(target)) return target;
+        if (/^[a-z0-9_-]+$/i.test(target)) return `?category=${encodeURIComponent(target)}`;
+        return target;
     }
 
     function scrollToRequestedAd() {
@@ -421,8 +448,10 @@
         const visibleAds = matchingAds.slice(0, 6);
         slot.innerHTML = `<div class="grid grid-cols-1 gap-3 ${visibleAds.length > 1 ? 'lg:grid-cols-2' : ''}">${visibleAds.map(ad => {
             const banner = ad.packageType === 'top_banner';
+            const target = resolveAdTarget(ad);
+            const external = /^https?:\/\//i.test(target);
             return `<article id="ad-${escapeHtml(ad.id)}" tabindex="-1" class="overflow-hidden rounded-xl border border-amber-200 bg-white shadow-sm">
-                <a class="group flex h-full ${banner ? 'flex-col sm:flex-row' : 'flex-col'}" href="${escapeHtml(ad.targetUrl)}" target="_blank" rel="noopener noreferrer" data-sponsored-ad="${escapeHtml(ad.id)}" aria-label="إعلان ممول: ${escapeHtml(ad.adTitle)}">
+                <a class="group flex h-full ${banner ? 'flex-col sm:flex-row' : 'flex-col'}" href="${escapeHtml(target)}" ${external ? 'target="_blank" rel="noopener noreferrer"' : ''} data-sponsored-ad="${escapeHtml(ad.id)}" aria-label="إعلان ممول: ${escapeHtml(ad.adTitle)}">
                     <div class="${banner ? 'h-40 sm:h-auto sm:w-2/5' : 'h-44'} bg-slate-100"><img src="${escapeHtml(ad.imageUrl)}" alt="${escapeHtml(ad.adTitle)}" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover"></div>
                     <div class="flex min-w-0 flex-1 flex-col justify-center p-4">
                         <span class="mb-2 inline-flex w-fit rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black text-amber-900">إعلان ممول</span>
@@ -468,6 +497,42 @@
         if (!slot || state.activeAdsLoading) return;
         state.activeAdsLoading = true;
         try {
+            const firebase = await waitForStoreFirebase();
+            state.publicUnsubscribe?.();
+            state.publicUnsubscribe = firebase.subscribeToAds(ads => {
+                const activeAds = ads.filter(ad => adIsCurrentlyActive(ad));
+                const isHome = document.body.dataset.appPage === 'store';
+                const requestedAdId = getRequestedAdId();
+                const visibleAds = requestedAdId
+                    ? activeAds.filter(ad => String(ad.id) === requestedAdId)
+                    : activeAds;
+                renderSponsoredAds(visibleAds, requestedAdId && !visibleAds.length
+                    ? 'الإعلان المطلوب غير متاح أو لم يعد نشطاً.'
+                    : '', !isHome || Boolean(requestedAdId));
+                if (isHome) {
+                    document.getElementById('sponsoredAdsSection')?.classList.toggle(
+                        'hidden',
+                        visibleAds.length === 0 && !requestedAdId
+                    );
+                }
+            }, error => {
+                console.warn('Firestore ads listener unavailable; using API fallback:', error?.code || error?.message);
+                state.publicUnsubscribe = null;
+                loadSponsoredAdsFromApi();
+            });
+            return;
+        } catch (error) {
+            console.warn('Firebase ads unavailable; using API fallback:', error?.message);
+            await loadSponsoredAdsFromApi();
+        } finally {
+            state.activeAdsLoading = false;
+        }
+    }
+
+    async function loadSponsoredAdsFromApi() {
+        const slot = document.getElementById('sponsoredAdsSlot');
+        if (!slot) return;
+        try {
             const isHome = document.body.dataset.appPage === 'store';
             const requestedAdId = getRequestedAdId();
             const query = isHome && !requestedAdId ? '?home=1' : '';
@@ -489,12 +554,17 @@
             if (isHome && !getRequestedAdId()) {
                 document.getElementById('sponsoredAdsSection')?.classList.add('hidden');
             }
-        } finally {
-            state.activeAdsLoading = false;
         }
     }
 
     async function trackAd(adId, event) {
+        try {
+            const firebase = await waitForStoreFirebase();
+            await firebase.trackAd(adId, event);
+            return;
+        } catch {
+            // API fallback below preserves tracking when Firestore is unavailable.
+        }
         try {
             const response = await fetch(`/api/ads/${encodeURIComponent(adId)}/track`, {
                 method: 'POST',
@@ -536,6 +606,7 @@
     function renderAdminAds(ads) {
         const rows = document.getElementById('adminAdsRows');
         const status = document.getElementById('adminAdsStatus');
+        state.currentAdminAds = ads;
         if (!ads.length) {
             rows.innerHTML = '<p class="rounded-xl border border-gray-200 p-4 text-sm text-gray-600">لا توجد طلبات إعلانية حتى الآن.</p>';
             status.textContent = 'تم تحميل 0 طلب.';
@@ -543,15 +614,17 @@
         }
         const labels = { pending: 'قيد المراجعة', approved: 'نشط', paused: 'متوقف مؤقتاً', rejected: 'مرفوض', expired: 'منتهي' };
         rows.innerHTML = ads.map(ad => {
-            const stateClass = ad.status === 'approved' ? 'bg-emerald-50 text-emerald-800' :
-                ad.status === 'pending' ? 'bg-amber-50 text-amber-800' :
-                    ad.status === 'rejected' || ad.status === 'expired' ? 'bg-rose-50 text-rose-800' :
+            const statusKey = ad.status || (ad.active ? 'approved' : 'paused');
+            const stateClass = statusKey === 'approved' ? 'bg-emerald-50 text-emerald-800' :
+                statusKey === 'pending' ? 'bg-amber-50 text-amber-800' :
+                    statusKey === 'rejected' || statusKey === 'expired' ? 'bg-rose-50 text-rose-800' :
                         'bg-slate-100 text-slate-700';
             const actions = [
-                ...(ad.status !== 'approved' ? [`<button type="button" data-ad-action="approved" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg bg-emerald-700 px-3 text-[11px] font-black text-white hover:bg-emerald-600">تفعيل ونشر</button>`] : []),
-                ...(ad.status === 'approved' ? [`<button type="button" data-ad-action="paused" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-amber-300 bg-amber-50 px-3 text-[11px] font-bold text-amber-900 hover:bg-amber-100">إيقاف مؤقت</button>`] : []),
-                ...(ad.status === 'approved' || ad.homeFeatured ? [`<button type="button" data-ad-home-action="${String(!ad.homeFeatured)}" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-blue-200 bg-blue-50 px-3 text-[11px] font-bold text-blue-900 hover:bg-blue-100">${ad.homeFeatured ? 'إزالة من الرئيسية' : 'إضافة للرئيسية'}</button>`] : []),
-                ...(ad.status !== 'rejected' ? [`<button type="button" data-ad-action="rejected" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-[11px] font-bold text-rose-800 hover:bg-rose-100">رفض</button>`] : []),
+                `<button type="button" data-ad-edit="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-blue-200 bg-blue-50 px-3 text-[11px] font-bold text-blue-900 hover:bg-blue-100">تعديل</button>`,
+                ...(statusKey !== 'approved' ? [`<button type="button" data-ad-action="approved" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg bg-emerald-700 px-3 text-[11px] font-black text-white hover:bg-emerald-600">تفعيل ونشر</button>`] : []),
+                ...(statusKey === 'approved' ? [`<button type="button" data-ad-action="paused" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-amber-300 bg-amber-50 px-3 text-[11px] font-bold text-amber-900 hover:bg-amber-100">إيقاف مؤقت</button>`] : []),
+                ...(statusKey === 'approved' || ad.homeFeatured ? [`<button type="button" data-ad-home-action="${String(!ad.homeFeatured)}" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-blue-200 bg-blue-50 px-3 text-[11px] font-bold text-blue-900 hover:bg-blue-100">${ad.homeFeatured ? 'إزالة من الرئيسية' : 'إضافة للرئيسية'}</button>`] : []),
+                ...(statusKey !== 'rejected' ? [`<button type="button" data-ad-action="rejected" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-rose-200 bg-rose-50 px-3 text-[11px] font-bold text-rose-800 hover:bg-rose-100">رفض</button>`] : []),
                 `<button type="button" data-ad-action="delete" data-ad-id="${escapeHtml(ad.id)}" class="min-h-10 rounded-lg border border-gray-300 bg-white px-3 text-[11px] font-bold text-gray-700 hover:bg-gray-50">حذف</button>`
             ].join('');
             const imagePreview = `<img src="${escapeHtml(ad.imageUrl)}" alt="${escapeHtml(ad.adTitle)}" loading="lazy" referrerpolicy="no-referrer" class="h-full w-full object-cover">`;
@@ -564,7 +637,7 @@
                     <div class="min-w-0 space-y-3 p-4">
                         <div class="flex flex-wrap items-center justify-between gap-2">
                             <h3 class="font-black text-gray-900">${escapeHtml(ad.adTitle)}</h3>
-                            <span class="rounded-full px-2.5 py-1 text-[10px] font-black ${stateClass}">${escapeHtml(labels[ad.status] || ad.status)}</span>
+                            <span class="rounded-full px-2.5 py-1 text-[10px] font-black ${stateClass}">${escapeHtml(labels[statusKey] || statusKey)}</span>
                         </div>
                         <p class="text-xs leading-5 text-gray-700">${escapeHtml(ad.adDescription)}</p>
                         <dl class="grid grid-cols-2 gap-2 text-[11px] text-gray-600 sm:grid-cols-3">
@@ -592,23 +665,71 @@
         state.adminLoading = true;
         status.textContent = 'جارٍ تحميل الطلبات من Firestore...';
         try {
-            const result = await adminRequest('/api/admin/ads');
-            renderAdminAds(Array.isArray(result.ads) ? result.ads : []);
+            const firebase = await waitForStoreFirebase();
+            state.adminUnsubscribe?.();
+            state.adminUnsubscribe = firebase.subscribeToAds(ads => {
+                renderAdminAds(ads);
+            }, error => {
+                console.warn('Firestore admin ads listener unavailable; using API fallback:', error?.code || error?.message);
+                state.adminUnsubscribe = null;
+                loadAdminAdsFromApi();
+            }, true);
+            return;
         } catch (error) {
-            console.error('Admin advertising requests could not be loaded:', error);
-            status.textContent = error.message || 'تعذر تحميل طلبات الإعلانات.';
+            console.warn('Firebase admin ads unavailable; using API fallback:', error?.message);
+            await loadAdminAdsFromApi();
         } finally {
             state.adminLoading = false;
         }
     }
 
+    async function loadAdminAdsFromApi() {
+        const status = document.getElementById('adminAdsStatus');
+        if (!status) return;
+        try {
+            const result = await adminRequest('/api/admin/ads');
+            renderAdminAds(Array.isArray(result.ads) ? result.ads : []);
+        } catch (error) {
+            console.error('Admin advertising requests could not be loaded:', error);
+            status.textContent = error.message || 'تعذر تحميل طلبات الإعلانات.';
+        }
+    }
+
     async function handleAdminAdAction(event) {
+        const editButton = event.target.closest('[data-ad-edit]');
+        if (editButton) {
+            const adId = editButton.dataset.adEdit;
+            const ad = state.currentAdminAds?.find(item => item.id === adId);
+            if (!ad) return;
+            const form = document.getElementById('adminAdForm');
+            form.elements.adId.value = ad.id;
+            form.elements.title.value = ad.title || ad.adTitle || '';
+            form.elements.subtitle.value = ad.subtitle || ad.adDescription || '';
+            form.elements.imageUrl.value = ad.imageUrl || '';
+            form.elements.targetLink.value = ad.targetLink || ad.targetUrl || '';
+            form.elements.category.value = ad.category || '';
+            form.elements.badgeText.value = ad.badgeText || '';
+            form.elements.badgeType.value = ad.badgeType || 'offer';
+            form.elements.priority.value = ad.priority || 0;
+            form.elements.active.checked = ad.active !== false;
+            form.elements.startsAt.value = ad.startsAt ? ad.startsAt.slice(0, 16) : '';
+            form.elements.endsAt.value = ad.endsAt ? ad.endsAt.slice(0, 16) : '';
+            document.getElementById('adminAdSubmitButton').textContent = 'حفظ تعديل الإعلان';
+            form.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return;
+        }
         const homeButton = event.target.closest('[data-ad-home-action]');
         if (homeButton) {
             const adId = homeButton.dataset.adId;
             if (!adId) return;
             homeButton.disabled = true;
             try {
+                const firebase = await waitForStoreFirebase();
+                if (firebase.isAdmin()) {
+                    await firebase.updateAd(adId, { homeFeatured: homeButton.dataset.adHomeAction === 'true' });
+                    homeButton.disabled = false;
+                    return;
+                }
                 await adminRequest(`/api/admin/ads/${encodeURIComponent(adId)}/home`, {
                     method: 'PATCH',
                     body: JSON.stringify({ homeFeatured: homeButton.dataset.adHomeAction === 'true' })
@@ -634,6 +755,17 @@
         if (!window.confirm(confirmation[adAction])) return;
         button.disabled = true;
         try {
+            const firebase = await waitForStoreFirebase();
+            if (firebase?.isAdmin()) {
+                if (adAction === 'delete') await firebase.deleteAd(adId);
+                else if (adAction === 'approved' || adAction === 'paused') {
+                    await firebase.updateAd(adId, { active: adAction === 'approved' });
+                } else {
+                    await firebase.updateAd(adId, { active: false, status: adAction });
+                }
+                button.disabled = false;
+                return;
+            }
             if (adAction === 'delete') {
                 await adminRequest(`/api/admin/ads/${encodeURIComponent(adId)}`, { method: 'DELETE' });
             } else {
@@ -646,6 +778,43 @@
         } catch (error) {
             console.error('Admin advertising action failed:', error);
             document.getElementById('adminAdsStatus').textContent = error.message || 'تعذر تنفيذ الإجراء.';
+            button.disabled = false;
+        }
+    }
+
+    async function submitAdminAd(event) {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const values = Object.fromEntries(new FormData(form).entries());
+        const button = document.getElementById('adminAdSubmitButton');
+        const status = document.getElementById('adminAdsStatus');
+        button.disabled = true;
+        status.textContent = 'جارٍ حفظ الإعلان في Firestore...';
+        try {
+            const firebase = await waitForStoreFirebase();
+            const payload = {
+                title: values.title,
+                subtitle: values.subtitle,
+                imageUrl: values.imageUrl,
+                targetLink: values.targetLink,
+                category: values.category,
+                badgeText: values.badgeText,
+                badgeType: values.badgeType,
+                priority: Number(values.priority || 0),
+                active: values.active === 'on',
+                startsAt: values.startsAt || null,
+                endsAt: values.endsAt || null
+            };
+            if (values.adId) await firebase.updateAd(values.adId, payload);
+            else await firebase.createAd(payload);
+            form.reset();
+            form.elements.adId.value = '';
+            button.textContent = 'إضافة إعلان';
+            status.textContent = 'تم حفظ الإعلان ومزامنته مباشرة.';
+        } catch (error) {
+            status.textContent = error.message || 'تعذر حفظ الإعلان.';
+            console.error('Firestore ad save failed:', error);
+        } finally {
             button.disabled = false;
         }
     }
@@ -671,6 +840,7 @@
         setFormMessage('تعذر تحميل الصورة للمعاينة؛ تحقق من الرابط أو ارفع ملفاً.', true);
     });
     document.getElementById('adminAdsRows')?.addEventListener('click', handleAdminAdAction);
+    document.getElementById('adminAdForm')?.addEventListener('submit', submitAdminAd);
     document.getElementById('adPaymentInstructions')?.addEventListener('click', copyPaymentRecipient);
     loadSponsoredAds();
     window.addEventListener('focus', loadSponsoredAds);

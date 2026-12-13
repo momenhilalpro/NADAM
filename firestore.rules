@@ -69,7 +69,23 @@ service cloud.firestore {
     }
 
     match /subscriptions/{subscriptionId} {
-      allow read, write: if false;
+      allow read: if isAdmin() || (signedIn() && subscriptionId == request.auth.uid);
+      allow create: if signedIn()
+        && subscriptionId == request.auth.uid
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && subscriptionId == request.auth.uid
+          && request.resource.data.status == resource.data.status
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'email', 'phone', 'customerName', 'plan', 'planId', 'planTitle',
+            'priceEgp', 'discountPercent', 'freeShipping', 'paymentMethod',
+            'receiptDataUrl', 'updatedAt'
+          ])
+        );
+      allow delete: if isAdmin();
     }
 
     match /referral_links/{referralId} {
@@ -81,7 +97,40 @@ service cloud.firestore {
     }
 
     match /auctions/{auctionId} {
-      allow read, write: if false;
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (
+          signedIn()
+          && resource.data.status == 'active'
+          && request.resource.data.status == 'active'
+          && resource.data.endsAt > request.time
+          && request.resource.data.currentBid >= resource.data.currentBid + resource.data.minIncrement
+          && request.resource.data.highestBidderUid == request.auth.uid
+          && request.resource.data.bidsCount == resource.data.bidsCount + 1
+          && request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'currentBid', 'highestBidderUid', 'highestBidderName', 'bidsCount', 'updatedAt'
+          ])
+        );
+
+      match /bids/{bidId} {
+        allow read: if true;
+        allow create: if signedIn()
+          && request.resource.data.bidderUid == request.auth.uid
+          && request.resource.data.bidderName is string
+          && request.resource.data.amount is number
+          && request.resource.data.amount >=
+            get(/databases/$(database)/documents/auctions/$(auctionId)).data.currentBid +
+            get(/databases/$(database)/documents/auctions/$(auctionId)).data.minIncrement
+          && get(/databases/$(database)/documents/auctions/$(auctionId)).data.status == 'active'
+          && get(/databases/$(database)/documents/auctions/$(auctionId)).data.endsAt > request.time;
+        allow update, delete: if isAdmin();
+      }
+    }
+
+    match /ads/{adId} {
+      allow read: if isAdmin() || resource.data.active == true;
+      allow create, update, delete: if isAdmin();
     }
 
     match /users/{userId} {

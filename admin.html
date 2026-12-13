@@ -1457,6 +1457,46 @@
                     </button>
                 </div>
                 <p id="adminAdsStatus" class="text-xs text-slate-300" role="status" aria-live="polite">اضغط على تحديث الطلبات لعرض الطلبات المسجلة.</p>
+                <form id="adminAdForm" class="grid grid-cols-1 gap-3 rounded-2xl border border-gray-700 bg-slate-900/60 p-4 sm:grid-cols-2">
+                    <input name="adId" type="hidden">
+                    <label class="text-xs font-bold">عنوان الإعلان
+                        <input name="title" required maxlength="140" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">نص إضافي
+                        <input name="subtitle" maxlength="300" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold sm:col-span-2">رابط الصورة
+                        <input name="imageUrl" type="url" required maxlength="2048" dir="ltr" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-left text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold sm:col-span-2">الرابط المستهدف
+                        <input name="targetLink" required maxlength="2048" dir="ltr" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-left text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">الفئة
+                        <input name="category" maxlength="80" placeholder="phones أو #page-catalog" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">نوع الشارة
+                        <select name="badgeType" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                            <option value="offer">عرض</option>
+                            <option value="discount">خصم</option>
+                        </select>
+                    </label>
+                    <label class="text-xs font-bold">نص الشارة
+                        <input name="badgeText" maxlength="80" placeholder="خصم 20%" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">الأولوية
+                        <input name="priority" type="number" min="0" max="1000" value="0" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">بداية العرض
+                        <input name="startsAt" type="datetime-local" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="text-xs font-bold">نهاية العرض
+                        <input name="endsAt" type="datetime-local" class="mt-1 min-h-11 w-full rounded-lg border border-gray-700 bg-slate-950 px-3 text-sm text-white">
+                    </label>
+                    <label class="flex items-center gap-2 text-xs font-bold sm:col-span-2">
+                        <input name="active" type="checkbox" checked class="h-4 w-4"> نشر الإعلان فوراً
+                    </label>
+                    <button id="adminAdSubmitButton" type="submit" class="min-h-11 rounded-xl bg-emerald-600 px-4 text-sm font-black text-white hover:bg-emerald-500 sm:col-span-2">إضافة إعلان</button>
+                </form>
                 <div id="adminAdsRows" class="grid grid-cols-1 gap-4 xl:grid-cols-2"></div>
             </section>
 
@@ -1569,6 +1609,9 @@
                 <form id="adminAuctionForm" class="auction-admin-form grid grid-cols-1 gap-3 rounded-2xl border p-4 sm:grid-cols-2" autocomplete="off">
                     <label class="block text-xs font-bold sm:col-span-2">اسم الجهاز أو القطعة
                         <input name="title" type="text" required maxlength="140" class="mt-1.5 min-h-11 w-full rounded-lg border px-3 text-sm">
+                    </label>
+                    <label class="block text-xs font-bold sm:col-span-2">معرّف المنتج (اختياري)
+                        <input name="productId" type="text" maxlength="128" placeholder="ID من كتالوج المنتجات" class="mt-1.5 min-h-11 w-full rounded-lg border px-3 text-sm">
                     </label>
                     <label class="block text-xs font-bold">الحالة
                         <select name="condition" required class="mt-1.5 min-h-11 w-full rounded-lg border px-3 text-sm">
@@ -2595,6 +2638,7 @@
 
     <!-- ================= بيانات الكتالوج الافتراضي ================= -->
     <script src="/app.js"></script>
+    <script src="/deep-links.js"></script>
     <!-- صفحة تسجيل الدخول -->
     <script type="module" src="/firebase-app.js"></script>
 <script>
